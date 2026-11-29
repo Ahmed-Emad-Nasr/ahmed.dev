@@ -48,11 +48,10 @@ OUT_DIR = ROOT / "out"
 FONT_DIR = ROOT / "app" / "fonts"
 OUT_CSS = ROOT / "app" / "fonts-yuji-site.css"
 
-# Drawn on every page by client code (the loader's cycling words, the cursor's
-# kanji, the nav's mobile menu), so they never show up in the static HTML.
+# Drawn on every page by client code (the loader's cycling words, the nav's
+# mobile menu), so they never show up in the static HTML.
 CHROME_FILES = [
     "components/layout/AppLoader.tsx",
-    "components/layout/CursorOverlay.tsx",
     "components/layout/SiteNav.tsx",
 ]
 
