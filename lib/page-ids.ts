@@ -28,6 +28,8 @@ export const TRAINING_AR_ID = `${TRAINING_AR_URL}#training`;
 export const TRAINING_LANGUAGES = { en: "/training", ar: "/ar/training", "x-default": "/training" };
 export const JOURNEY_URL = absoluteUrl("/journey");
 export const JOURNEY_ID = `${JOURNEY_URL}#journey`;
+export const LABS_URL = absoluteUrl("/labs");
+export const LABS_ID = `${LABS_URL}#labs`;
 export const GALLERY_URL = absoluteUrl("/gallery");
 export const GALLERY_AR_URL = absoluteUrl("/ar/gallery");
 /* The gallery in both languages (hreflang): each page lists both */

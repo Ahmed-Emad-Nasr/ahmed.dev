@@ -2,8 +2,8 @@
  * ═══ app/blog/page.tsx — the BLOG page  ( URL: /blog ) ═══
  *
  * The evidence behind the portfolio: the case library (with the videos),
- * the ATT&CK coverage, the detection rules, the triage challenge and the
- * home lab. One case = its own page (app/blog/[slug]/page.tsx).
+ * the ATT&CK coverage, the detection rules, the triage challenge and a
+ * short list of the home labs (their diagrams are on /labs). One case = its own page (app/blog/[slug]/page.tsx).
  *
  *   Section on screen      Component                          Content / data
  *   ─────────────────────  ─────────────────────────────────  ──────────────────────────
@@ -12,7 +12,7 @@
  *   ATT&CK       #attack   components/blog/AttackCoverage     data/attack.ts (computed from cases)
  *   Rules        #detections components/blog/DetectionLibrary data/detection-rules.ts
  *   Triage       #triage   components/blog/TriageChallenge    inside the component
- *   Home lab     #lab      components/home/HomeLab            inside the component
+ *   Home labs    #labs-teaser components/blog/LabsTeaser      data/labs.ts (diagrams: /labs)
  *
  * A section moved here from another page? Add its id to SECTION_PAGE in
  * lib/routes.ts, so the navbar, palette and shortcuts find it.
@@ -25,7 +25,7 @@ import {
   AreaIntro,
   AttackCoverage,
   DetectionLibrary,
-  HomeLab,
+  LabsTeaser,
   TriageChallenge,
 } from "@/components/blog/dynamic";
 import { CaseLibrary } from "@/components/blog/CaseLibraryLoader";
@@ -174,7 +174,7 @@ export default function BlogPage() {
       <TriageChallenge />
 
       <div className="tone-blue">
-        <HomeLab />
+        <LabsTeaser />
       </div>
     </PageShell>
   );

@@ -23,8 +23,8 @@ import SectionSkeleton from "@/components/ui/SectionSkeleton";
 
 export const AreaIntro = dynamic(() => import("@/components/ui/AreaIntro"));
 export const CaseArticle = dynamic(() => import("@/components/blog/CaseArticle"));
-export const HomeLab = dynamic(() => import("@/components/home/HomeLab"), {
-  loading: () => <SectionSkeleton lines={3} />,
+export const LabsTeaser = dynamic(() => import("@/components/blog/LabsTeaser"), {
+  loading: () => <SectionSkeleton lines={2} />,
 });
 export const AttackCoverage = dynamic(() => import("@/components/blog/AttackCoverage"), {
   loading: () => <SectionSkeleton lines={3} tall />,

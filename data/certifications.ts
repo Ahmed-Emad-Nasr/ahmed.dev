@@ -42,6 +42,7 @@ type Certification = {
 /** Ordered newest to oldest — same order as the CV */
 /* Order and wording follow the CV PDF. */
 const certifications: readonly Certification[] = [
+  { id: "cgrcp", credential: "exam", name: "Certified GRC Professional", shortName: "CGRCP", issuer: "Red Team Leaders", year: 2026, certificate: "cgrcp-certified-grc-professional" },
   { id: "ejpt-v2", credential: "exam", name: "eLearnSecurity Junior Penetration Tester v2", shortName: "eJPT v2", issuer: "INE", year: 2026, certificate: "ejpt-junior-penetration-tester-ine-security" },
   { id: "ccep", credential: "exam", name: "Certified Cybersecurity Educator Professional", shortName: "CCEP", issuer: "Red Team Leaders", year: 2026, certificate: "ccep-certified-cybersecurity-educator-professional" },
   { id: "rh124", credential: "course", name: "Red Hat System Administration I (RH124)", shortName: "RH124", issuer: "Red Hat", year: 2026, certificate: "red-hat-system-administration-1-rh124" },

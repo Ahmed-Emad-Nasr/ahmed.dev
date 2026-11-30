@@ -36,6 +36,15 @@ export const TEACHING_AR: TeachingContent = {
   },
   roles: [
     {
+      org: "Tips Hindawi",
+      role: "رئيس مدربي الـ SOC",
+      period: "حاليًا",
+      link: "https://tipshindawi.com/",
+      topics:
+        "قسم التدريب والـ Internship في شركة إدراك (Edrak for AI). أقود فريق مدربي الـ SOC: أجري المقابلات مع المدربين الجدد، وأحدد لكل مدرب مجموعته، وأنظم الجدول — وأشرح بنفسي محاضرات مباشرة في تدريب الـ SOC Internship.",
+      results: ["اختيار المدربين", "توزيع المجموعات", "أكثر من 40 متدربًا في المحاضرة المباشرة"],
+    },
+    {
       org: "AMIT Learning",
       role: "مدرب أمن سيبراني",
       period: "حاليًا",

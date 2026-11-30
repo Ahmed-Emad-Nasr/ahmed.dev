@@ -89,6 +89,12 @@ const PAGE_GUIDES: PageGuide[] = [
     text: "The full scan, every detail printed on it, what it covers, and — where the issuer offers one — the link to verify it.",
   },
   {
+    match: "/labs",
+    id: "labs",
+    title: "The home labs",
+    text: "Every lab I built to practise on, each with its diagram. The moving dashes show which way the data flows; the list at the top jumps to each lab.",
+  },
+  {
     match: "/journey",
     id: "journey",
     title: "The journey",

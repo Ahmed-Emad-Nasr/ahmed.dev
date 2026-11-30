@@ -1,14 +1,14 @@
 "use client";
 
 /*
- * ═══ components/home/LabSvg.tsx — the Home Lab <svg>, with its packets paused off screen ═══
- * The lab's travelling packets are SVG <animateMotion> (SMIL). Those are not
+ * ═══ components/labs/LabSvg.tsx — a lab diagram's <svg>, with its packets paused off screen ═══
+ * A lab's travelling packets are SVG <animateMotion> (SMIL). Those are not
  * part of document.getAnimations(), so lib/perf/OffscreenAnimations.tsx cannot
  * pause them like the CSS loops. This wrapper pauses / resumes the SVG's own
  * timeline through pauseAnimations() / unpauseAnimations() while the diagram
  * is far off screen. Nothing looks different: the packets just wait where they
  * are and carry on when the diagram comes back near the screen.
- * HomeLab.tsx stays a server component and passes its drawing as children.
+ * LabDiagram.tsx stays a server component and passes its drawing as children.
  */
 
 import { useEffect, useRef, type ReactNode } from "react";

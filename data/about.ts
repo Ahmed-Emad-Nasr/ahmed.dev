@@ -42,6 +42,7 @@ export const PATH = [
   { year: "2025", title: "Offense & response", detail: "Penetration Tester trainee at ITI and Incident Response Analyst intern at DEPI." },
   { year: "2026", title: "Graduated with distinction", detail: "Benha University, GPA 3.78 / 4.0 — ranked 8th of 900 in the department." },
   { year: "2026", title: "Banque Misr & instructor", detail: "Information Security intern at Banque Misr; part-time cybersecurity instructor at NTI and AMIT Learning." },
+  { year: "2026", title: "Head of SOC instructors", detail: "Head of the SOC instructor team at Tips Hindawi (Edrak for AI's training department) — hiring instructors, assigning groups, organising — and teaching in its SOC Internship." },
 ] as const;
 
 /* The year he started running for Al Ahly: the "N years" on the card is

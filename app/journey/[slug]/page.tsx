@@ -150,7 +150,7 @@ function structuredData(i: JourneyItem) {
         ...(i.isoDate ? { temporalCoverage: i.isoDate } : {}),
         ...(mainEntity ? { mainEntity: { "@id": mainEntity["@id"] } } : {}),
         mentions: [
-          ...i.roles.map((r) => ({ "@type": "Organization", name: r.subTag, url: r.subTagHyperlink })),
+          ...i.roles.map((r) => ({ "@type": "Organization", name: r.subTag, ...(r.subTagHyperlink ? { url: r.subTagHyperlink } : {}) })),
           ...i.certificates.map((c) => ({ "@type": "EducationalOccupationalCredential", name: c.title, url: absoluteUrl(certificatePagePath(c.slug)) })),
           ...(i.kind === "platform" ? [{ "@type": "WebSite", name: i.title, url: i.links[0]?.href }] : []),
         ].filter((m, n, all) => all.findIndex((x) => x.name === m.name) === n),
@@ -319,9 +319,13 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
                       <div className="min-w-0">
                         <h3 className="font-display text-lg md:text-xl font-black uppercase tracking-tight leading-tight text-foreground">{r.tag}</h3>
                         <p className="mt-1 text-sm text-foreground/75">
-                          <a href={r.subTagHyperlink} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                            {r.subTag}
-                          </a>
+                          {r.subTagHyperlink ? (
+                            <a href={r.subTagHyperlink} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                              {r.subTag}
+                            </a>
+                          ) : (
+                            r.subTag
+                          )}
                         </p>
                         <p className="mt-1 font-mono text-[0.625rem] uppercase tracking-[0.2em] text-foreground/60">
                           {roleMonth(r.startDate)} – {roleMonth(r.endDate)} · {r.kind === "work" ? "Work" : r.kind === "volunteer" ? "Volunteer" : "Education"}

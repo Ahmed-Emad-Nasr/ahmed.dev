@@ -136,7 +136,11 @@ const PATH_LINKS: Record<string, Links> = {
       "ccep-certified-cybersecurity-educator-professional",
       "red-hat-system-administration-1-rh124",
     ],
-    photos: /^(banque-misr-|nti-)/,
+    photos: /^(banque-misr-|nti-|amit-)/,
+  },
+  "2026-head-of-soc-instructors": {
+    orgs: ["Tips Hindawi"],
+    photos: /^tips-hindawi-/,
   },
 };
 

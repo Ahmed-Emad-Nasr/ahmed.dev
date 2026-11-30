@@ -1280,7 +1280,7 @@ html[data-intro-seen] [data-app-loader] {
   }
 }
 
-/* ── Home lab diagram ── */
+/* ── Lab diagrams (/labs, components/labs/LabDiagram.tsx) ── */
 .lab-flow {
   /* 32 steps per 32px cycle: the dashes move 1px at a time, a few times a
      second — at this slow speed that looks the same as gliding, but the
@@ -1316,7 +1316,29 @@ html[data-intro-seen] [data-app-loader] {
   font-size: 9px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  opacity: 0.55;
+  opacity: 0.7;
+  /* a halo in the page colour, so a label stays readable over a line */
+  stroke: var(--background);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.lab-line {
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  opacity: 0.8;
+}
+.lab-zone {
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.lab-badge {
+  opacity: 1;
+  font-weight: 700;
 }
 .lab-node rect:first-child {
   transition: stroke-opacity 0.3s;
@@ -1400,7 +1422,8 @@ html[data-intro-seen] [data-app-loader] {
    lib/perf/jump.ts corrects a #jump as on the home page. Not on the
    certificate cards: their glow and lift reach past the card's edge, which
    containment would cut off. */
-:is(#attack, #detections, #triage, #lab, #student-feedback) {
+:is(#attack, #detections, #triage, #student-feedback),
+.lab-section {
   content-visibility: auto;
   contain-intrinsic-size: auto 1500px;
 }
@@ -1609,7 +1632,7 @@ a.underline:focus-visible {
     translate: 0 -4px;
   }
 }
-/* The "Swipe for the full lab →" arrow (HomeLab.tsx) */
+/* The "Swipe for the full lab →" arrow (components/labs/LabSection.tsx) */
 .soft-pulse {
   animation: soft-pulse 2.8s ease-in-out infinite;
 }

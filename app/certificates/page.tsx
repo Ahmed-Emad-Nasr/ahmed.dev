@@ -28,7 +28,7 @@ import { CERTIFICATE_SIZES, certificateCredentialLd, certificateImageLd, certifi
 
 const TITLE = "Ahmed Emad Nasr — Certificates & Certifications";
 const DESCRIPTION = withAudience(
-  `All ${CERTIFICATES.length} of Ahmed Emad Nasr's certificates: ${certificateGroupCount("certifications")} professional certifications (eJPT, CCEP, arcX CTI), his degree, DEPI and Banque Misr programmes, Cisco CCNA, TryHackMe, Red Hat and more — with dates, IDs and verification links`,
+  `All ${CERTIFICATES.length} of Ahmed Emad Nasr's certificates: ${certificateGroupCount("certifications")} professional certifications (CGRCP, eJPT, CCEP, arcX CTI), his degree, DEPI and Banque Misr programmes, Cisco CCNA, TryHackMe, Red Hat and more — with dates, IDs and verification links`,
   300,
 );
 

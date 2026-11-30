@@ -193,7 +193,7 @@ export default function CommandPalette() {
       { id: "home", group: "Go to", label: "Home", icon: Home, run: () => go("#home") },
       { id: "services", group: "Go to", label: "Services — what I do", icon: Briefcase, run: () => go("#services") },
       { id: "work", group: "Go to", label: "Selected work", icon: Code2, run: () => go("#work") },
-      { id: "lab", group: "Go to", label: "Home lab architecture", icon: Code2, run: () => go("#lab") },
+      { id: "lab", group: "Go to", label: "Home labs — SOC, Active Directory, Security Onion, malware", icon: Code2, run: () => visit("/labs") },
       { id: "tools", group: "Go to", label: "Tools of the trade", icon: Wrench, run: () => go("#tools") },
       { id: "experience", group: "Go to", label: "Experience", icon: Briefcase, run: () => go("#experience") },
       { id: "journey", group: "Go to", label: "The journey — path, platforms, recommendations, the track", icon: Route, run: () => visit("/journey") },

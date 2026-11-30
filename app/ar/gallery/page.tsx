@@ -28,7 +28,7 @@ import { GALLERY_PROPS } from "@/lib/gallery-ld";
 const TITLE = "معرض صور أحمد عماد نصر — التدريس والفعاليات وألعاب القوى";
 /* The audience line (AUDIENCE in lib/shared.ts) is added to the description */
 const DESCRIPTION = withAudience(
-  `${GALLERY_PHOTOS.length} صورة لأحمد عماد نصر: تدريس الأمن السيبراني (المعهد القومي للاتصالات و GDG بنها)، وتدريب رواد في بنك مصر، ومشروع التخرج، وبطولات ألعاب القوى — مع البوستات الرسمية`,
+  `${GALLERY_PHOTOS.length} صورة لأحمد عماد نصر: تدريس الأمن السيبراني (Tips Hindawi و AMIT Learning والمعهد القومي للاتصالات و GDG بنها)، وتدريب رواد في بنك مصر، ومشروع التخرج، وبطولات ألعاب القوى — مع البوستات الرسمية`,
   400,
   AUDIENCE_LINE_AR,
 );

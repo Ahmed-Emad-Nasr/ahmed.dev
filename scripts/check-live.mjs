@@ -28,7 +28,7 @@ const SITE = (process.env.SITE_URL || "https://ahmed-emad-nasr.github.io/ahmed.d
   .replace(/\/+$/, "");
 const REPORT = join(ROOT, ".live-report.md");
 const NAME = "Ahmed Emad Nasr";
-const PAGES = ["/", "/blog", "/teaching", "/training", "/certificates", "/journey", "/gallery", "/cv", "/videos", "/ar/teaching"];
+const PAGES = ["/", "/blog", "/teaching", "/training", "/certificates", "/journey", "/labs", "/gallery", "/cv", "/videos", "/ar/teaching"];
 const SAMPLE = 30;
 
 const problems = [];

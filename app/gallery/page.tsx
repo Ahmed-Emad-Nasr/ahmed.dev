@@ -29,7 +29,7 @@ import { GALLERY_PROPS, photoImageLd } from "@/lib/gallery-ld";
    photos" matches */
 /* The audience line (AUDIENCE in lib/shared.ts) is added to the description */
 const DESCRIPTION = withAudience(
-  `${GALLERY_PHOTOS.length} photos of Ahmed Emad Nasr: teaching cybersecurity (NTI, GDG on Campus Benha), the Banque Misr Rowad internship, his graduation project, and his athletics titles — with the official posts`,
+  `${GALLERY_PHOTOS.length} photos of Ahmed Emad Nasr: teaching cybersecurity (Tips Hindawi, AMIT Learning, NTI, GDG on Campus Benha), the Banque Misr Rowad internship, his graduation project, and his athletics titles — with the official posts`,
   300,
 );
 const TITLE = "Ahmed Emad Nasr — Photo Gallery";

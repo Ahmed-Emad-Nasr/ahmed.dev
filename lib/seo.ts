@@ -127,11 +127,11 @@ const NAME_ROLE_TERMS = [
   "Networking", "Linux", "Penetration Testing", "Pentest", "Web Security", "OWASP",
   "MITRE ATT&CK",
   /* Credentials */
-  "CCNA", "eJPT", "Security+", "CCEP", "RHCSA", "Red Hat",
+  "CCNA", "eJPT", "Security+", "CCEP", "CGRCP", "Certified GRC Professional", "RHCSA", "Red Hat",
   /* Teaching */
   "Instructor", "Trainer", "Cybersecurity Instructor", "Courses", "Training", "Diploma", "SOC Course",
   /* Where — work, study, place */
-  "NTI", "AMIT", "Banque Misr", "DEPI", "ITI", "Huawei", "GDG", "Benha University", "Cairo", "Egypt",
+  "NTI", "AMIT", "Tips Hindawi", "Banque Misr", "DEPI", "ITI", "Huawei", "GDG", "Benha University", "Cairo", "Egypt",
   /* Where he publishes */
   "YouTube", "LinkedIn", "GitHub", "TryHackMe", "CyberDefenders", "Hack The Box", "CyberTalents", "Medium",
   "CV", "Resume", "Portfolio", "Blog", "Write-ups", "Writeups", "Certificates", "Projects",
@@ -310,6 +310,9 @@ export const KEYWORDS = {
     "cybersecurity diploma",
     "SOC & Cybersecurity Diploma",
     "AMIT Learning cybersecurity",
+    "Tips Hindawi SOC internship",
+    "Edrak for AI",
+    "Head of SOC instructors",
     "NTI cybersecurity training",
     "Security+ course",
     "CCNA course",
@@ -427,6 +430,25 @@ export const KEYWORDS = {
     "Ahmed Emad Nasr CyberTalents",
     "cybersecurity career milestones",
     "cybersecurity training platforms",
+  ],
+  /* /labs: every home lab, with its diagram */
+  labs: [
+    "Ahmed Emad Nasr home lab",
+    "Ahmed Emad Nasr labs",
+    "cybersecurity home lab",
+    "SOC home lab",
+    "Wazuh home lab",
+    "Active Directory home lab",
+    "Active Directory attack detection",
+    "Security Onion lab",
+    "network security monitoring lab",
+    "malware analysis lab",
+    "isolated malware analysis environment",
+    "insider threat deception",
+    "honeytokens",
+    "vulnerability assessment lab",
+    "Metasploitable DVWA lab",
+    "home lab architecture diagram",
   ],
   /* The ATT&CK pages (/attack, /attack/<T-id>) */
   attack: [

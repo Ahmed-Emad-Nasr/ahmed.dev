@@ -27,7 +27,7 @@ import { arabicFont } from "@/app/ar/fonts";
 
 const TITLE = "شهادات أحمد عماد نصر — أمن سيبراني وأمن معلومات";
 const DESCRIPTION = withAudience(
-  `كل شهادات أحمد عماد نصر (${CERTIFICATES.length} وثيقة): ${certificateGroupCount("certifications")} شهادات احترافية بامتحان (eJPT و CCEP و arcX)، والشهادة الجامعية، وبرامج DEPI وبنك مصر، و CCNA من سيسكو، و TryHackMe و Red Hat وغيرها — بالتواريخ وأرقام الشهادات وروابط التحقق`,
+  `كل شهادات أحمد عماد نصر (${CERTIFICATES.length} وثيقة): ${certificateGroupCount("certifications")} شهادات احترافية بامتحان (CGRCP و eJPT و CCEP و arcX)، والشهادة الجامعية، وبرامج DEPI وبنك مصر، و CCNA من سيسكو، و TryHackMe و Red Hat وغيرها — بالتواريخ وأرقام الشهادات وروابط التحقق`,
   400,
   AUDIENCE_LINE_AR,
 );

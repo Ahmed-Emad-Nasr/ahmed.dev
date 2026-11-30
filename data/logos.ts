@@ -25,6 +25,7 @@
 export const LOGO_FILES: Record<string, string> = {
   // ── Employers and programmes ──
   "AMIT Learning": "Assets/logos/amit.webp",
+  "Tips Hindawi": "Assets/logos/tips-hindawi.webp", // the training & internship department of Edrak for AI
   "National Telecommunication Institute (NTI)": "Assets/logos/nti.webp",
   "Banque Misr": "Assets/logos/banque-misr.webp",
   "iSchool": "Assets/logos/ischool.webp",

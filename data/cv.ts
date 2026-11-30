@@ -160,6 +160,7 @@ const HAND_WRITTEN = {
     ["Soft Skills", "Analytical Thinking, Problem Solving, Team Collaboration, Communication, Adaptability, Attention to Detail"],
   ] as [string, string][],
   certifications: [
+    ["Certified GRC Professional (CGRCP)", "Red Team Leaders", "2026"],
     ["eLearnSecurity Junior Penetration Tester v2 (eJPT v2)", "INE", "2026"],
     ["Certified Cybersecurity Educator Professional (CCEP)", "Red Team Leaders", "2026"],
     ["Red Hat System Administration I (RH124)", "Red Hat", "2026"],

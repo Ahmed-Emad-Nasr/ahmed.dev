@@ -65,6 +65,10 @@ const ROLE_PROOF: Record<string, Pick<Experience, "proof" | "cases">> = {
 /* Per organisation (key = subTag in data/experience.ts): the one-line intro,
    and the city shown on its Experience card */
 const ROLE_INTRO: Record<string, { intro: string; location: string }> = {
+  "Tips Hindawi": {
+    intro: "Heading the SOC instructor team of Edrak for AI's training and internship department — interviewing instructors, matching them to groups and running the schedule — and teaching in the SOC Internship.",
+    location: "Egypt · online",
+  },
   "AMIT Learning": {
     intro: "Teaching the 160-hour security track end to end — networking and Linux first, then SOC, pentest, IAM and GRC labs.",
     location: "Cairo, Egypt",

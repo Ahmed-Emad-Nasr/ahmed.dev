@@ -3,8 +3,9 @@
  *
  *   /             the portfolio: hero, what I do, projects, tools, experience,
  *                 contact
- *   /blog         the case library, videos, ATT&CK, detection rules, triage,
- *                 home lab (app/blog/page.tsx)
+ *   /blog         the case library, videos, ATT&CK, detection rules, triage
+ *                 (app/blog/page.tsx)
+ *   /labs         every home lab with its diagram (app/labs/page.tsx)
  *   /blog/<id>    one page per case (app/blog/[slug]/page.tsx)
  *   /teaching     the course, where it was taught, student feedback
  *                 (app/teaching/page.tsx)
@@ -19,7 +20,7 @@
  */
 
 /** The page each section id is on. Not listed = the home page. */
-export const SECTION_PAGE: Readonly<Record<string, "/blog" | "/teaching" | "/gallery" | "/certificates" | "/journey">> = {
+export const SECTION_PAGE: Readonly<Record<string, "/blog" | "/teaching" | "/gallery" | "/certificates" | "/journey" | "/labs">> = {
   blog: "/blog",
   cases: "/blog",
   videos: "/blog",
@@ -28,7 +29,9 @@ export const SECTION_PAGE: Readonly<Record<string, "/blog" | "/teaching" | "/gal
   attack: "/blog",
   detections: "/blog",
   triage: "/blog",
-  lab: "/blog",
+  /* the SOC lab was on /blog until Nov 2026: old /blog#lab links land on /labs */
+  lab: "/labs",
+  labs: "/labs",
   teaching: "/teaching",
   "student-feedback": "/teaching",
   gallery: "/gallery",

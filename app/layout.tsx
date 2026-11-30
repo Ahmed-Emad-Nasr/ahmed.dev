@@ -185,7 +185,7 @@ const timelineOrgs = knowledgeEducationItems
   .filter((item) => item.subTag)
   .map((item) => ({
     name: item.subTag as string,
-    url: item.subTagHyperlink as string | undefined,
+    url: (item.subTagHyperlink as string | undefined) || undefined,
     current: !("endDate" in item && item.endDate),
     education: item.kind === "education",
     work: item.kind === "work",

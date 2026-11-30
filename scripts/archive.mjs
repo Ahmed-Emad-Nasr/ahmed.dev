@@ -16,7 +16,7 @@
 const SITE = (process.env.SITE_URL || "https://ahmed-emad-nasr.github.io/ahmed.dev")
   .replace(/^http:\/\/(?!localhost|127\.0\.0\.1)/i, "https://")
   .replace(/\/+$/, "");
-const PAGES = ["/", "/blog", "/teaching", "/certificates", "/journey", "/gallery", "/cv", "/videos", "/training"];
+const PAGES = ["/", "/blog", "/teaching", "/certificates", "/journey", "/labs", "/gallery", "/cv", "/videos", "/training"];
 const warn = (msg) => console.warn(`::warning::archive — ${msg}`);
 
 const save = async (url) => {

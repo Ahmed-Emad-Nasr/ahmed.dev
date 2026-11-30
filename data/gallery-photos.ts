@@ -44,6 +44,9 @@ const ROWAD = "Banque Misr — Rowad Information Security summer training";
 const ROWAD_PLACE = "Banque Misr, Cairo";
 const GDG = "GDG on Campus Benha BootCamp 24/25";
 const NTI = "National Telecommunication Institute (NTI) training";
+const AMIT = "AMIT Learning — SOC & Cybersecurity Diploma";
+const AMIT_PLACE = "AMIT Learning, Cairo";
+const TIPS = "Tips Hindawi — SOC Internship";
 
 export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
   /* ─── University ─── */
@@ -291,6 +294,50 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     description: "Ahmed with a guest at a technology event hall, beside the event's banner stands.",
     category: "community",
     event: "Technology event",
+  },
+
+  /* ─── Teaching: Tips Hindawi (the other attendees' names and photos are blurred) ─── */
+  {
+    slug: "tips-hindawi-soc-internship-presenting",
+    title: "Teaching the Tips Hindawi SOC Internship — 44 interns live",
+    description:
+      "Screenshot from a live online session of the Tips Hindawi SOC Internship, where Ahmed is Head of SOC Instructors (Tips Hindawi is the training and internship department of Edrak for AI): Ahmed presenting to 44 participants on Google Meet, with two raised hands waiting for their questions. The other attendees' names and photos are blurred.",
+    category: "teaching",
+    event: TIPS,
+    date: "2026-11-29",
+    place: "Online (Google Meet)",
+  },
+  {
+    slug: "tips-hindawi-soc-internship-live-session",
+    title: "Tips Hindawi SOC Internship — the session's grid",
+    description:
+      "The same live session of the Tips Hindawi SOC Internship: Ahmed with 42 interns on Google Meet, the tiles full of thumbs-up and hearts. The other attendees' names and photos are blurred.",
+    category: "teaching",
+    event: TIPS,
+    date: "2026-11-29",
+    place: "Online (Google Meet)",
+  },
+
+  /* ─── Teaching: AMIT Learning ─── */
+  {
+    slug: "amit-learning-logo-wall",
+    title: "At AMIT Learning — \"Empowering minds, building futures\"",
+    description:
+      "Ahmed at AMIT Learning in Cairo, in front of the company's logo wall (\"AMIT — Empowering Minds, Building Futures\"), where he teaches the SOC & Cybersecurity Diploma as a part-time cybersecurity instructor, in collaboration with the National Telecommunication Institute (NTI).",
+    category: "teaching",
+    event: AMIT,
+    date: "2026-11-20",
+    place: AMIT_PLACE,
+  },
+  {
+    slug: "amit-learning-soc-investigation-challenge-slide",
+    title: "In class at AMIT Learning: the SOC Investigation Challenge",
+    description:
+      "Ahmed's laptop in an AMIT Learning classroom, open on a slide of his SOC & Cybersecurity Diploma (SANS SEC450 blue-team track): the SOC Investigation Challenge. Students play a Tier 1 analyst facing an illustrative SIEM alert — winword.exe starting powershell.exe and sending 2.1 MB to a destination never seen in 90 days — and in pairs, in three minutes, decide whether it is a real threat, what to check first and what they need before escalating. Behind it, the classroom wall: \"Think. Learn. Grow.\"",
+    category: "teaching",
+    event: AMIT,
+    date: "2026-11-20",
+    place: AMIT_PLACE,
   },
 
   /* ─── Teaching: NTI ─── */

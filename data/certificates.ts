@@ -270,6 +270,32 @@ const LISTED: readonly Certificate[] = [
     ],
   },
   {
+    slug: "cgrcp-certified-grc-professional",
+    title: "Certified GRC Professional (CGRCP)",
+    issuer: "Red Team Leaders",
+    issuerUrl: "https://courses.redteamleaders.com/",
+    kind: "Professional Certification",
+    group: "certifications",
+    date: "2026-11-28",
+    score: "94%",
+    credentialId: "727415bc791312c9",
+    verifyUrl: "https://courses.redteamleaders.com/exam-completion/727415bc791312c9",
+    nameOnDocument: "Ahmed Emad Nasr",
+    summary:
+      "Passed the Certified GRC Professional (CGRCP) exam with 94% — Red Team Leaders, issued 28 November 2026.",
+    description:
+      "Red Team Leaders acknowledges that Ahmed successfully completed all the requirements and passed the exam of the Certified GRC Professional (CGRCP), scoring 94% (pass mark 70%). Issued 28 November 2026. A 4-hour, 100-question exam (multiple-choice and written short answers) across seven domains: GRC foundations and frameworks, governance and corporate oversight, risk management, compliance management, information security and privacy GRC, audit and assurance, and GRC technology and tools — drawing on COSO ERM, ISO 31000, NIST CSF 2.0, the IIA Standards, the OCEG GRC Capability Model, GDPR, SOX and HIPAA. Signed by the founder and instructor; the QR code and the printed link verify it on the issuer's site.",
+    covers: [
+      "GRC foundations & frameworks",
+      "Governance & corporate oversight",
+      "Risk management",
+      "Compliance management",
+      "Information security & privacy GRC",
+      "Audit & assurance",
+      "GRC technology & tools",
+    ],
+  },
+  {
     slug: "ccep-certified-cybersecurity-educator-professional",
     legacyIndex: 6,
     title: "Certified Cybersecurity Educator Professional (CCEP)",

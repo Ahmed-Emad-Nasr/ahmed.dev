@@ -145,7 +145,7 @@ const ROLES: Role[] = [
         href: "/blog/3omda-custom-detection-rules",
       },
     ],
-    credential: "Banque Misr internship certificate",
+    credential: "CGRCP · Banque Misr internship certificate",
     service: "grc",
   },
   {

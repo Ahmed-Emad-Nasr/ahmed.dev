@@ -164,6 +164,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: c.group === "certifications" || c.group === "education" ? 0.6 : 0.4,
       images: [loc(absoluteUrl(certificateImagePath(c.slug)))],
     })),
+    /* Every home lab, with its diagram */
+    {
+      url: absoluteUrl("/labs"),
+      lastModified: latestCaseDate,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
     /* The journey, then one page per step, platform, recommendation and sport */
     {
       url: absoluteUrl("/journey"),

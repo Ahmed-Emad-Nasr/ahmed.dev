@@ -67,6 +67,8 @@ export default function FooterBar({ className = "" }: { className?: string }) {
           <span className="text-primary-ink" aria-hidden="true">•</span>
           <Link prefetch={false} href="/attack" className="hover:text-primary-ink transition-colors">ATT&amp;CK</Link>
           <span className="text-primary-ink" aria-hidden="true">•</span>
+          <Link prefetch={false} href="/labs" className="hover:text-primary-ink transition-colors">Labs</Link>
+          <span className="text-primary-ink" aria-hidden="true">•</span>
           <Link prefetch={false} href="/training" className="hover:text-primary-ink transition-colors">Training</Link>
           <span className="text-primary-ink" aria-hidden="true">•</span>
           {/* The CV page (it has the PDF download) */}

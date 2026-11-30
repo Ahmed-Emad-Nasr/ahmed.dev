@@ -97,6 +97,7 @@ export const metadata: Metadata = {
     "MITRE ATT&CK coverage",
     "Wazuh SIEM tutorials",
     "eJPT certified",
+    "CGRCP certified",
     ...KEYWORDS.place,
     ...KEYWORDS.audience,
     ...SITE_KEYWORDS,
