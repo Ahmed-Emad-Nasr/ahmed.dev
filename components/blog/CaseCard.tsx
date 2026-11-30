@@ -115,9 +115,9 @@ function CaseCard({
                 if (coverFailed) markLoaded(e);
                 else setCoverFailed(true);
               }}
-              className="img-fade object-cover object-top grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-600"
+              className="img-fade object-cover object-top grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
             />
-            <div className="absolute inset-0 bg-primary/10 mix-blend-multiply group-hover:bg-transparent transition-all duration-300" />
+            <div className="absolute inset-0 bg-primary/10 mix-blend-multiply group-hover:opacity-0 transition-opacity duration-300" />
             <span className="absolute bottom-3 right-3 flex items-center gap-1.5 px-2.5 py-1 bg-background/80 border border-foreground/15 font-mono text-[0.5625rem] font-bold uppercase tracking-[0.2em] text-foreground">
               <Images size={11} className="text-accent" /> {shotCount}
             </span>

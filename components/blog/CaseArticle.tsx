@@ -170,7 +170,7 @@ function Shot({
       /* Starts with the visible caption ("Evidence 03") so voice control
          ("click evidence 03") and the name agree */
       aria-label={`Evidence ${String(index + 1).padStart(2, "0")} — open screenshot ${index + 1} of ${total}`}
-      className="spotlight group relative aspect-[16/10] overflow-hidden bg-surface border border-foreground/5 hover:border-primary/40 transition-all duration-300"
+      className="spotlight group relative aspect-[16/10] overflow-hidden bg-surface border border-foreground/5 hover:border-primary/40 transition duration-300"
     >
       <Image
         src={normalizePublicHref(thumbFailed ? shot : getThumbnail(shot))}
@@ -181,7 +181,7 @@ function Shot({
         decoding="async"
         fetchPriority="low"
         onError={() => setThumbFailed(true)}
-        className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
+        className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
       />
       <div className="hover-reveal absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-3 z-10">
         <span className="font-mono text-[0.5625rem] font-bold tracking-[0.3em] uppercase text-white">
@@ -371,7 +371,7 @@ export default function CaseArticle({
             needed.
           </Chapter>
           {/* No tilt: on a panel this tall the 3D lean read as the page wobbling */}
-          <div className="spotlight relative bg-surface/60 border border-foreground/5 hover:border-primary/20 transition-all duration-300 overflow-hidden">
+          <div className="spotlight relative bg-surface/60 border border-foreground/5 hover:border-primary/20 transition duration-300 overflow-hidden">
             <div className="absolute top-0 left-0 w-[3px] h-full bg-primary" />
             <div
               className="absolute top-6 right-6 font-mono text-7xl md:text-8xl font-black text-foreground/[0.04] leading-none select-none"

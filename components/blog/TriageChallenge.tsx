@@ -129,7 +129,7 @@ export default function TriageChallenge() {
               {ALERT.map(([k, v], i) => (
                 <div
                   key={k}
-                  className={`grid grid-cols-[5.5rem_1fr] gap-3 transition-all duration-300 ${i < streamed ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2"}`}
+                  className={`grid grid-cols-[5.5rem_1fr] gap-3 transition duration-300 ${i < streamed ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2"}`}
                 >
                   <dt className="uppercase tracking-[0.2em] text-foreground/60 text-[0.5625rem] pt-0.5">{k}</dt>
                   <dd className={`[overflow-wrap:anywhere] ${k === "cmdline" ? "text-accent" : k === "severity" ? "text-primary-ink font-bold" : "text-foreground/80"}`}>{v}</dd>
@@ -165,7 +165,7 @@ export default function TriageChallenge() {
                           type="button"
                           disabled={reveal}
                           onClick={() => setAnswers((a) => a.map((x, i) => (i === qi ? oi : x)))}
-                          className={`flex items-center justify-between gap-3 border px-4 py-2.5 text-left text-sm transition-all duration-300 disabled:cursor-default ${tone}`}
+                          className={`flex items-center justify-between gap-3 border px-4 py-2.5 text-left text-sm transition duration-300 disabled:cursor-default ${tone}`}
                         >
                           <span>{o.label}</span>
                           {reveal && o.correct && <Check size={14} className="text-tertiary shrink-0" aria-label="correct" />}

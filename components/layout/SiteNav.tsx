@@ -114,7 +114,7 @@ export default function SiteNav() {
       <nav
         aria-label="Main"
         data-site-header="true"
-        className="fixed z-[100] left-1/2 -translate-x-1/2 backdrop-blur-xl bg-background/60 border border-foreground/10 px-4 md:px-8 py-2 md:py-3 flex items-center justify-between"
+        className="fixed z-[100] left-1/2 -translate-x-1/2 backdrop-blur-md bg-background/75 border border-foreground/10 px-4 md:px-8 py-2 md:py-3 flex items-center justify-between"
         style={{
           width: "95%",
           top: 20,
@@ -268,7 +268,7 @@ export default function SiteNav() {
                     </span>
 
                     {/* Red accent on hover */}
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0 h-[2px] bg-primary group-hover:w-6 transition-all duration-300" />
+                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-6 h-[2px] bg-primary origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
                   </NavAnchor>
                 </motion.div>
               ))}

@@ -43,7 +43,7 @@ export default function CaseLinkGrid({ cases, label = "Show more cases" }: { cas
                   fill
                   unoptimized
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover object-top grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
+                  className="object-cover object-top grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
                 />
               </span>
             )}

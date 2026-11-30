@@ -225,7 +225,10 @@ export function ThemeFxProvider({ children }: { children: ReactNode }) {
           rafRef.current = requestAnimationFrame(frame);
         } else {
           canvas.style.opacity = "0";
-          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          /* Give the full-screen picture's memory back (it would otherwise
+             stay held, invisible, until the page closes) */
+          canvas.width = 0;
+          canvas.height = 0;
           window.setTimeout(
             () => document.documentElement.classList.remove("fx-morph"),
             450

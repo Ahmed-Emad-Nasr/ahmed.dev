@@ -224,7 +224,7 @@ export default function ArtGallery({
                         width={size?.width ?? 640}
                         height={size?.height ?? 640}
                         sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                        className={`img-fade w-full h-auto transition-all duration-700 group-hover:scale-[1.03] ${p.source ? "" : "grayscale group-hover:grayscale-0"}`}
+                        className={`img-fade w-full h-auto transition duration-500 group-hover:scale-[1.03] ${p.source ? "" : "grayscale group-hover:grayscale-0"}`}
                         onLoad={markLoaded}
                         onError={markLoaded}
                         loading="lazy"
@@ -282,7 +282,7 @@ export default function ArtGallery({
             <button
               type="button"
               onClick={() => setVisible((n) => Math.min(filtered.length, n + PAGE))}
-              className="group flex items-center gap-3 px-8 py-4 border border-foreground/15 border-s-2 border-s-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition-all duration-300 hover:border-primary hover:bg-primary/10 hover:-translate-y-[1.7px]"
+              className="group flex items-center gap-3 px-8 py-4 border border-foreground/15 border-s-2 border-s-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition duration-300 hover:border-primary hover:bg-primary/10 hover:-translate-y-[1.7px]"
             >
               <ChevronDown size={14} className="text-primary-ink transition-transform duration-300 group-hover:translate-y-[1.7px]" />
               {copy.showMore}

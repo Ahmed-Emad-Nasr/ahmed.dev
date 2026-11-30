@@ -238,9 +238,9 @@ export default function HeroSection({
                   height={560}
                   priority
                   sizes="(max-width: 639px) 176px, (max-width: 1023px) 216px, 276px"
-                  className="w-full h-full object-cover object-top grayscale group-hover/photo:grayscale-0 group-hover/photo:scale-105 transition-all duration-1000"
+                  className="w-full h-full object-cover object-top grayscale group-hover/photo:grayscale-0 group-hover/photo:scale-105 transition duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/25 via-transparent to-transparent group-hover/photo:from-transparent transition-all duration-700" />
+                <div className="absolute inset-0 bg-gradient-to-t from-primary/25 via-transparent to-transparent group-hover/photo:opacity-0 transition-opacity duration-700" />
               </div>
             </a>
 

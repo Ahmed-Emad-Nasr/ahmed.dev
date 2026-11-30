@@ -325,7 +325,7 @@ export function ServicesSection() {
                         <span className="flex-1">{p.label}</span>
                         <ArrowUpRight
                           size={13}
-                          className="mt-0.5 shrink-0 opacity-40 transition-all duration-300 group-hover/p:opacity-100 group-hover/p:translate-x-[1.7px] group-hover/p:-translate-y-[1.7px]"
+                          className="mt-0.5 shrink-0 opacity-40 transition duration-300 group-hover/p:opacity-100 group-hover/p:translate-x-[1.7px] group-hover/p:-translate-y-[1.7px]"
                           aria-hidden="true"
                         />
                       </>

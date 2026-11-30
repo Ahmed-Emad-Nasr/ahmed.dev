@@ -106,7 +106,7 @@ export default function ExperienceTimeline() {
               </div>
 
               {/* Right Column: Service Record Panel */}
-              <TiltCard className="spotlight relative bg-surface/60 border border-foreground/5 group-hover:border-primary/20 transition-all duration-300 overflow-hidden">
+              <TiltCard className="spotlight relative bg-surface/60 border border-foreground/5 group-hover:border-primary/20 transition duration-300 overflow-hidden">
                 <CardEffects index={idx + 1} />
                 {/* Red left accent border */}
                 <div className="absolute top-0 left-0 w-[3px] h-full bg-primary" />

@@ -86,7 +86,7 @@ export default function PageGuide() {
       inert={!open}
       lang={ar ? "ar" : "en"}
       dir={ar ? "rtl" : "ltr"}
-      className={`fixed bottom-4 inset-x-4 md:bottom-6 md:inset-x-auto ${ar ? "md:right-6" : "md:left-6"} z-[85] md:max-w-sm flex items-start gap-4 border border-foreground/10 bg-surface/95 px-5 py-4 transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+      className={`fixed bottom-4 inset-x-4 md:bottom-6 md:inset-x-auto ${ar ? "md:right-6" : "md:left-6"} z-[85] md:max-w-sm flex items-start gap-4 border border-foreground/10 bg-surface/95 px-5 py-4 transition duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
         open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0 pointer-events-none"
       } ${ar ? "lang-ar" : ""}`}
     >

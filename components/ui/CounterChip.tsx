@@ -11,9 +11,10 @@
  *   several stats sit in one chip, separated by •
  */
 
-import { m as motion, useReducedMotion } from "framer-motion";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { MOTION_EASE } from "@/lib/motion";
+import { onceInView } from "@/lib/in-view";
+import { calmEffects } from "@/lib/fx";
 
 interface CounterStat {
   value: ReactNode;
@@ -25,26 +26,45 @@ const TONE = {
   accent: { frame: "border-accent/40", bracket: "border-accent", value: "text-accent" },
 } as const;
 
-/* Odometer digits: each digit rolls up, one after the other */
+/* Odometer digits: each digit rolls up, one after the other.
+   No animation library: the shared observer (lib/in-view.ts) says when the
+   number reaches the screen, then the browser animates each digit's
+   transform itself (element.animate, on the GPU). Reduced motion or a weak
+   device: the digits are simply shown. */
+const EASING = `cubic-bezier(${MOTION_EASE.join(", ")})`;
 function RollingDigits({ value }: { value: string }) {
-  const reduceMotion = useReducedMotion();
-  if (reduceMotion) return <>{value}</>;
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const digits = [...root.querySelectorAll<HTMLElement>("[data-digit]")];
+    const show = () => digits.forEach((d) => (d.style.transform = "none"));
+    if (calmEffects()) {
+      show();
+      return;
+    }
+    return onceInView(root, () => {
+      show();
+      digits.forEach((d, i) =>
+        d.animate([{ transform: "translateY(100%)" }, { transform: "none" }], {
+          duration: 550,
+          delay: i * 70,
+          easing: EASING,
+          fill: "backwards",
+        }),
+      );
+    });
+  }, [value]);
   return (
-    <>
+    <span ref={ref}>
       {value.split("").map((char, i) => (
         <span key={`${char}-${i}`} className="inline-block h-[1em] overflow-hidden leading-[1em] align-bottom">
-          <motion.span
-            className="block"
-            initial={{ y: "100%" }}
-            whileInView={{ y: "0%" }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.55, delay: i * 0.07, ease: MOTION_EASE }}
-          >
+          <span data-digit="" className="block" style={{ transform: "translateY(100%)" }}>
             {char}
-          </motion.span>
+          </span>
         </span>
       ))}
-    </>
+    </span>
   );
 }
 

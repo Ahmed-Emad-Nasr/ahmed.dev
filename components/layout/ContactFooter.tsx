@@ -139,7 +139,7 @@ export default function ContactFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ "--brand": social.brand } as CSSProperties}
-                    className="group flex items-center gap-3 px-5 py-3 bg-foreground/5 border border-foreground/10 hover:border-[var(--brand)] hover:bg-[color-mix(in_srgb,var(--brand)_8%,transparent)] transition-all duration-300 text-foreground/80 hover:text-foreground"
+                    className="group flex items-center gap-3 px-5 py-3 bg-foreground/5 border border-foreground/10 hover:border-[var(--brand)] hover:bg-[color-mix(in_srgb,var(--brand)_8%,transparent)] transition duration-300 text-foreground/80 hover:text-foreground"
                   >
                     {/* Brand colour on the icon only: LinkedIn blue or YouTube
                         red as 10px text fell below 4.5:1 on the dark theme. */}
@@ -283,7 +283,7 @@ export default function ContactFooter() {
                   type="text"
                   name="name"
                   required
-                  className="w-full bg-transparent border-b border-foreground/10 py-4 focus:outline-none focus:border-primary transition-all duration-300 text-lg font-light placeholder:text-foreground/60 font-mono"
+                  className="w-full bg-transparent border-b border-foreground/10 py-4 focus:outline-none focus:border-primary transition duration-300 text-lg font-light placeholder:text-foreground/60 font-mono"
                   placeholder="Your name or company"
                 />
               </div>
@@ -296,7 +296,7 @@ export default function ContactFooter() {
                   type="email"
                   name="email"
                   required
-                  className="w-full bg-transparent border-b border-foreground/10 py-4 focus:outline-none focus:border-primary transition-all duration-300 text-lg font-light placeholder:text-foreground/60 font-mono"
+                  className="w-full bg-transparent border-b border-foreground/10 py-4 focus:outline-none focus:border-primary transition duration-300 text-lg font-light placeholder:text-foreground/60 font-mono"
                   placeholder="Email"
                 />
               </div>
@@ -307,7 +307,7 @@ export default function ContactFooter() {
                 <select
                   id="type"
                   name="type"
-                  className="mt-2 w-full bg-transparent border-b border-foreground/10 py-4 focus:outline-none focus:border-primary transition-all duration-300 text-base font-mono text-foreground/80 [&>option]:bg-surface"
+                  className="mt-2 w-full bg-transparent border-b border-foreground/10 py-4 focus:outline-none focus:border-primary transition duration-300 text-base font-mono text-foreground/80 [&>option]:bg-surface"
                   defaultValue="Job opportunity"
                 >
                   <option>Job opportunity</option>
@@ -326,7 +326,7 @@ export default function ContactFooter() {
                   name="message"
                   required
                   rows={3}
-                  className="w-full bg-transparent border-b border-foreground/10 py-4 focus:outline-none focus:border-primary transition-all duration-300 text-lg font-light resize-none placeholder:text-foreground/60 font-mono"
+                  className="w-full bg-transparent border-b border-foreground/10 py-4 focus:outline-none focus:border-primary transition duration-300 text-lg font-light resize-none placeholder:text-foreground/60 font-mono"
                   placeholder="What do you need? The role or the project, the timeline, any links"
                 />
               </div>
@@ -334,7 +334,7 @@ export default function ContactFooter() {
                 type="submit"
                 disabled={status === "sending"}
                 aria-busy={status === "sending"}
-                className="btn-sheen relative overflow-hidden mt-4 w-full py-5 bg-primary text-white font-mono font-black uppercase tracking-[0.3em] text-sm hover:bg-foreground hover:text-background transition-all duration-300 disabled:opacity-70 disabled:cursor-wait"
+                className="btn-sheen relative overflow-hidden mt-4 w-full py-5 bg-primary text-white font-mono font-black uppercase tracking-[0.3em] text-sm hover:bg-foreground hover:text-background transition duration-300 disabled:opacity-70 disabled:cursor-wait"
               >
                 <span className="relative">{status === "sending" ? "SENDING…" : "DISPATCH MESSAGE"}</span>
               </button>

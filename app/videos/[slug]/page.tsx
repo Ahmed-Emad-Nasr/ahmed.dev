@@ -297,7 +297,7 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
                           fill
                           unoptimized
                           sizes="(max-width: 768px) 100vw, 33vw"
-                          className="object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
+                          className="object-cover grayscale group-hover:grayscale-0 transition duration-500"
                         />
                         <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 grid place-items-center w-11 h-11 bg-primary text-white" aria-hidden="true">
                           <PlayCircle size={20} />

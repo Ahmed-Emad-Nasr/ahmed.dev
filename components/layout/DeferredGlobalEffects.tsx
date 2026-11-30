@@ -4,8 +4,8 @@
  * ═══ components/layout/DeferredGlobalEffects.tsx ═══
  * Four site-wide helpers that load only once the browser is idle (after the
  * page is shown), so they never slow down the first paint:
- *   • SpotlightHost        (components/ui/Motion.tsx) → makes the glow follow
- *                          the mouse on every `.spotlight` card.
+ *   • CardHover            (components/ui/CardHover.tsx) → the one mouse
+ *                          listener behind every card's tilt and glow.
  *   • OffscreenAnimations  (lib/perf/OffscreenAnimations.tsx) → pauses CSS
  *                          animations that are off-screen, to save CPU/battery.
  *   • ScrollShield         (lib/perf/ScrollShield.tsx) → no hover effects
@@ -18,9 +18,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 
-const SpotlightHost = dynamic(() => import("@/components/ui/Motion").then((mod) => mod.SpotlightHost), {
-  ssr: false,
-});
+const CardHover = dynamic(() => import("@/components/ui/CardHover"), { ssr: false });
 const OffscreenAnimations = dynamic(() => import("@/lib/perf/OffscreenAnimations"), { ssr: false });
 const ScrollShield = dynamic(() => import("@/lib/perf/ScrollShield"), { ssr: false });
 const HoverPrefetch = dynamic(() => import("@/lib/perf/HoverPrefetch"), { ssr: false });
@@ -39,7 +37,7 @@ export default function DeferredGlobalEffects() {
 
   return ready ? (
     <>
-      <SpotlightHost />
+      <CardHover />
       <OffscreenAnimations />
       <ScrollShield />
       <HoverPrefetch />

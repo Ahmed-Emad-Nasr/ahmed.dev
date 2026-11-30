@@ -147,7 +147,7 @@ export default function DhikrToast() {
         dir="rtl"
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
-        className={`relative w-full max-w-sm overflow-hidden rounded-2xl border border-primary/25 bg-surface/95 px-4 pb-3 pt-4 text-center shadow-lg shadow-primary/10 backdrop-blur-sm transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+        className={`relative w-full max-w-sm overflow-hidden rounded-2xl border border-primary/25 bg-surface/95 px-4 pb-3 pt-4 text-center transition duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
           open ? "translate-y-0 scale-100 opacity-100" : "translate-y-4 scale-95 opacity-0"
         }`}
       >
@@ -158,7 +158,7 @@ export default function DhikrToast() {
         />
         <div className="flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-2">
-            <span className="dhikr-float grid h-8 w-8 place-items-center rounded-full bg-primary/10 text-primary-ink">
+            <span className={`${open ? "dhikr-float " : ""}grid h-8 w-8 place-items-center rounded-full bg-primary/10 text-primary-ink`}>
               <Moon size={16} aria-hidden="true" />
             </span>
             <span className="text-xs font-bold text-primary-ink">{dhikr.label}</span>

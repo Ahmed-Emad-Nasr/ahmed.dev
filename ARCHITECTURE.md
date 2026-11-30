@@ -110,10 +110,13 @@ scrolled. `lib/routes.ts` knows which page each section id lives on.
   underneath. Entrances wait for it through `lib/intro.ts`, and the idle
   queue starts early under it (`lib/perf/schedule.ts`) so the sections are
   ready when it lifts.
-- Card hover: `SpotlightHost` writes the glow position once per frame;
-  `--mx` / `--my` are registered as non-inherited so a mouse move restyles
-  the glow layer only, not the whole card. Card geometry is cached (`rectOf`
-  in `components/ui/Motion.tsx`).
+- Card hover: one mouse listener for the whole site
+  (`components/ui/CardHover.tsx`); `<TiltCard>` and `<CardEffects>` are plain
+  markup (no hooks, no framer-motion). The glow is placed once where the
+  mouse enters and then only fades (opacity), so it is never repainted while
+  the mouse moves; the tilt is a CSS transform from `--rx` / `--ry`, written
+  at most once per frame. All four properties are registered as
+  non-inherited, so a write restyles the card alone, not its contents.
 - ATT&CK tiles fill with their heat once, on arrival
   (`components/blog/HeatReveal.tsx`) — not on every scrolled frame.
 - Speed dials (Sensei-Dev's tempo): `MOTION_ENTER_DURATION`, `MOTION_STAGGER_STEP`

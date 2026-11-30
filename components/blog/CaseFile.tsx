@@ -142,7 +142,7 @@ function Chain({ chain }: { chain: NonNullable<CaseDetail["chain"]> }) {
       {chain.map((c, i) => (
         <li key={i} className="relative pb-5 last:pb-0">
           <span
-            className="absolute -left-8 top-0.5 flex h-6 w-6 items-center justify-center border border-foreground/20 bg-background font-mono text-[0.5625rem] font-bold text-foreground/60 transition-all duration-300 data-[on=true]:border-primary data-[on=true]:text-primary-ink"
+            className="absolute -left-8 top-0.5 flex h-6 w-6 items-center justify-center border border-foreground/20 bg-background font-mono text-[0.5625rem] font-bold text-foreground/60 transition duration-300 data-[on=true]:border-primary data-[on=true]:text-primary-ink"
             style={{ transitionDelay: `${i * step}s` }}
             data-on={inView}
             aria-hidden="true"
@@ -150,7 +150,7 @@ function Chain({ chain }: { chain: NonNullable<CaseDetail["chain"]> }) {
             {String(i + 1).padStart(2, "0")}
           </span>
           <div
-            className="flex flex-wrap items-baseline gap-x-3 gap-y-1 opacity-70 translate-x-2 transition-all duration-300 data-[on=true]:opacity-100 data-[on=true]:translate-x-0 motion-reduce:opacity-100 motion-reduce:translate-x-0 motion-reduce:transition-none"
+            className="flex flex-wrap items-baseline gap-x-3 gap-y-1 opacity-70 translate-x-2 transition duration-300 data-[on=true]:opacity-100 data-[on=true]:translate-x-0 motion-reduce:opacity-100 motion-reduce:translate-x-0 motion-reduce:transition-none"
             style={{ transitionDelay: `${i * step}s` }}
             data-on={inView}
           >
@@ -187,7 +187,7 @@ function Timeline({ timeline }: { timeline: NonNullable<CaseDetail["timeline"]> 
       {timeline.map((t, i) => (
         <li
           key={i}
-          className="relative pl-7 pb-6 last:pb-0 opacity-70 translate-y-1.5 transition-all duration-300 data-[on=true]:opacity-100 data-[on=true]:translate-y-0"
+          className="relative pl-7 pb-6 last:pb-0 opacity-70 translate-y-1.5 transition duration-300 data-[on=true]:opacity-100 data-[on=true]:translate-y-0"
           style={{ transitionDelay: `${i * 0.18}s` }}
           data-on={inView}
         >

@@ -152,7 +152,7 @@ export default function CertificateList({ copy = CERTS_EN, sizes = {} }: Props) 
                       fill
                       unoptimized
                       sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                      className={`img-fade object-cover grayscale group-hover:grayscale-0 group-focus-within:grayscale-0 ${(sizes[c.slug]?.height ?? 0) > (sizes[c.slug]?.width ?? 1) ? "object-top" : "object-center"} transition-[transform,filter] duration-700 group-hover:scale-[1.04]`}
+                      className={`img-fade object-cover grayscale group-hover:grayscale-0 group-focus-within:grayscale-0 ${(sizes[c.slug]?.height ?? 0) > (sizes[c.slug]?.width ?? 1) ? "object-top" : "object-center"} transition duration-500 group-hover:scale-[1.04]`}
                       onLoad={markLoaded}
                       onError={markLoaded}
                       loading="lazy"

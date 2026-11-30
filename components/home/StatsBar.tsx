@@ -31,7 +31,7 @@ export default function StatsBar({ stats }: { stats: Stat[] }) {
               <CountUp target={s.target} suffix={s.suffix} />
             </span>
             <span className="font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/60">{s.label}</span>
-            <span className="ml-auto font-mono text-xs text-foreground/20 group-hover:text-accent transition-all duration-300 group-hover:translate-x-[1.7px]" aria-hidden="true">→</span>
+            <span className="ml-auto font-mono text-xs text-foreground/20 group-hover:text-accent transition duration-300 group-hover:translate-x-[1.7px]" aria-hidden="true">→</span>
           </Link>
           </FadeIn>
         ))}

@@ -63,10 +63,9 @@
   /* Shared site sections use a wider reading frame on large screens. */
   --container-7xl: 80rem;
 
-  /* Lighter effects: every blur radius is 15% under Tailwind's default
-     (8 / 12 / 24 / 40px); the pulse loops in 1.62s (default 2s).
-     To go back, delete these five lines. */
-  --blur-xl: 20.4px;
+  /* The loading skeleton's pulse loops in 1.62s (Tailwind's default: 2s).
+     The navbar is the site's only blur (backdrop-blur-md, 12px: the blur
+     is redone on every scrolled frame, and its cost grows with the radius). */
   --animate-pulse: pulse 1.62s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 
   --color-background: var(--background);
@@ -368,13 +367,15 @@
     rgba(255, 255, 255, 0.35),
     transparent
   );
+  /* Moved with transform (GPU), not `left` (layout + paint every frame).
+     455% of its own width (45% of the button) = the old run from -70% to 135%. */
   transform: skewX(-20deg);
-  transition: left 0.3s ease;
+  transition: transform 0.3s ease;
   z-index: 1;
 }
 
 .btn-sheen:hover::after {
-  left: 135%;
+  transform: translateX(455%) skewX(-20deg);
 }
 
 /* ─── Samurai Theme Discipline ───
@@ -437,13 +438,16 @@
   color: #04161a;
 }
 
-/* ─── Mouse spotlight cards  radial highlight follows the cursor.
-   SpotlightHost (components/ui/Motion.tsx) sets --mx/--my on the hovered
-   card, once per frame.
-   The two are registered as NOT inherited: an ordinary custom property is
-   handed down to every element inside the card, so each mouse move restyled
-   the whole card — text, icons, images. Now only the glow layer (::before,
-   which asks for them with `inherit`) is touched. */
+/* ─── Card hover: the glow and the tilt ───
+   components/ui/CardHover.tsx — ONE mouse listener for the whole site —
+   writes on the card under the mouse:
+     --mx / --my → where the mouse came in; the glow sits there (written once,
+                   so the glow is never repainted while the mouse moves)
+     --rx / --ry → the tilt, at most once per frame (TiltCard cards only)
+   All four are registered as NOT inherited: an ordinary custom property is
+   handed down to every element inside the card, so each write restyled the
+   whole card — text, icons, images. Now only the card itself (tilt) and its
+   glow layer (::before, which asks for them with `inherit`) are touched. */
 @property --mx {
   syntax: "<percentage>";
   inherits: false;
@@ -454,10 +458,21 @@
   inherits: false;
   initial-value: 50%;
 }
+@property --rx {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --ry {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
 .spotlight {
   position: relative;
 }
 
+/* The glow: painted once, then only its opacity changes (GPU) */
 .spotlight::before {
   --mx: inherit;
   --my: inherit;
@@ -467,7 +482,7 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.4s ease;
-  /* As Sensei-Dev: a quiet, neutral light that follows the cursor */
+  /* As Sensei-Dev: a quiet, neutral light */
   background: radial-gradient(
     320px circle at var(--mx, 50%) var(--my, 50%),
     color-mix(in srgb, var(--foreground) 6%, transparent),
@@ -488,6 +503,15 @@ html[data-lite] .spotlight::before {
   .spotlight {
     transition:
       border-color 0.3s ease,
+      background-color 0.3s ease,
+      transform 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  /* Following the mouse (CardHover.tsx): the angle is applied as it comes —
+     no transition restarted on every frame */
+  .spotlight[data-tilting] {
+    transition:
+      border-color 0.3s ease,
       background-color 0.3s ease;
   }
 
@@ -500,13 +524,13 @@ html[data-lite] .spotlight::before {
   }
 }
 
-/* Blue variant  tools-flavored glow (tertiary) instead of red. */
-.spotlight-blue::before {
-  background: radial-gradient(
-    320px circle at var(--mx, 50%) var(--my, 50%),
-    color-mix(in srgb, var(--foreground) 6%, transparent),
-    transparent 70%
-  );
+/* The tilt — only while the card is hovered, so a card at rest is a plain
+   box (no 3D layer kept in memory). The transition above is the soft settle
+   back when the mouse leaves. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) .spotlight[data-tilt]:hover {
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -518,10 +542,11 @@ html[data-lite] .spotlight::before {
   .spotlight::before {
     display: none;
   }
-
 }
 
-/* ─── Contribution cells pop as Pac-Man passes ─── */
+/* ─── Contribution cells pop as Pac-Man passes ───
+   transform + opacity only (the GPU runs both); the old brightness() flash
+   was a filter — 365 filtered layers repainted as the wave passed. */
 
 .cell-pop {
   animation: cell-pop 0.276s ease both;
@@ -531,12 +556,12 @@ html[data-lite] .spotlight::before {
 @keyframes cell-pop {
   0% {
     transform: scale(0.49);
-    filter: brightness(1.68);
+    opacity: 0.35;
   }
 
   100% {
     transform: scale(1);
-    filter: brightness(1);
+    opacity: 1;
   }
 }
 
@@ -1257,7 +1282,10 @@ html[data-intro-seen] [data-app-loader] {
 
 /* ── Home lab diagram ── */
 .lab-flow {
-  animation: lab-flow linear infinite;
+  /* 32 steps per 32px cycle: the dashes move 1px at a time, a few times a
+     second — at this slow speed that looks the same as gliding, but the
+     diagram is redrawn ~8 times a second instead of 60 */
+  animation: lab-flow steps(32) infinite;
 }
 @keyframes lab-flow {
   to {
@@ -1265,7 +1293,9 @@ html[data-intro-seen] [data-app-loader] {
   }
 }
 .lab-beacon {
-  animation: siren-pulse 3.2s ease-in-out infinite;
+  /* An SVG dot can't be handed to the GPU: in steps it is redrawn ~15 times
+     a second instead of 60 — the same slow pulse to the eye */
+  animation: siren-pulse 3.2s steps(24) infinite;
   transform-box: fill-box;
   transform-origin: center;
 }

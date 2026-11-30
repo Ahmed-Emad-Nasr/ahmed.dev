@@ -80,9 +80,9 @@ const Embed = memo(function Embed({
             unoptimized
             onLoad={markLoaded}
             onError={markLoaded}
-            className="img-fade object-cover grayscale group-hover/play:grayscale-0 group-hover/play:scale-105 transition-all duration-600"
+            className="img-fade object-cover grayscale group-hover/play:grayscale-0 group-hover/play:scale-105 transition duration-500"
           />
-          <div className="absolute inset-0 bg-primary/10 mix-blend-multiply group-hover/play:bg-transparent transition-all duration-300" />
+          <div className="absolute inset-0 bg-primary/10 mix-blend-multiply group-hover/play:opacity-0 transition-opacity duration-300" />
           <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 px-5 py-3 bg-primary text-white font-mono text-[0.625rem] font-black uppercase tracking-[0.2em] transition-transform duration-300 group-hover/play:scale-105">
             <Play size={13} fill="currentColor" /> {label}
           </span>
@@ -206,7 +206,7 @@ export default function MediaSections({ counts }: { counts: LibraryCounts }) {
               <Link
                 prefetch={false}
                 href="/videos"
-                className="group flex items-center gap-3 px-8 py-4 border border-foreground/15 border-l-2 border-l-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition-all duration-300 hover:border-primary hover:bg-primary/10"
+                className="group flex items-center gap-3 px-8 py-4 border border-foreground/15 border-l-2 border-l-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition duration-300 hover:border-primary hover:bg-primary/10"
               >
                 All {videos.length} videos
                 <ArrowRight size={14} className="text-primary-ink transition-transform duration-300 group-hover:translate-x-[1.7px]" aria-hidden="true" />
