@@ -105,7 +105,8 @@ scrolled. `lib/routes.ts` knows which page each section id lives on.
   hover (measured: half the work of a scrolled frame). It lifts as soon as
   the scroll slows.
 - Intro: `components/layout/AppLoader.tsx` (home page only, about 2 s, once per
-  visit — sessionStorage + an inline script, `lib/intro.ts`). Its
+  tab and only when the visit starts on the home page — sessionStorage + an
+  inline script on every page, `lib/intro.ts`). Its
   bar is a compositor animation, so it stays smooth while the page wakes up
   underneath. Entrances wait for it through `lib/intro.ts`, and the idle
   queue starts early under it (`lib/perf/schedule.ts`) so the sections are

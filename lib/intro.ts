@@ -10,22 +10,30 @@
  *                        is no intro on screen (another page, or the
  *                        home page after the intro already played).
  *   markIntroDone()    → called by AppLoader the moment it starts leaving.
- *   introStarting()    → called by AppLoader when it appears on a page opened
- *                        by a link, so that page's entrances wait for it too.
+ *   introStarting()    → called by AppLoader when it appears, so the
+ *                        entrances under it wait for it.
  *
- * WHEN IT PLAYS: every time a page is entered (see AppLoader.tsx). It is
- * skipped only on the browser's Back / Forward button after a full load in
- * this tab: then INTRO_SEEN_SCRIPT (inline on every page, before the
- * loader's markup) marks <html data-intro-seen> and globals.css hides the
- * loader before the first paint — no flash.
+ * WHEN IT PLAYS: on the home page only, and only when the visit starts
+ * there — the first time the site is opened in this tab. INTRO_SEEN_SCRIPT
+ * (inline in the home page) notes in sessionStorage that the site is open;
+ * on any later full load (a reload, Back, a typed address) it marks
+ * <html data-intro-seen> before the first paint and globals.css hides the
+ * loader — no flash. Every other page runs INTRO_ELSEWHERE_SCRIPT, which
+ * marks it at once: a visit that starts there never shows the intro, even
+ * when it then goes home through a link (the mark stays on <html>).
  */
 
 export const INTRO_SEEN_KEY = "intro-seen";
 
-/* Runs inline in the HTML, before the loader markup is painted */
-export const INTRO_SEEN_SCRIPT = `try{var n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="back_forward"&&sessionStorage.getItem("${INTRO_SEEN_KEY}"))document.documentElement.setAttribute("data-intro-seen","")}catch(e){}`;
+/* Runs inline in the HTML, before the loader markup is painted: the site was
+   already open in this tab → no intro; then note that it is open now */
+export const INTRO_SEEN_SCRIPT = `try{var s=sessionStorage;if(s.getItem("${INTRO_SEEN_KEY}"))document.documentElement.setAttribute("data-intro-seen","");s.setItem("${INTRO_SEEN_KEY}","1")}catch(e){}`;
 
-/** true when the intro already played earlier in this visit */
+/* Inline on every page except home (components/layout/PageShell.tsx): the
+   visit did not start on the home page, so no intro in this tab */
+export const INTRO_ELSEWHERE_SCRIPT = `try{sessionStorage.setItem("${INTRO_SEEN_KEY}","1")}catch(e){}document.documentElement.setAttribute("data-intro-seen","")`;
+
+/** true when the intro should not play (site already open, or opened elsewhere) */
 export const introSeen = (): boolean => document.documentElement.hasAttribute("data-intro-seen");
 
 let done = false;
@@ -44,10 +52,6 @@ export function whenIntroDone(cb: () => void): () => void {
 
 export function introStarting(): void {
   done = false;
-  /* A Back-button visit earlier in this tab marked the intro as seen; a page
-     opened by a link plays it again, so clear the mark (it also hides the
-     loader in globals.css) */
-  document.documentElement.removeAttribute("data-intro-seen");
 }
 
 export function markIntroDone(): void {

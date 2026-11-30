@@ -8,8 +8,7 @@
 
 import type { ReactNode } from "react";
 import SiteNav from "@/components/layout/SiteNav";
-import AppLoader from "@/components/layout/AppLoader";
-import { INTRO_SEEN_SCRIPT } from "@/lib/intro";
+import { INTRO_ELSEWHERE_SCRIPT } from "@/lib/intro";
 import FooterBar from "@/components/layout/FooterBar";
 
 /* Page frame for every route except the home page: the floating nav, the
@@ -18,10 +17,9 @@ import FooterBar from "@/components/layout/FooterBar";
 export default function PageShell({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <>
-      {/* The loader on every page (AppLoader.tsx); the script before it
-          hides it before the first paint when Back brings the page back */}
-      <script dangerouslySetInnerHTML={{ __html: INTRO_SEEN_SCRIPT }} />
-      <AppLoader />
+      {/* No loader here (home page only). The script notes that the site is
+          open in this tab, so going home later does not play the intro */}
+      <script dangerouslySetInnerHTML={{ __html: INTRO_ELSEWHERE_SCRIPT }} />
       <SiteNav />
       <main id="main-content" className={`relative w-full bg-background text-foreground overflow-x-clip ${className}`}>
         {children}

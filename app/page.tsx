@@ -257,9 +257,10 @@ export default async function Home() {
     <>
     <main id="main-content" className="relative w-full bg-background text-foreground overflow-x-clip">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(repos) }} />
-      {/* Intro boot screen (covers the page for ~2s, then slides away) — on
-          every full load; the script before it hides it when coming Back,
-          before the first paint (lib/intro.ts) */}
+      {/* Intro boot screen (covers the page for ~2s, then slides away) — only
+          the first time the site is opened in this tab, when it opens here;
+          the script before it hides it otherwise, before the first paint
+          (lib/intro.ts) */}
       <script dangerouslySetInnerHTML={{ __html: INTRO_SEEN_SCRIPT }} />
       <AppLoader />
       {/* No UI: handles #anchor arrivals, ?filter links, pre-rendering (lib/perf/PageEffects.tsx) */}

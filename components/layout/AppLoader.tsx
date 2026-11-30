@@ -3,15 +3,15 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePresence } from "@/lib/use-presence";
 import { prefersReducedMotion } from "@/lib/fx";
-import { INTRO_SEEN_KEY, introSeen, introStarting, markIntroDone } from "@/lib/intro";
+import { introSeen, introStarting, markIntroDone } from "@/lib/intro";
 import Ayah from "@/components/ui/Ayah";
 
 /*
  * ═══ components/layout/AppLoader.tsx — the INTRO BOOT SCREEN ═══
  *
  * Sensei-Dev's boot screen: cycling kanji, the monogram, a hairline progress
- * bar with a 000% → 100% counter, then the whole screen slides up. On every page: the home page
- * (app/page.tsx) and every other page through components/layout/PageShell.tsx.
+ * bar with a 000% → 100% counter, then the whole screen slides up. On the
+ * home page only (app/page.tsx).
  *
  * TIMING (milliseconds):
  *   DURATION 1900 → how long the bar takes to fill (600 with reduced motion);
@@ -24,19 +24,17 @@ import Ayah from "@/components/ui/Ayah";
  *   below while lib/use-presence.ts keeps it on screen for its 0.5 s.
  * Click anywhere on it to skip.
  *
- * WHEN: every time a page is entered — a full load, a reload, or a click on
- * one of the site's own links.
- *   • The first page of a visit gets the full intro (1.9 s).
- *   • Every page after it gets a short one (QUICK, 0.9 s).
- *   • Either way it then waits (up to READY_WAIT) until the page underneath
+ * WHEN: once — the first time the site is opened in this tab, and only when
+ * it is opened on the home page. Not on a reload, not on Back, not when the
+ * visitor comes home through a link, not when the visit started on another
+ * page (lib/intro.ts: INTRO_SEEN_SCRIPT, INTRO_ELSEWHERE_SCRIPT).
+ *   • It then waits (up to READY_WAIT) until the page underneath
  *     is whole: the fonts, the pictures of the first two screens, and every
  *     section that was still a grey skeleton (the blog's case library, a
  *     section whose code was still downloading).
  *   • While it is up, every picture further down the page starts loading
  *     too (warmPictures below), so scrolling never waits for one. Not on a
  *     "save data" or 2G connection: there only the first two screens do.
- * Skipped only on the browser's Back button after a full load, where the
- * page comes back from the cache already drawn (see lib/intro.ts).
  *
  * SMOOTHNESS: the page is busiest exactly while this screen is up (React is
  * waking the page underneath). So the bar is a compositor animation
@@ -54,16 +52,12 @@ const BOOT_WORDS = ["起動中", "武士道", "鍛錬", "技術調整", "出陣"
 /* easeOutCubic — the same curve as the counter's 1 - (1 - t)³ */
 const BAR_EASING = "cubic-bezier(0.215, 0.61, 0.355, 1)";
 
-/* Set to true once the first intro of this visit started. It lives as long
-   as the page's JavaScript does: pages opened through the site's own links
-   (which keep the JS) see it and get the short loader; a reload or a new
-   tab starts fresh with the full one. */
+/* Set to true once the intro started. It lives as long as the page's
+   JavaScript does: coming home again through the site's own links skips it. */
 let introPlayed = false;
 const noSubscribe = () => () => {};
 
-/* The short loader on every page after the first, and the most it waits
-   on top of the bar for the fonts and the first screen's images */
-const QUICK = 900;
+/* The most it waits on top of the bar for the fonts and the first screen's images */
 const READY_WAIT = 900;
 /* The most the warm-up waits for the first screens before it starts */
 const WARM_AFTER_MAX = 2500;
@@ -191,15 +185,14 @@ function pageReady(max: number): Promise<void> {
 export default function AppLoader() {
   /* Played earlier in this tab and we came Back to it: the inline script
      already hid it with CSS; drop it right after hydration */
-  /* Every page plays it; `quick` = not the first page of this visit */
   const [loading, setLoading] = useState(true);
-  const [quick] = useState(() => introPlayed);
-  /* "Seen" only counts for the page the Back button brought back from the
-     cache — never for a page opened afterwards by a link */
-  const seen = useSyncExternalStore(noSubscribe, introSeen, () => false) && !quick;
+  /* Home again through a link after the intro played: no intro */
+  const [byLink] = useState(() => introPlayed);
+  /* The site was already open in this tab, or the visit started elsewhere */
+  const seen = useSyncExternalStore(noSubscribe, introSeen, () => false) || byLink;
 
-  /* A page opened by a link: the entrances underneath must wait for this
-     screen again (lib/intro.ts). Before paint, so none starts unseen. */
+  /* The entrances underneath must wait for this screen (lib/intro.ts).
+     Before paint, so none starts unseen. */
   useLayoutEffect(() => {
     if (!seen) introStarting();
   }, [seen]);
@@ -242,11 +235,6 @@ export default function AppLoader() {
        after 6 s if no script ever runs) is not needed — and a second
        animation on the same transform kept the exit slide off the GPU */
     barRef.current?.closest<HTMLElement>("[data-app-loader]")?.style.setProperty("animation", "none");
-    try {
-      sessionStorage.setItem(INTRO_SEEN_KEY, "1");
-    } catch {
-      /* Private mode / storage blocked: it simply plays again next time */
-    }
     const start = performance.now();
     /* On a slow device this code starts late (start = ms since the page was
        requested), and the visitor has already been looking at the screen
@@ -255,11 +243,7 @@ export default function AppLoader() {
        of a longer wait (it also keeps the Speed Index down). Never past the
        CSS safety net (globals.css, 6 s) either — no two exits fighting. */
     const LATEST_END = 2600;
-    const DURATION = quick
-      ? prefersReducedMotion()
-        ? 400
-        : QUICK
-      : Math.max(300, Math.min(prefersReducedMotion() ? 600 : 1900, LATEST_END - start));
+    const DURATION = Math.max(300, Math.min(prefersReducedMotion() ? 600 : 1900, LATEST_END - start));
     let cancelled = false;
     let raf = 0;
     let doneTimer: ReturnType<typeof setTimeout> | undefined;
@@ -301,7 +285,7 @@ export default function AppLoader() {
       if (doneTimer) clearTimeout(doneTimer);
       bar?.cancel();
     };
-  }, [loading, seen, quick]);
+  }, [loading, seen]);
 
   const word = BOOT_WORDS[wordIndex] ?? "起動中";
   const { mounted, leaving } = usePresence(loading && !seen, 500);
