@@ -48,7 +48,6 @@ import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { ThemeFxProvider } from "@/components/layout/ThemeFxProvider";
 import PaletteMount from "@/components/layout/PaletteMount";
 import PageGuideMount from "@/components/layout/PageGuideMount";
-import MotionProvider from "@/components/layout/MotionProvider";
 import { CONTENT_SECURITY_POLICY } from "@/lib/security";
 import KeyboardShortcuts from "@/components/layout/KeyboardShortcuts";
 import DeferredGlobalEffects from "@/components/layout/DeferredGlobalEffects";
@@ -310,7 +309,6 @@ const HOME_DATA_FIX = homeDataFixScript(normalizePublicHref("/").replace(/\/$/, 
 // ─── Layout ───────────────────────────────────────────────────────────────────
 /* Order matters:
    • <head> scripts run before the page is painted (no flash/jump).
-   • MotionProvider  → loads framer-motion's animation engine once (lazily).
    • ThemeProvider   → dark/light theme (next-themes, stored in localStorage).
    • ThemeFxProvider → the animated circle wipe when switching theme.
    • PaletteMount / KeyboardShortcuts / DeferredGlobalEffects →
@@ -337,14 +335,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           }}
         />
         {HOME_DATA_FIX && <script dangerouslySetInnerHTML={{ __html: HOME_DATA_FIX }} />}
-        {/* framer-motion entrances start at opacity 0 in the HTML; without
-            JavaScript they would never play, so show them as they are */}
+        {/* Entrances (FadeIn, the hero name) start hidden in the HTML;
+            without JavaScript they would never play, so show them as they are */}
         <noscript>
           <style>{'[style*="opacity:0"],[style*="translateY(110%)"]{opacity:1!important;transform:none!important}'}</style>
         </noscript>
       </head>
       <body className="font-body antialiased bg-background text-foreground overflow-x-clip">
-        <MotionProvider>
         <ThemeProvider>
           <ThemeFxProvider>
             {/* Keyboard users: first Tab shows this link, jumps past the navbar */}
@@ -363,7 +360,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <ServiceWorkerRegister />
           </ThemeFxProvider>
         </ThemeProvider>
-        </MotionProvider>
       </body>
     </html>
   );

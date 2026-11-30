@@ -23,7 +23,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { lockScroll } from "@/lib/scroll";
 import { useFocusTrap } from "@/lib/use-focus-trap";
-import { m as motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { caseEvidenceLibrary } from "@/data/cases";
@@ -363,11 +362,8 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.12 }}
-      className="fixed inset-0 z-[300] flex items-start justify-center bg-background/85 px-4 pt-[12vh]"
+    <div
+      className="ui-fade-in fixed inset-0 z-[300] flex items-start justify-center bg-background/85 px-4 pt-[12vh]"
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
@@ -376,11 +372,8 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <motion.div
-        initial={{ opacity: 0, y: -10, scale: 0.983 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.132 }}
-        className="relative flex h-[min(520px,76vh)] w-full max-w-2xl flex-col overflow-hidden border border-foreground/10 bg-surface"
+      <div
+        className="ui-pop-in relative flex h-[min(520px,76vh)] w-full max-w-2xl flex-col overflow-hidden border border-foreground/10 bg-surface"
         onClick={() => inputRef.current?.focus()}
       >
         <div className="absolute top-0 left-0 h-[2px] w-full bg-gradient-to-r from-primary via-primary/40 to-transparent" aria-hidden="true" />
@@ -422,7 +415,7 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
             />
           </div>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }

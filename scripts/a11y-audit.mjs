@@ -68,7 +68,7 @@ for (const vp of VIEWPORTS) {
       const page = await ctx.newPage();
       await page.goto(base + path, { waitUntil: "networkidle" });
       /* Let lazy sections render (content-visibility) and every scroll
-         entrance play to the end (framer-motion fades opacity even with
+         entrance play to the end (entrances fade opacity even with
          reduced motion) — a half-faded element measures as low contrast */
       await page.evaluate(async () => {
         for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.7) {

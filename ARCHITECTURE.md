@@ -78,8 +78,8 @@ lightbox, the command palette and the terminal.
    and never while the reader is scrolling.
 5. **Off-screen animations pause:** `lib/perf/OffscreenAnimations.tsx` tags
    infinite CSS loops when they start and pauses them (via `data-offscreen`)
-   while their section is off screen; framer-motion loops are paused through
-   the Animation API.
+   while their section is off screen; script loops (`element.animate`) are
+   paused through the Animation API.
 
 Links to other pages are plain `next/link` with `prefetch={false}`: nothing
 is downloaded just because a link is on screen. `lib/perf/HoverPrefetch.tsx`
@@ -130,16 +130,18 @@ scrolled. `lib/routes.ts` knows which page each section id lives on.
   (`app/globals.css`); `lib/perf/jump.ts` re-aims #jumps once they are drawn.
 - Entrances: `components/ui/FadeIn.tsx` (browser `element.animate`, opacity +
   transform only, staggered top to bottom; one shared IntersectionObserver in
-  `lib/in-view.ts`, also used by `CountUp`). No animation library. The other
-  framer-motion pieces load lazily (`LazyMotion` + `m`).
+  `lib/in-view.ts`, also used by `CountUp`). No animation library anywhere:
+  overlays (palette, terminal, menu, intro screen) enter and leave with CSS
+  keyframes (`ui-*` in `app/globals.css`), kept on screen for their exit by
+  `lib/use-presence.ts`.
 - Hero entrance: `element.animate` in `components/home/HeroSection.tsx` with
   GSAP's power2.out curve (`lib/ease.ts` — CSS `linear()` drawn from GSAP's
   formulas, so the motion is Sensei-Dev's); it waits for the intro screen to
   lift. GSAP itself is no longer shipped (26 KB less on home and teaching).
 - No `backdrop-filter` except on the navbar: it is re-computed every
   scrolled frame, and a translucent background looks the same.
-- Section dividers drift with a CSS scroll timeline (framer fallback).
-- Reduced motion is respected everywhere (`MotionConfig reducedMotion="user"`
+- Section dividers drift with a CSS scroll timeline.
+- Reduced motion is respected everywhere (`calmEffects()` in `lib/fx.ts`
   and the CSS rules at the end of `globals.css`).
 
 ## Fonts

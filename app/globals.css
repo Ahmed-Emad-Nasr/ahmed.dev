@@ -657,6 +657,115 @@ html.theme-vt::view-transition-new(root) {
 [data-app-loader] {
   animation: app-loader-out 0.5s cubic-bezier(0.76, 0, 0.24, 1) 6s forwards;
 }
+/* ─── Enter / exit — the overlays' small animations (no library) ───
+   Plain CSS keyframes, run by the browser on the GPU (opacity + transform).
+   Overlays add the -out class while lib/use-presence.ts keeps them mounted.
+     ui-fade-in / -out → the dim backdrops (palette, terminal, help, menu)
+     ui-pop-in / -out  → the palette, terminal and help panels
+     ui-drop-in        → small messages under the contact form
+     ui-rise-in        → the loader's boot word
+     ui-slide-in       → the mobile menu links, one after another
+     ui-stamp-in / -out → the "sent" stamp on the contact form */
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ui-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.983);
+  }
+}
+@keyframes ui-pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.983);
+  }
+}
+@keyframes ui-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+@keyframes ui-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes ui-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+@keyframes ui-stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(1.6) rotate(-16deg);
+  }
+  to {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes ui-stamp-out {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96) rotate(-8deg);
+  }
+}
+.ui-fade-in {
+  animation: ui-fade-in 0.12s ease both;
+}
+.ui-fade-out {
+  animation: ui-fade-out 0.12s ease both;
+}
+.ui-pop-in {
+  animation: ui-pop-in 0.132s ease-out both;
+}
+.ui-pop-out {
+  animation: ui-pop-out 0.132s ease-in both;
+}
+.ui-drop-in {
+  animation: ui-drop-in 0.25s ease-out both;
+}
+.ui-rise-in {
+  animation: ui-rise-in 0.35s ease-out both;
+}
+.ui-slide-in {
+  animation: ui-slide-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ui-stamp-in {
+  animation: ui-stamp-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ui-stamp-out {
+  animation: ui-stamp-out 0.2s ease both;
+}
+/* Reduced motion: things still appear and leave, without moving */
+@media (prefers-reduced-motion: reduce) {
+  .ui-pop-in,
+  .ui-drop-in,
+  .ui-rise-in,
+  .ui-slide-in,
+  .ui-stamp-in {
+    animation-name: ui-fade-in;
+  }
+  .ui-pop-out,
+  .ui-stamp-out {
+    animation-name: ui-fade-out;
+  }
+}
+
 /* ─── Lazy images fade in when they arrive (lib/shared.ts markLoaded) ───
    Their box keeps its size and tint meanwhile, so nothing pops or jumps. */
 .img-fade {

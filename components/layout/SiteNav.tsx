@@ -15,7 +15,7 @@
  * home page; icon = any lucide-react icon).
  */
 
-import { AnimatePresence, m as motion } from "framer-motion";
+import { usePresence } from "@/lib/use-presence";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentProps } from "react";
@@ -60,6 +60,8 @@ export default function SiteNav() {
   const pathname = usePathname() || "/";
   const onHome = pathname === "/";
   const [isOpen, setIsOpen] = useState(false);
+  /* The menu stays up for its 0.3 s fade when it closes */
+  const menu = usePresence(isOpen, 300);
   const [active, setActive] = useState("#home");
   /* On the home page: the section on screen. Elsewhere: the page's own link
      (/blog/<case>, /videos/<video>, /attack and /writeups count as the blog;
@@ -192,15 +194,11 @@ export default function SiteNav() {
       {/* ─── Mobile Full-Screen Overlay ───
           The bar stays on top of it, and its menu button turns into the
           close button. */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
+      {menu.mounted && (
+          <div
             id="mobile-nav"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-[95] lg:hidden bg-background/95 flex flex-col overflow-y-auto"
+            style={{ animationDuration: "0.3s" }}
+            className={`${menu.leaving ? "ui-fade-out" : "ui-fade-in"} fixed inset-0 z-[95] lg:hidden bg-background/95 flex flex-col overflow-y-auto`}
             onClick={() => setIsOpen(false)}
           >
             {/* Background Decorative Kanji */}
@@ -232,16 +230,10 @@ export default function SiteNav() {
               onClick={(e) => e.stopPropagation()}
             >
               {navItems.map((item, idx) => (
-                <motion.div
+                <div
                   key={item.name}
-                  initial={{ opacity: 0, x: -60 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{
-                    delay: 0.1 + idx * 0.07,
-                    duration: 0.5,
-                    ease: [0.25, 0.46, 0.45, 0.94],
-                  }}
-                  className="border-b border-foreground/5 last:border-b-0"
+                  style={{ animationDelay: `${(0.1 + idx * 0.07).toFixed(2)}s` }}
+                  className="ui-slide-in border-b border-foreground/5 last:border-b-0"
                 >
                   <NavAnchor
                     onHome={onHome}
@@ -270,25 +262,19 @@ export default function SiteNav() {
                     {/* Red accent on hover */}
                     <span className="absolute left-0 top-1/2 -translate-y-1/2 w-6 h-[2px] bg-primary origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
                   </NavAnchor>
-                </motion.div>
+                </div>
               ))}
 
               {/* Bottom tagline */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6 }}
-                className="mt-12 flex flex-col gap-3"
-              >
+              <div style={{ animationDelay: "0.6s", animationDuration: "0.3s" }} className="ui-fade-in mt-12 flex flex-col gap-3">
                 <div className="w-16 h-[2px] bg-primary" />
                 <span className="text-[11px] font-mono text-foreground/60 tracking-[0.16em] uppercase">
                   Ahmed Emad Nasr
                 </span>
-              </motion.div>
+              </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+      )}
     </>
   );
 }

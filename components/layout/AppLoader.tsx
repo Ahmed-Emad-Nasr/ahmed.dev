@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { m as motion, AnimatePresence } from "framer-motion";
+import { usePresence } from "@/lib/use-presence";
 import { prefersReducedMotion } from "@/lib/fx";
 import { INTRO_SEEN_KEY, introSeen, introStarting, markIntroDone } from "@/lib/intro";
 import Ayah from "@/components/ui/Ayah";
@@ -20,7 +20,8 @@ import Ayah from "@/components/ui/Ayah";
  *   + 200         → small pause at 100% before it leaves
  *   3500          → safety timeout: it always disappears by then
  *   (and a CSS-only safety net at 6 s for a browser without JavaScript)
- *   The slide-up exit animation is the `exit` prop on the motion.div below.
+ *   The slide-up exit is the CSS app-loader-out animation, set on the box
+ *   below while lib/use-presence.ts keeps it on screen for its 0.5 s.
  * Click anywhere on it to skip.
  *
  * WHEN: every time a page is entered — a full load, a reload, or a click on
@@ -239,7 +240,7 @@ export default function AppLoader() {
     introPlayed = true;
     /* The script is running, so the CSS safety net (globals.css: slide up
        after 6 s if no script ever runs) is not needed — and a second
-       animation on the same transform kept framer's exit off the GPU */
+       animation on the same transform kept the exit slide off the GPU */
     barRef.current?.closest<HTMLElement>("[data-app-loader]")?.style.setProperty("animation", "none");
     try {
       sessionStorage.setItem(INTRO_SEEN_KEY, "1");
@@ -303,14 +304,13 @@ export default function AppLoader() {
   }, [loading, seen, quick]);
 
   const word = BOOT_WORDS[wordIndex] ?? "起動中";
+  const { mounted, leaving } = usePresence(loading && !seen, 500);
 
   return (
-    <AnimatePresence>
-      {loading && !seen && (
-        <motion.div
-          initial={{ opacity: 1 }}
-          exit={{ y: "-100%" }}
-          transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
+    <>
+      {mounted && (
+        <div
+          style={leaving ? { animation: "app-loader-out 0.5s cubic-bezier(0.76, 0, 0.24, 1) forwards" } : undefined}
           data-app-loader
           className="fixed inset-0 z-[9999] flex cursor-pointer flex-col items-center justify-center bg-background"
           onClick={() => setLoading(false)}
@@ -318,16 +318,10 @@ export default function AppLoader() {
           role="status"
           aria-label="Loading portfolio"
         >
-          <motion.span
-            key={word}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-            className="brush-jp text-5xl text-foreground/80"
-            lang="ja"
-          >
+          {/* key: each new word is a new element, so its rise plays again */}
+          <span key={word} className="ui-rise-in brush-jp text-5xl text-foreground/80" lang="ja">
             {word}
-          </motion.span>
+          </span>
 
           {/* Not an <h1>: the loader is in the server HTML, and "Ahmed." was
               the page's first heading for crawlers and screen readers. */}
@@ -359,8 +353,8 @@ export default function AppLoader() {
           <span className="absolute bottom-6 font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">
             tap anywhere to skip
           </span>
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }

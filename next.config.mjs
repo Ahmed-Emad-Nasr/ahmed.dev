@@ -32,7 +32,7 @@ const nextConfig = {
     /* When this copy was built: the footer's "Updated …" (FooterBar.tsx) */
     NEXT_PUBLIC_BUILT_AT: new Date().toISOString(),
   },
-  experimental: { optimizePackageImports: ["framer-motion", "lucide-react"] },
+  experimental: { optimizePackageImports: ["lucide-react"] },
 };
 
 export default nextConfig;

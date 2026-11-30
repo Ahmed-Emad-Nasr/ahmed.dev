@@ -26,8 +26,8 @@
  * with one sentence saying what the block is.
  */
 
-import { useCallback, useRef, useState, type ReactNode } from "react";
-import { useInView as useFramerInView } from "framer-motion";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { onceInView } from "@/lib/in-view";
 import {
   AlertOctagon, Check, ClipboardCopy, Copy, FileText, Fingerprint, GitBranch, History,
   ListChecks, Paperclip, ShieldCheck, Users, BookOpen, Code2,
@@ -41,7 +41,9 @@ import FadeIn from "@/components/ui/FadeIn";
 /** true once the element has scrolled into view (and stays true) */
 function useInView<T extends HTMLElement>() {
   const ref = useRef<T>(null);
-  const inView = useFramerInView(ref, { once: true, margin: "0px 0px -20% 0px" });
+  const [inView, setInView] = useState(false);
+  /* The site's shared observer (lib/in-view.ts) */
+  useEffect(() => (ref.current ? onceInView(ref.current, () => setInView(true), "0px 0px -20% 0px") : undefined), []);
   return { ref, inView };
 }
 

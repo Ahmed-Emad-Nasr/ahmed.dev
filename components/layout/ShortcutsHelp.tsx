@@ -11,7 +11,6 @@ import { useEffect, useRef, useState } from "react";
 import { setSingleKeyShortcuts, singleKeyShortcutsOn } from "@/lib/shortcut-prefs";
 import { lockScroll } from "@/lib/scroll";
 import { useFocusTrap } from "@/lib/use-focus-trap";
-import { m as motion } from "framer-motion";
 import { Keyboard } from "lucide-react";
 
 const GROUPS: { title: string; items: { keys: string[]; label: string }[] }[] = [
@@ -64,11 +63,8 @@ export default function ShortcutsHelp({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.12 }}
-      className="fixed inset-0 z-[300] flex items-start justify-center bg-background/85 px-4 pt-[14vh]"
+    <div
+      className="ui-fade-in fixed inset-0 z-[300] flex items-start justify-center bg-background/85 px-4 pt-[14vh]"
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
@@ -77,11 +73,8 @@ export default function ShortcutsHelp({ onClose }: { onClose: () => void }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <motion.div
-        initial={{ opacity: 0, y: -10, scale: 0.983 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.132 }}
-        className="w-full max-w-xl max-h-[72vh] overflow-y-auto border border-foreground/10 bg-surface"
+      <div
+        className="ui-pop-in w-full max-w-xl max-h-[72vh] overflow-y-auto border border-foreground/10 bg-surface"
       >
         <div className="flex items-center gap-3 border-b border-foreground/10 px-4 py-4">
           <Keyboard size={16} className="shrink-0 text-primary-ink" />
@@ -142,7 +135,7 @@ export default function ShortcutsHelp({ onClose }: { onClose: () => void }) {
             </button>
           </div>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }

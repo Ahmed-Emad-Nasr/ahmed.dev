@@ -24,7 +24,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { SERVICE, onService } from "@/data/status";
 import { FORM_FROM_NAME, WEB3FORMS_ACCESS_KEY, WEB3FORMS_ENDPOINT } from "@/data/contact-form";
-import { m as motion, AnimatePresence } from "framer-motion";
 import { MessageCircle, ArrowUpRight, Mail, Copy, Check, BriefcaseBusiness } from "lucide-react";
 import { Github, Linkedin, Youtube, Instagram, Medium, Tiktok, XLogo } from "@/components/ui/BrandIcons";
 import { SPOKEN_LANGUAGES } from "@/data/contributions";
@@ -186,21 +185,16 @@ export default function ContactFooter() {
             {/* The stamp: "Sent" when the message reached the inbox; "Ready
                 to send" when the fallback opened the visitor's mail app
                 (they still press send there). */}
-            <AnimatePresence>
-              {stamp > 0 && (
-                <motion.div
+            {/* key: each new stamp is a new element, so it lands again (CSS ui-stamp-in) */}
+            {stamp > 0 && (
+                <div
                   key={stamp}
                   aria-hidden="true"
-                  initial={{ opacity: 0, scale: 1.6, rotate: -16 }}
-                  animate={{ opacity: 1, scale: 1, rotate: -8 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                  className="pointer-events-none absolute right-6 top-6 z-20 border-2 border-primary px-4 py-2 font-mono text-[0.6875rem] font-black uppercase tracking-[0.35em] text-primary-ink bg-background/80"
+                  className="ui-stamp-in pointer-events-none absolute right-6 top-6 z-20 border-2 border-primary px-4 py-2 font-mono text-[0.6875rem] font-black uppercase tracking-[0.35em] text-primary-ink bg-background/80"
                 >
                   {stampText}
-                </motion.div>
-              )}
-            </AnimatePresence>
+                </div>
+            )}
 
             {/* Background mail icon */}
             <div className="absolute top-4 right-4 opacity-[0.04] group-hover:opacity-[0.08] transition-opacity pointer-events-none">
@@ -340,14 +334,10 @@ export default function ContactFooter() {
               </button>
 
               {/* Sent: it is in Ahmed's inbox */}
-              <AnimatePresence>
-                {status === "sent" && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -7 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
+              {status === "sent" && (
+                  <div
                     role="status"
-                    className="border-l-2 border-tertiary bg-foreground/[0.03] px-5 py-4"
+                    className="ui-drop-in border-l-2 border-tertiary bg-foreground/[0.03] px-5 py-4"
                   >
                     <p className="flex items-start gap-2 font-mono text-[0.6875rem] leading-relaxed text-foreground/80" suppressHydrationWarning>
                       <Check size={14} className="mt-0.5 shrink-0 text-tertiary" aria-hidden="true" />
@@ -356,22 +346,17 @@ export default function ContactFooter() {
                         {onService() ? "I'm on national service until late 2027, so my reply may take a while — but it will come." : "I'll get back to you soon."}
                       </span>
                     </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  </div>
+              )}
 
               {/* The fallback, when the message could not be sent from here:
                   the visitor's mail app was opened. When none is set up
                   nothing visible happens, so the same message is offered two
                   other ways. */}
-              <AnimatePresence>
-                {draft && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -7 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
+              {draft && (
+                  <div
                     role="status"
-                    className="border-l-2 border-primary bg-foreground/[0.03] px-5 py-4"
+                    className="ui-drop-in border-l-2 border-primary bg-foreground/[0.03] px-5 py-4"
                   >
                     <p className="font-mono text-[0.6875rem] leading-relaxed text-foreground/70">
                       It could not be sent from here, so your e-mail app should now be open with the message ready to send. Nothing opened? Use one of these instead:
@@ -394,9 +379,8 @@ export default function ContactFooter() {
                         {draftCopy === "done" ? "Copied" : "Copy message"}
                       </button>
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  </div>
+              )}
             </form>
           </FadeIn>
         </div>

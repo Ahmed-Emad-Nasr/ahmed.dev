@@ -26,7 +26,7 @@
  *     or removes one attribute, data-offscreen, on the block.
  *   · globals.css pauses tagged loops inside an off-screen block. CSS stays in
  *     charge of the play state, so hover or reduced-motion rules keep working.
- *   · Script loops (framer-motion's repeat: Infinity, which runs as WAAPI)
+ *   · Script loops (element.animate with iterations: Infinity)
  *     have no animationstart; they are found by the idle scan and paused
  *     and played through the Animation API.
  *

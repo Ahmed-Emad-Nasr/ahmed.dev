@@ -7,7 +7,8 @@
 # "Broken external links", with the list — so a deleted repo or a removed
 # video is fixed before a visitor clicks it. Nothing is deployed or changed.
 #
-# Skipped on purpose: LinkedIn (answers every bot with status 999), mailto:
+# Skipped on purpose: LinkedIn (answers every bot with status 999), X,
+# TikTok, Instagram and WhatsApp (they block bots too), mailto:
 # links, this site's own address (checked by check:links), and schema.org /
 # W3C names that only appear inside the page's data, not as links.
 name: External links
@@ -37,15 +38,23 @@ jobs:
         uses: lycheeverse/lychee-action@v2
         with:
           fail: false
-          output: ./lychee/report.md
+          format: json
+          output: ./lychee/report.json
+          # --scheme: only web links. Without it lychee also tried every
+          # internal link (/ahmed.dev/…) as a file on disk and failed each one
+          # on each page — those are checked on every deploy by check:links.
           args: >-
             --no-progress
+            --scheme https
+            --scheme http
             --max-concurrency 8
             --max-retries 3
             --retry-wait-time 5
             --timeout 30
             --accept "200..=299,403,429"
             --exclude "linkedin\.com"
+            --exclude "(x|twitter|tiktok|instagram)\.com"
+            --exclude "wa\.me"
             --exclude "ahmed-emad-nasr\.github\.io"
             --exclude "^mailto:"
             --exclude "schema\.org"
@@ -53,6 +62,10 @@ jobs:
             --exclude "fonts\.(googleapis|gstatic)\.com"
             --exclude-path "out/_next"
             "out/**/*.html"
+
+      # One line per broken link (lychee repeats a link for every page it is on)
+      - if: steps.lychee.outputs.exit_code != 0
+        run: node scripts/lychee-summary.mjs ./lychee/report.json > ./lychee/report.md
 
       # Issues turned off: broken links fail this run instead, and GitHub's own
       # "Run failed" e-mail carries them (the report is in the summary)

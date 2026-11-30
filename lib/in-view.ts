@@ -3,7 +3,7 @@
  * One IntersectionObserver per margin is shared by every caller (FadeIn,
  * CountUp, …) instead of one observer per element. The callback runs once,
  * the first time any part of the element is inside the viewport shrunk by
- * `margin` (same meaning as framer-motion's `once: true` + `margin`), and the
+ * `margin` (a CSS-style rootMargin, e.g. "0px 0px -20% 0px"), and the
  * element is then no longer watched.
  *
  *   const stop = onceInView(el, () => play(), "0px 0px -40px 0px");

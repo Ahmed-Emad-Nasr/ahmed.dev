@@ -14,8 +14,7 @@
  * Speed of the float → `duration: 4.5` in <MascotSlot>.
  */
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { m as motion, useAnimationControls } from "framer-motion";
+import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useReducedMotion } from "@/lib/use-client";
 
 type Side = "left" | "right";
@@ -276,18 +275,22 @@ function MascotSlot({
   const [clicks, setClicks] = useState(0);
   const reduced = useReducedMotion();
 
-  const bounce = useAnimationControls();
+  const button = useRef<HTMLButtonElement>(null);
   const mascot = mascots[(start + clicks) % mascots.length] ?? mascots[0]!;
 
   /* Click → next mascot of this side + a quick jump (skipped with reduced motion) */
   const play = () => {
     setClicks((c) => c + 1);
     if (!reduced) {
-      bounce.start({
-        y: [0, -15.3, 0],
-        scale: [1, 1.051, 1],
-        transition: { duration: 0.3, ease: "easeOut" },
-      });
+      /* the browser animates it itself (element.animate) — no library */
+      button.current?.animate(
+        [
+          { transform: "none" },
+          { transform: "translateY(-15.3px) scale(1.051)" },
+          { transform: "none" },
+        ],
+        { duration: 300, easing: "ease-out" },
+      );
     }
   };
 
@@ -295,10 +298,10 @@ function MascotSlot({
     /* The slow float is CSS (.mascot-float, globals.css): it runs on the
        compositor instead of a JavaScript frame loop */
     <div className={`mascot-float ${className ?? ""}`} style={{ animationDelay: `${beat}s` }}>
-      <motion.button
+      <button
+        ref={button}
         type="button"
         onClick={play}
-        animate={bounce}
         title={`${mascot.name} — ${mascot.role}. Click to meet the next one.`}
         aria-label={`${mascot.name}, ${mascot.role} mascot. Activate to meet the next mascot.`}
         className="group relative block w-20 cursor-pointer lg:w-24"
@@ -307,7 +310,7 @@ function MascotSlot({
         <span className={`pointer-events-none absolute -bottom-7 ${side === "left" ? "left-0 sm:left-1/2 sm:-translate-x-1/2" : "right-0"} whitespace-nowrap border border-foreground/15 bg-background/90 px-2 py-0.5 font-mono text-[0.5625rem] font-bold uppercase tracking-[0.2em] text-foreground opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100`}>
           {mascot.name} • {mascot.role}
         </span>
-      </motion.button>
+      </button>
     </div>
   );
 }

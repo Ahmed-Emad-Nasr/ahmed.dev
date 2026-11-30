@@ -4,7 +4,7 @@
  * by hand). One family, several files: the browser fetches a file only
  * when the page draws a character in its unicode-range, so most pages
  * load just the small core file. Characters outside every range fall
- * through to next/font's "Yuji Syuku" (globals.css stacks).
+ * through to the visitor's own Japanese font (globals.css stacks).
  */
 
 /* core: 中事侍修出創動報士子履戦技整明書武歴画研練芸術証調起迷造道錬鍛陣魂 */

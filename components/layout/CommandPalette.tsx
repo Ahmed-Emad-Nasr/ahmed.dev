@@ -22,7 +22,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, m as motion } from "framer-motion";
+import { usePresence } from "@/lib/use-presence";
 import { useTheme } from "next-themes";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -345,27 +345,20 @@ export default function CommandPalette() {
     }
   };
 
+  const { mounted, leaving } = usePresence(open, 140);
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.12 }}
-          className="fixed inset-0 z-[300] flex items-start justify-center bg-background/85 px-4 pt-[14vh]"
+    <>
+      {mounted && (
+        <div
+          className={`${leaving ? "ui-fade-out" : "ui-fade-in"} fixed inset-0 z-[300] flex items-start justify-center bg-background/85 px-4 pt-[14vh]`}
           onClick={() => setOpen(false)}
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label="Command palette"
         >
-          <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.983 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -7, scale: 0.983 }}
-            transition={{ duration: 0.132 }}
-            className="w-full max-w-xl overflow-hidden border border-foreground/10 bg-surface"
+          <div
+            className={`${leaving ? "ui-pop-out" : "ui-pop-in"} w-full max-w-xl overflow-hidden border border-foreground/10 bg-surface`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 border-b border-foreground/10 px-4">
@@ -435,9 +428,9 @@ export default function CommandPalette() {
                 <kbd className="border border-foreground/15 px-1">Ctrl K</kbd> toggle
               </span>
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }

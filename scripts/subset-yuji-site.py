@@ -3,15 +3,15 @@
 scripts/subset-yuji-site.py — the site's own Yuji Syuku cut, split into a few
 small files so each page downloads only the characters it shows.
 
-app/fonts.ts loads Yuji Syuku through next/font, which serves it as ~120
-unicode-range slices; the decorative kanji on the site touch dozens of them
-because the characters are spread across the whole font.
+app/fonts.ts loads only Yuji Syuku's Latin cut (app/fonts/yuji-syuku-latin.woff2);
+Google's own Japanese version comes as ~120 unicode-range slices, and the
+decorative kanji on the site would touch dozens of them.
 app/fonts-yuji-site.css declares 'Yuji Syuku Site' as several @font-face
 rules — one per group below — each with a unicode-range of exactly its
 characters. globals.css puts that family first in the Japanese font stacks,
 so the browser fetches a group's file only when the page draws one of its
-characters, and never the Google slices for them. A character not in any
-group falls through to next/font's slices (same font, just more requests).
+characters. A character not in any group falls through to the visitor's own
+Japanese font (globals.css stacks).
 
 Groups (worked out from the built pages in out/):
   core     — on every page (loader, cursor, nav), on 2+ sections, or on the
@@ -184,7 +184,9 @@ def main() -> None:
     # The space between characters inside brush text
     groups["core"].add(0x20)
 
-    for old in FONT_DIR.glob("yuji-*.woff2"):
+    # Only this script's own files: app/fonts also holds yuji-syuku-latin.woff2
+    # (app/fonts.ts), which a "yuji-*" sweep deleted and broke the build
+    for old in FONT_DIR.glob("yuji-site-*.woff2"):
         old.unlink()
     order = ["core", "home", *sorted(n for n in groups if n not in ("core", "home", "extra")), "extra"]
     rules = []
@@ -213,7 +215,7 @@ def main() -> None:
             " * by hand). One family, several files: the browser fetches a file only\r\n"
             " * when the page draws a character in its unicode-range, so most pages\r\n"
             " * load just the small core file. Characters outside every range fall\r\n"
-            " * through to next/font's \"Yuji Syuku\" (globals.css stacks).\r\n"
+            " * through to the visitor's own Japanese font (globals.css stacks).\r\n"
             " */\r\n\r\n" + "\r\n".join(rules)
         ).encode("utf8")
     )
