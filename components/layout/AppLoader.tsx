@@ -237,6 +237,10 @@ export default function AppLoader() {
       return;
     }
     introPlayed = true;
+    /* The script is running, so the CSS safety net (globals.css: slide up
+       after 6 s if no script ever runs) is not needed — and a second
+       animation on the same transform kept framer's exit off the GPU */
+    barRef.current?.closest<HTMLElement>("[data-app-loader]")?.style.setProperty("animation", "none");
     try {
       sessionStorage.setItem(INTRO_SEEN_KEY, "1");
     } catch {

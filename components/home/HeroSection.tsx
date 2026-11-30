@@ -22,11 +22,17 @@ import { normalizePublicHref } from "@/lib/shared";
 import { gsapEase, gsapEnd, gsapStart } from "@/lib/ease";
 import { ArrowDown, BriefcaseBusiness, Download, MessageCircle } from "lucide-react";
 import { Github, Linkedin, Youtube } from "@/components/ui/BrandIcons";
-import Image from "next/image";
 import { useEffect, useRef } from "react";
+import { preload } from "react-dom";
 
 import { calmEffects } from "@/lib/fx";
 import { whenIntroDone } from "@/lib/intro";
+
+/* The portrait at four widths (public/Assets/art-gallery/Images/logo) */
+const PHOTO = (w: number) => normalizePublicHref(`Assets/art-gallery/Images/logo/3omda-${w}.webp`);
+const PHOTO_SRC = PHOTO(560);
+const PHOTO_SRCSET = [320, 420, 560, 840].map((w) => `${PHOTO(w)} ${w}w`).join(", ");
+const PHOTO_SIZES = "(max-width: 639px) 176px, (max-width: 1023px) 216px, 276px";
 
 function FieldRow({ label, value, hot = false }: { label: string; value: string; hot?: boolean }) {
   return (
@@ -53,6 +59,9 @@ export default function HeroSection({
   projectCount: number;
   languageCodes: string;
 }) {
+  /* The portrait is the page's largest picture: ask for it first, at the
+     width this screen needs (next/image's `priority` did this before) */
+  preload(PHOTO_SRC, { as: "image", imageSrcSet: PHOTO_SRCSET, imageSizes: PHOTO_SIZES, fetchPriority: "high" });
   const containerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (calmEffects()) return; // final state is the natural layout (reduced motion or a weak device)
@@ -231,13 +240,20 @@ export default function HeroSection({
               aria-label="Watch the YouTube channel"
             >
               <div className="absolute inset-0 rounded-full overflow-hidden border-2 border-foreground/10 group-hover/photo:border-primary/40 transition-colors duration-300">
-                <Image
-                  src={normalizePublicHref("Assets/art-gallery/Images/logo/3omda-560.webp")}
+                {/* A plain <img> with srcset: the site's images are unoptimized
+                    (static export), so next/image would always send the 560px
+                    file — the browser now picks 320/420/560/840 for the
+                    screen (276px on a desktop → 320 or 560 on a sharp screen) */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={PHOTO_SRC}
+                  srcSet={PHOTO_SRCSET}
+                  sizes={PHOTO_SIZES}
                   alt={PROFILE.name}
                   width={560}
                   height={560}
-                  priority
-                  sizes="(max-width: 639px) 176px, (max-width: 1023px) 216px, 276px"
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover object-top grayscale group-hover/photo:grayscale-0 group-hover/photo:scale-105 transition duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/25 via-transparent to-transparent group-hover/photo:opacity-0 transition-opacity duration-700" />

@@ -32,9 +32,12 @@ export default function ExperienceReveal({ className, children }: { className?: 
     const DURATION = 1200;
     /* One paused animation per card, held at its start: off to the side and
        invisible (fill "both" keeps that start state until it plays) */
+    /* Every opacity is read first, in one go: reading one after another
+       card had been changed made the browser redo its styles for each card */
+    const opacities = cards.map((card) => getComputedStyle(card).opacity);
     const tweens = new Map(
       cards.map((card, i) => {
-        const opacity = getComputedStyle(card).opacity;
+        const opacity = opacities[i];
         gsapStart(card);
         const anim = card.animate(
           [{ opacity: 0, transform: `translate(${i % 2 === 0 ? -100 : 100}px, 0px)` }, {}],

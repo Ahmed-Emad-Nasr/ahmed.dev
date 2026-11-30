@@ -670,10 +670,11 @@ html.theme-vt::view-transition-new(root) {
 html[data-intro-seen] [data-app-loader] {
   display: none;
 }
+/* transform only, so the GPU runs it: `visibility` in the same keyframes
+   kept the whole slide on the main thread. Once slid up it is out of view. */
 @keyframes app-loader-out {
   to {
     transform: translateY(-100%);
-    visibility: hidden;
   }
 }
 
