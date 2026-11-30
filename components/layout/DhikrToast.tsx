@@ -21,6 +21,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { BellOff, Moon, X } from "lucide-react";
 import { ADHKAR } from "@/data/adhkar";
 import { whenIntroDone } from "@/lib/intro";
@@ -174,14 +175,20 @@ export default function DhikrToast() {
         </div>
         <p className="font-ayah mt-3 text-xl leading-[2] text-foreground">{dhikr.text}</p>
         <p className="mt-0.5 text-xs text-foreground/70">{dhikr.source}</p>
-        <button
-          type="button"
-          onClick={stopForGood}
-          className="mt-3 inline-flex min-h-6 items-center gap-1.5 text-xs text-foreground/70 transition-colors hover:text-primary-ink"
-        >
-          <BellOff size={12} aria-hidden="true" />
-          لا تُظهر التذكيرات
-        </button>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+          {/* All the remembrances, with counters (app/sadaqa/page.tsx) */}
+          <Link prefetch={false} href="/sadaqa" onClick={close} className="inline-flex min-h-6 items-center text-xs font-bold text-primary-ink hover:underline">
+            كل الأذكار ←
+          </Link>
+          <button
+            type="button"
+            onClick={stopForGood}
+            className="inline-flex min-h-6 items-center gap-1.5 text-xs text-foreground/70 transition-colors hover:text-primary-ink"
+          >
+            <BellOff size={12} aria-hidden="true" />
+            لا تُظهر التذكيرات
+          </button>
+        </div>
       </div>
     </div>
   );

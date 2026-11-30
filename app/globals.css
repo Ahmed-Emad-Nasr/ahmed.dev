@@ -690,6 +690,103 @@ html[data-intro-seen] [data-app-loader] {
   font-style: normal;
   font-feature-settings: normal;
 }
+/* ─── /sadaqa: the remembrance cards (components/sadaqa/DhikrCard.tsx) ───
+   Short class names instead of Tailwind lists: 340 cards on one page. */
+.dhikr-card {
+  border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+  background: color-mix(in srgb, var(--surface) 40%, transparent);
+  padding: 1.25rem;
+}
+.dhikr-text {
+  font-size: 1.25rem;
+  line-height: 2.1;
+  color: var(--foreground);
+}
+@media (min-width: 768px) {
+  .dhikr-card {
+    padding: 1.75rem;
+  }
+  .dhikr-text {
+    font-size: 1.5rem;
+  }
+}
+.dhikr-note {
+  margin-top: 1rem;
+  border-inline-start: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  padding-inline-start: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+}
+.dhikr-row {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.dhikr-count {
+  display: inline-flex;
+  height: 3rem;
+  min-width: 5rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+  padding: 0 1rem;
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary-ink);
+  transition: background-color 0.2s;
+}
+.dhikr-count:hover {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+.dhikr-times {
+  font-size: 0.75rem;
+  color: color-mix(in srgb, var(--foreground) 60%, transparent);
+}
+.dhikr-copy {
+  margin-inline-start: auto;
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  padding: 0 0.75rem;
+  font-size: 0.75rem;
+  color: color-mix(in srgb, var(--foreground) 60%, transparent);
+  transition: color 0.2s;
+}
+.dhikr-copy:hover {
+  color: var(--primary-ink);
+}
+.dhikr-src {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+}
+.dhikr-src summary {
+  display: inline-flex;
+  min-height: 1.5rem;
+  align-items: center;
+  cursor: pointer;
+}
+.dhikr-src > p {
+  margin-top: 0.5rem;
+  line-height: 1.65;
+}
+/* a remembrance whose counter reached 0 (SadaqaControls.tsx) */
+.dhikr-card[data-done] {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.dhikr-card[data-done] [data-text] {
+  opacity: 0.55;
+}
+.dhikr-card[data-done] .dhikr-count {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* The little moon on the remembrance card floats gently */
 @media (prefers-reduced-motion: no-preference) {
   .dhikr-float {
