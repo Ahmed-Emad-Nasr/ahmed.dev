@@ -8,6 +8,21 @@ import type { BlogYoutubeVideo } from "@/lib/shared";
 
 export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
   {
+    "videoId": "yPYFLefDJDs",
+    "title": "شرح Pyramid of Pain في Cybersecurity | فهم مستويات الـ IOCs وتأثيرها على المهاجم",
+    "description": "في الفيديو ده هنتعرف على مفهوم **Pyramid of Pain** في Cybersecurity، وهنفهم إزاي الـ Threat Intelligence بتساعدنا نكتشف أنشطة المهاجمين ونصعّب عليهم تكرار هجماتهم. هنشرح المستويات السبعة للـ Pyramid of Pain بطريقة بسيطة ومناسبة للمبتدئين 🔹 Hash Values 🔹 IP Addresses 🔹 Domain Names 🔹 Network Artifacts 🔹 Host Artifacts 🔹 Tools 🔹 TTPs (Tactics…",
+    "publishedAt": "2026-11-29",
+    "tags": [
+      "PyramidOfPain",
+      "CyberSecurity",
+      "CybersecurityForBeginners",
+      "ThreatIntelligence",
+      "CyberThreatIntelligence",
+      "SOC"
+    ],
+    "auto": true
+  },
+  {
     "videoId": "73GtmZ294FM",
     "title": "Bind Shell vs Reverse Shell | Understanding Remote Shell Connections",
     "description": "في الفيديو ده هنتعرف على الفرق بين **Bind Shell** و **Reverse Shell**، وهما من المفاهيم الأساسية في عالم Cybersecurity وPenetration Testing. هنشرح - What is a Bind Shell? - What is a Reverse Shell? - How does each connection work? - The difference between Bind and Reverse Shell. - Client vs Server roles. - Why attackers use Reverse Shells. - Common…",
@@ -132,7 +147,7 @@ export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
 /* Counter of the channel's uploads: +1 for every upload the feed shows that
    is not in YOUTUBE_COUNTED_IDS yet. scripts/sync-stats.mjs uses it only when
    it can't read YouTube's own number (data/live-stats.ts). */
-export const YOUTUBE_CHANNEL_VIDEOS = 89;
+export const YOUTUBE_CHANNEL_VIDEOS = 90;
 
 /* The uploads already counted in YOUTUBE_CHANNEL_VIDEOS */
 export const YOUTUBE_COUNTED_IDS: string[] = [
@@ -180,5 +195,6 @@ export const YOUTUBE_COUNTED_IDS: string[] = [
   "wf-MPMkr2p8",
   "xjMLqQOYuGQ",
   "xpRs11z2_3Y",
+  "yPYFLefDJDs",
   "z4GbIULmsLA"
 ];
