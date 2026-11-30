@@ -273,7 +273,7 @@ export function ServicesSection() {
           const service = r.service ? SERVICE.get(r.service) : undefined;
           return (
             /* FadeIn = slide-up entrance when scrolled into view (each card 0.1s later).
-               TiltCard = 3D tilt on hover. CardEffects = the red top line / glow. */
+               TiltCard = the card box (flat). CardEffects = the red top line / glow. */
             <FadeIn y={36} duration={0.7} delay={idx * 0.1} key={r.id}>
               <TiltCard className="group spotlight spotlight-blue relative h-full flex flex-col bg-surface/60 border border-foreground/5 p-7 hover:border-tertiary/40 transition-colors duration-300 overflow-hidden">
                 <CardEffects index={idx + 1} tone="blue" topLine />

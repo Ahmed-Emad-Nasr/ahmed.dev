@@ -3,16 +3,15 @@
  *   <CardEffects index={n} /> → put inside a card that has class "group":
  *                               a big faded number in the corner + the red
  *                               top line that grows on hover.
- *   <TiltCard>               → a card that tilts in 3D toward the mouse
- *                               (max = tilt in degrees, default 2 — as Sensei-Dev).
+ *   <TiltCard>               → the card box. It used to tilt toward the mouse;
+ *                               now it stays flat (lighter), `max` is ignored.
  * Typical card:
  *   <TiltCard className="group spotlight relative …"><CardEffects index={1} />…</TiltCard>
  *
  * Both are plain markup — no hooks, no animation library, nothing to hydrate
- * per card. The movement comes from ONE mouse listener for the whole site
- * (components/ui/CardHover.tsx) and the CSS in app/globals.css
- * ("Card hover"): the tilt is a CSS transform the browser animates on the
- * GPU, the glow is a layer that only fades in.
+ * per card. The hover is CSS (app/globals.css, "Card hover"): the border
+ * takes the card's colour and a glow layer fades in where the mouse entered
+ * (components/ui/CardHover.tsx writes that spot once).
  */
 
 import type { ReactNode } from "react";
@@ -44,20 +43,18 @@ export function CardEffects({ index, tone = "red", topLine = false }: { index?: 
   );
 }
 
-/* 3D tilt toward the mouse. `max` = the tilt in degrees at the card's edge.
-   A plain <div data-tilt>: CardHover.tsx reads the number and writes the
-   angle; the soft settle is the CSS transition on the card. */
+/* The card box — flat (the 3D tilt was removed to keep hover light).
+   `max` is still accepted so the existing cards need no change. */
 export function TiltCard({
   children,
   className,
-  max = 2,
 }: {
   children: ReactNode;
   className?: string;
   max?: number;
 }) {
   return (
-    <div data-tilt={max} className={className}>
+    <div className={className}>
       {children}
     </div>
   );

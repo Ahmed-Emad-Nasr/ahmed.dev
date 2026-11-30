@@ -5,7 +5,7 @@
  *
  * While the page moves, the cursor stands still and every card slides under
  * it: each one would start (and at once drop) its hover — border, glow,
- * spotlight, colour image, tilt. Measured, that doubles the work of every
+ * spotlight, colour image. Measured, that doubles the work of every
  * scrolled frame, and it is the main cause of a stuttering scroll.
  *
  * So above ENGAGE px/ms an invisible sheet (.scroll-shield, app/globals.css)

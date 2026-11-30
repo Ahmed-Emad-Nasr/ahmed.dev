@@ -5,7 +5,7 @@
  * Four site-wide helpers that load only once the browser is idle (after the
  * page is shown), so they never slow down the first paint:
  *   • CardHover            (components/ui/CardHover.tsx) → the one mouse
- *                          listener behind every card's tilt and glow.
+ *                          listener behind every card's hover glow.
  *   • OffscreenAnimations  (lib/perf/OffscreenAnimations.tsx) → pauses CSS
  *                          animations that are off-screen, to save CPU/battery.
  *   • ScrollShield         (lib/perf/ScrollShield.tsx) → no hover effects

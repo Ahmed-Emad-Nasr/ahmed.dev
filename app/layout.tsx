@@ -338,7 +338,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* Entrances (FadeIn, the hero name) start hidden in the HTML;
             without JavaScript they would never play, so show them as they are */}
         <noscript>
-          <style>{'[style*="opacity:0"],[style*="translateY(110%)"]{opacity:1!important;transform:none!important}'}</style>
+          <style>{'[style*="opacity:0"]{opacity:1!important;transform:none!important}'}</style>
         </noscript>
       </head>
       <body className="font-body antialiased bg-background text-foreground overflow-x-clip">

@@ -74,8 +74,7 @@ let liteDevice: boolean | undefined;
 export const isLiteDevice = (): boolean => (liteDevice ??= getDeviceTier() === "lite");
 
 /**
- * The decorative effects (card tilt, the hover glow, scroll reveals, the
- * hero's word-by-word entrance) are skipped when the visitor asked for less
+ * The decorative effects (the hover glow, scroll reveals, the hero's fade) are skipped when the visitor asked for less
  * motion OR the device is weak. Strong devices see the site exactly as before.
  */
 export const calmEffects = (): boolean => prefersReducedMotion() || isLiteDevice();

@@ -113,10 +113,10 @@ scrolled. `lib/routes.ts` knows which page each section id lives on.
 - Card hover: one mouse listener for the whole site
   (`components/ui/CardHover.tsx`); `<TiltCard>` and `<CardEffects>` are plain
   markup (no hooks, no framer-motion). The glow is placed once where the
-  mouse enters and then only fades (opacity), so it is never repainted while
-  the mouse moves; the tilt is a CSS transform from `--rx` / `--ry`, written
-  at most once per frame. All four properties are registered as
-  non-inherited, so a write restyles the card alone, not its contents.
+  mouse enters (a `mouseover`, not every mouse move) and then only fades
+  (opacity). The cards do not tilt — the hover is the border colour and the
+  glow, nothing per frame. `--mx` / `--my` are registered as non-inherited,
+  so a write restyles the glow layer alone, not the card's contents.
 - ATT&CK tiles fill with their heat once, on arrival
   (`components/blog/HeatReveal.tsx`) — not on every scrolled frame.
 - Speed dials (Sensei-Dev's tempo): `MOTION_ENTER_DURATION`, `MOTION_STAGGER_STEP`

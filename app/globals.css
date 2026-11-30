@@ -438,16 +438,13 @@
   color: #04161a;
 }
 
-/* ─── Card hover: the glow and the tilt ───
-   components/ui/CardHover.tsx — ONE mouse listener for the whole site —
-   writes on the card under the mouse:
-     --mx / --my → where the mouse came in; the glow sits there (written once,
-                   so the glow is never repainted while the mouse moves)
-     --rx / --ry → the tilt, at most once per frame (TiltCard cards only)
-   All four are registered as NOT inherited: an ordinary custom property is
-   handed down to every element inside the card, so each write restyled the
-   whole card — text, icons, images. Now only the card itself (tilt) and its
-   glow layer (::before, which asks for them with `inherit`) are touched. */
+/* ─── Card hover: the border colour and a soft glow ───
+   No tilt any more: the card stays flat, its border takes the card's colour
+   and a quiet glow fades in (as on tipshindawi.com — light and simple).
+   components/ui/CardHover.tsx writes --mx / --my ONCE, where the mouse
+   enters a card; the glow sits there and only its opacity changes. Both are
+   registered as NOT inherited, so the write restyles the glow layer alone
+   (::before, which asks for them with `inherit`), never the card's text. */
 @property --mx {
   syntax: "<percentage>";
   inherits: false;
@@ -457,16 +454,6 @@
   syntax: "<percentage>";
   inherits: false;
   initial-value: 50%;
-}
-@property --rx {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-@property --ry {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
 }
 .spotlight {
   position: relative;
@@ -503,15 +490,6 @@ html[data-lite] .spotlight::before {
   .spotlight {
     transition:
       border-color 0.3s ease,
-      background-color 0.3s ease,
-      transform 0.45s cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  /* Following the mouse (CardHover.tsx): the angle is applied as it comes —
-     no transition restarted on every frame */
-  .spotlight[data-tilting] {
-    transition:
-      border-color 0.3s ease,
       background-color 0.3s ease;
   }
 
@@ -521,15 +499,6 @@ html[data-lite] .spotlight::before {
 
   .spotlight-blue:hover {
     border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
-  }
-}
-
-/* The tilt — only while the card is hovered, so a card at rest is a plain
-   box (no 3D layer kept in memory). The transition above is the soft settle
-   back when the mouse leaves. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html:not([data-lite]) .spotlight[data-tilt]:hover {
-    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
   }
 }
 
@@ -944,7 +913,6 @@ html[data-intro-seen] [data-app-loader] {
   }
   /* Entrances that have not played yet (below the fold) print as they are */
   [style*="opacity:0"],
-  [style*="translateY(110%)"],
   .img-fade {
     opacity: 1 !important;
     transform: none !important;
@@ -1771,8 +1739,8 @@ html[data-intro-seen] [data-app-loader] {
    stop in lite mode (html[data-lite], lib/fx.ts). */
 
 /* Press feel — buttons and tabs sink 3% while pressed, cards a hair.
-   `scale` is its own property, so it never fights a transform (tilt,
-   hover lift). */
+   `scale` is its own property, so it never fights a transform (hover
+   lift). */
 :where(button, a[class*="inline-flex"], [role="tab"]):not(:disabled):active {
   scale: 0.97;
 }
