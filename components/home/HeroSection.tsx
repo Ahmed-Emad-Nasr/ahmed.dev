@@ -27,6 +27,7 @@ import { preload } from "react-dom";
 
 import { calmEffects } from "@/lib/fx";
 import { whenIntroDone } from "@/lib/intro";
+import { alreadyPlayed, markPlayed } from "@/lib/played";
 
 /* The portrait at four widths (public/Assets/art-gallery/Images/logo) */
 const PHOTO = (w: number) => normalizePublicHref(`Assets/art-gallery/Images/logo/3omda-${w}.webp`);
@@ -65,6 +66,8 @@ export default function HeroSection({
   const containerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (calmEffects()) return; // final state is the natural layout (reduced motion or a weak device)
+    /* Once per visit (lib/played.ts): back on the home page, the hero is simply there */
+    if (containerRef.current && alreadyPlayed(containerRef.current)) return;
     /* The entrance, drawn by the browser (element.animate) with GSAP's
        power2.out curve (lib/ease.ts): each block of the hero rises 12px and
        fades in, 50 ms after the one before it, and ends with the same inline
@@ -73,6 +76,7 @@ export default function HeroSection({
     const stopWaiting = whenIntroDone(() => {
       const root = containerRef.current;
       if (!root) return;
+      markPlayed(root);
       const easing = gsapEase("power2.out");
       const play = (el: HTMLElement, frames: Keyframe[], delay: number, moved: boolean) => {
         const opacity = getComputedStyle(el).opacity;

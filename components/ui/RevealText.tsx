@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { alreadyPlayed, markPlayed } from "@/lib/played";
 import { whenIntroDone } from "@/lib/intro";
 import { calmEffects } from "@/lib/fx";
 
@@ -12,7 +13,8 @@ import { calmEffects } from "@/lib/fx";
  * by the browser (element.animate), nothing left running. It used to slide
  * in word by word; a plain fade is simpler and lighter.
  * Reduced motion or a weak device (lib/fx.ts calmEffects): simply shown.
- * It waits for the intro screen to lift (lib/intro.ts) before it plays.
+ * It waits for the intro screen to lift (lib/intro.ts) before it plays, and
+ * plays once per visit (lib/played.ts).
  * Without JavaScript the <noscript> rule in app/layout.tsx shows it.
  */
 export function RevealText({
@@ -27,12 +29,22 @@ export function RevealText({
   delay?: number;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const skip = useRef(false);
+
+  /* Seen earlier in this visit: shown at once, before the first paint */
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !alreadyPlayed(el)) return;
+    skip.current = true;
+    el.style.opacity = "1";
+  }, []);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || skip.current) return;
     return whenIntroDone(() => {
       el.style.opacity = "1";
+      markPlayed(el);
       if (calmEffects()) return;
       el.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration: 600,

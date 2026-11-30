@@ -3,8 +3,9 @@
 /*
  * ═══ components/home/ExperienceReveal.tsx — the experience cards' entrance ═══
  * Every `.exp-item` inside slides in from alternating sides as it scrolls
- * into view, and slides back out when you scroll back above it — the same
- * movement as Sensei-Dev's GSAP ScrollTrigger version.
+ * into view — ONCE. It no longer slides back out when you scroll above it,
+ * and a card that already came in earlier in this visit (lib/played.ts) is
+ * simply there when you come back to the page.
  *
  * It watches the cards with the browser's IntersectionObserver instead of
  * ScrollTrigger: ScrollTrigger keeps a loop running 60 times a second for as
@@ -18,6 +19,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { gsapEase, gsapEnd, gsapStart } from "@/lib/ease";
 import { calmEffects } from "@/lib/fx";
+import { alreadyPlayed, markPlayed } from "@/lib/played";
 
 export default function ExperienceReveal({ className, children }: { className?: string; children: ReactNode }) {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -27,7 +29,9 @@ export default function ExperienceReveal({ className, children }: { className?: 
     // Reduced motion or a weak device: leave every element in its natural, final position.
     if (!root || calmEffects()) return;
 
-    const cards = [...root.querySelectorAll<HTMLElement>(".exp-item")];
+    /* Cards that came in earlier in this visit stay as they are */
+    const cards = [...root.querySelectorAll<HTMLElement>(".exp-item")].filter((card) => !alreadyPlayed(card));
+    if (!cards.length) return;
     const easing = gsapEase("expo.out");
     const DURATION = 1200;
     /* One paused animation per card, held at its start: off to the side and
@@ -51,26 +55,18 @@ export default function ExperienceReveal({ className, children }: { className?: 
         return [card, anim] as const;
       }),
     );
-    /* Forward (play) or backward (reverse) from wherever it is now — and
-       nothing when it is already at that end, as GSAP's play()/reverse() */
-    const run = (anim: Animation, forward: boolean) => {
-      const t = Number(anim.currentTime ?? 0);
-      if (forward ? t >= DURATION : t <= 0) return;
-      if (anim.playState === "running" && (anim.playbackRate > 0) === forward) return;
-      anim.playbackRate = forward ? 1 : -1;
-      anim.play();
-    };
-
     /* "top bottom-=100": a card plays once its top is 100px above the bottom
-       of the screen; it reverses only when it drops back below that line
-       (scrolling up), never when it leaves through the top */
+       of the screen — once, then the card is no longer watched */
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          const tween = tweens.get(entry.target as HTMLElement);
+          if (!entry.isIntersecting) continue;
+          const card = entry.target as HTMLElement;
+          const tween = tweens.get(card);
+          observer.unobserve(card);
           if (!tween) continue;
-          if (entry.isIntersecting) run(tween, true);
-          else if (entry.boundingClientRect.top > 0) run(tween, false);
+          markPlayed(card);
+          tween.play();
         }
       },
       { rootMargin: "0px 0px -100px 0px" },

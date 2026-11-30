@@ -12,6 +12,8 @@
  *  · The element is server-rendered hidden (opacity 0, moved). When it enters,
  *    its final style is written at once and the animation plays "from" the
  *    hidden state (fill: backwards) — nothing is left running afterwards.
+ *  · ONCE per visit (lib/played.ts): coming back to a page, what already
+ *    made its entrance is simply there, before the first paint.
  *
  * ═══ components/ui/FadeIn.tsx — the entrance animation used everywhere ═══
  * Wrap anything:
@@ -25,7 +27,8 @@
  * Global feel (ease curve, stagger gap) → lib/motion.ts.
  */
 
-import { useEffect, useRef, type ElementType, type HTMLAttributes } from "react";
+import { useEffect, useLayoutEffect, useRef, type ElementType, type HTMLAttributes } from "react";
+import { alreadyPlayed, markPlayed } from "@/lib/played";
 import { whenIntroDone } from "@/lib/intro";
 import { isLiteDevice, prefersReducedMotion } from "@/lib/fx";
 import { onceInView } from "@/lib/in-view";
@@ -106,10 +109,20 @@ export default function FadeIn({
   const Element = as as ElementType;
   const ref = useRef<HTMLElement>(null);
   const startTransform = `translate(${x}px, ${y}px) scale(${scale})`;
+  const skip = useRef(false);
+
+  /* Seen earlier in this visit: shown as it ends, before the first paint */
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !alreadyPlayed(el)) return;
+    skip.current = true;
+    el.style.opacity = "1";
+    el.style.transform = FINAL_TRANSFORM;
+  }, []);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || skip.current) return;
     let cancelIntro = () => {};
     const stop = onceInView(
       el,
@@ -117,6 +130,7 @@ export default function FadeIn({
         /* Under the intro screen nothing plays: it starts as the screen lifts */
         cancelIntro = whenIntroDone(() => {
           if (!el.isConnected) return; // left the page while waiting
+          markPlayed(el);
           /* A weak device: shown at once, no animation work */
           if (isLiteDevice()) {
             el.style.opacity = "1";

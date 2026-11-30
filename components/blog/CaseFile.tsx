@@ -26,8 +26,9 @@
  * with one sentence saying what the block is.
  */
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { onceInView } from "@/lib/in-view";
+import { alreadyPlayed, markPlayed } from "@/lib/played";
 import {
   AlertOctagon, Check, ClipboardCopy, Copy, FileText, Fingerprint, GitBranch, History,
   ListChecks, Paperclip, ShieldCheck, Users, BookOpen, Code2,
@@ -38,12 +39,29 @@ import FadeIn from "@/components/ui/FadeIn";
 
 /* ── Shared bits ─────────────────────────────────────────────────────── */
 
-/** true once the element has scrolled into view (and stays true) */
+/** true once the element has scrolled into view (and stays true) — and
+    from the start when it already did earlier in this visit (lib/played.ts) */
 function useInView<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [inView, setInView] = useState(false);
+  useLayoutEffect(() => {
+    if (ref.current && alreadyPlayed(ref.current)) setInView(true);
+  }, []);
   /* The site's shared observer (lib/in-view.ts) */
-  useEffect(() => (ref.current ? onceInView(ref.current, () => setInView(true), "0px 0px -20% 0px") : undefined), []);
+  useEffect(
+    () =>
+      ref.current
+        ? onceInView(
+            ref.current,
+            () => {
+              if (ref.current) markPlayed(ref.current);
+              setInView(true);
+            },
+            "0px 0px -20% 0px",
+          )
+        : undefined,
+    [],
+  );
   return { ref, inView };
 }
 
