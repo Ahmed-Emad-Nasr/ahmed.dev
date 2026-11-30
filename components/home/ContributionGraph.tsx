@@ -73,8 +73,7 @@ export function ContributionGraph({ stats }: { stats: ContributionStats }) {
               <div
                 key={d.date}
                 title={`${d.date}: ${d.count} contribution${d.count === 1 ? "" : "s"}`}
-                style={{ "--i": i } as React.CSSProperties}
-                className={`cell-pop h-3 w-3 ${LEVEL_BG[Math.min(4, Math.max(0, d.level))] ?? LEVEL_BG[0]}`}
+                className={`h-3 w-3 ${LEVEL_BG[Math.min(4, Math.max(0, d.level))] ?? LEVEL_BG[0]}`}
               />
             ))}
           </div>

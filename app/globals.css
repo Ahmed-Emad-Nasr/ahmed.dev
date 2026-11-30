@@ -513,33 +513,6 @@ html[data-lite] .spotlight::before {
   }
 }
 
-/* ─── Contribution cells pop as Pac-Man passes ───
-   transform + opacity only (the GPU runs both); the old brightness() flash
-   was a filter — 365 filtered layers repainted as the wave passed. */
-
-.cell-pop {
-  animation: cell-pop 0.276s ease both;
-  animation-delay: calc(var(--i, 0) * 8ms);
-}
-
-@keyframes cell-pop {
-  0% {
-    transform: scale(0.49);
-    opacity: 0.35;
-  }
-
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cell-pop {
-    animation: none;
-  }
-}
-
 /* ─── Theme water-drop morph — gradual token easing while the canvas
    ripple covers the flip. Added/removed by ThemeFxProvider.
 
@@ -1315,33 +1288,6 @@ html[data-intro-seen] [data-app-loader] {
   }
 }
 
-/* ─── Security motion (the case-briefing steps).
-       Everything here is decoration: with reduced
-       motion none of it runs and nothing is hidden. ─────────────────── */
-@media (prefers-reduced-motion: no-preference) {
-  /* The pulse is a pseudo-element scaling out (transform + opacity only,
-     no repaint every frame) */
-  .brief-node::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border: 1px solid var(--primary);
-    animation: brief-node 3.6s ease-out infinite;
-    animation-delay: inherit;
-  }
-}
-@keyframes brief-node {
-  0% {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-  60%,
-  100% {
-    transform: scale(2.19);
-    opacity: 0;
-  }
-}
-
 /* ── ATT&CK matrix view: one compact cell per technique ── */
 .attack-cell {
   display: block;
@@ -1381,16 +1327,7 @@ html[data-intro-seen] [data-app-loader] {
   transition: transform 10s linear;
 }
 
-/* ── Detection library: rows cascade in (again on every filter), radar spins ── */
-.rule-row {
-  animation: rule-row-in 0.348s cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-@keyframes rule-row-in {
-  from {
-    opacity: 0;
-    transform: translateX(-10px);
-  }
-}
+/* ── Detection library: the radar spins ── */
 .radar-spin {
   animation: radar-spin 7s linear infinite;
 }
@@ -1400,22 +1337,12 @@ html[data-intro-seen] [data-app-loader] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rule-row,
   .radar-spin {
     animation: none;
   }
 }
 
 /* ── Triage challenge ── */
-.siren-pulse {
-  animation: siren-pulse 2.4s ease-in-out infinite;
-}
-@keyframes siren-pulse {
-  50% {
-    opacity: 0.45;
-    transform: scale(0.915);
-  }
-}
 .caret-blink {
   animation: caret-blink 1.104s steps(1) infinite;
 }
@@ -1447,7 +1374,6 @@ html[data-intro-seen] [data-app-loader] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .siren-pulse,
   .caret-blink,
   .answer-shake,
   .answer-in {
@@ -1470,9 +1396,15 @@ html[data-intro-seen] [data-app-loader] {
 .lab-beacon {
   /* An SVG dot can't be handed to the GPU: in steps it is redrawn ~15 times
      a second instead of 60 — the same slow pulse to the eye */
-  animation: siren-pulse 3.2s steps(24) infinite;
+  animation: beacon-pulse 3.2s steps(24) infinite;
   transform-box: fill-box;
   transform-origin: center;
+}
+@keyframes beacon-pulse {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.915);
+  }
 }
 .lab-title {
   font-family: var(--font-display, inherit);
@@ -1767,16 +1699,6 @@ a.underline:focus-visible {
   background-position: 100% 100%;
 }
 
-/* Each section's passage through the screen, as a timeline (--section) for
-   the scroll-driven touches below (the label line). Sections clip their
-   overflow, which makes each one its own (never scrolling) scroll box, so a
-   plain view() inside one would never move. */
-@supports (animation-timeline: view()) {
-  :where(section) {
-    view-timeline: --section block;
-  }
-}
-
 /* Typing — the cursor and the field's underline in the site's red */
 :where(input, textarea, select) {
   caret-color: var(--primary-ink);
@@ -1817,8 +1739,7 @@ a.underline:focus-visible {
     translate: 3px 0;
   }
 }
-html[data-lite] :is(.hero-orbit, .mascot-float, .soft-pulse, .lab-flow, .lab-beacon, .radar-spin, .siren-pulse),
-html[data-lite] .brief-node::after {
+html[data-lite] :is(.hero-orbit, .mascot-float, .soft-pulse, .lab-flow, .lab-beacon, .radar-spin) {
   animation: none;
 }
 html[data-lite] .lab-packet {
@@ -1850,26 +1771,6 @@ a :is(.lucide-arrow-up-right, .lucide-external-link) {
 }
 a:is(:hover, :focus-visible) :is(.lucide-arrow-up-right, .lucide-external-link) {
   transform: translate(2px, -2px);
-}
-
-/* The short red line before every section label draws itself from nothing
-   as the section comes on screen (scroll-driven, on the compositor; the
-   section's own timeline, --section above — the label sits near its top) */
-@supports (animation-timeline: view()) {
-  .eyebrow-line {
-    transform-origin: 0 50%;
-    animation: eyebrow-draw linear both;
-    animation-timeline: --section;
-    animation-range: entry 120px entry 420px;
-  }
-  [dir="rtl"] .eyebrow-line {
-    transform-origin: 100% 50%;
-  }
-  @keyframes eyebrow-draw {
-    from {
-      transform: scaleX(0);
-    }
-  }
 }
 
 /* Icon-only buttons (theme, search): a small label on hover or keyboard
@@ -1913,13 +1814,7 @@ a:is(:hover, :focus-visible) :is(.lucide-arrow-up-right, .lucide-external-link) 
   background-color: var(--surface);
 }
 
-html[data-lite] .eyebrow-line {
-  animation: none;
-}
 @media (prefers-reduced-motion: reduce) {
-  .eyebrow-line {
-    animation: none !important;
-  }
   a:is(:hover, :focus-visible) :is(.lucide-arrow-up-right, .lucide-external-link) {
     transform: none;
   }

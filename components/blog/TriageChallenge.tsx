@@ -120,7 +120,7 @@ export default function TriageChallenge() {
             <div className="absolute inset-y-0 left-0 w-[3px] bg-primary" aria-hidden="true" />
             <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-foreground/10">
               <span className="flex items-center gap-3">
-                <Siren size={16} className="text-primary-ink siren-pulse" aria-hidden="true" />
+                <Siren size={16} className="text-primary-ink" aria-hidden="true" />
                 <span className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink">New alert · Critical</span>
               </span>
               <span className="font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/60">Feb 04 2025 · 16:18</span>
