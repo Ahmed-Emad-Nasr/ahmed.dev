@@ -211,7 +211,8 @@ export default function CaseLibrarySection({ data }: { data: LibraryData }) {
   const openGallery = useCallback(async (title: string, id: string, index = 0) => {
     const screenshots = (await loadScreenshots())[id] ?? [];
     if (screenshots.length) {
-      setGallery({ title, screenshots, index: Math.min(Math.max(index, 0), screenshots.length - 1) });
+      const next = { title, screenshots, index: Math.min(Math.max(index, 0), screenshots.length - 1) };
+      void Lightbox.preload().then(() => setGallery(next));
     }
   }, []);
 

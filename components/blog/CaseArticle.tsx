@@ -223,6 +223,8 @@ export default function CaseArticle({
   collection?: Collection;
 }) {
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
+  /* The viewer's code is downloaded on the first open only */
+  const openGallery = useCallback((i: number) => void Lightbox.preload().then(() => setGalleryIndex(i)), []);
   const { state: copyState, copy } = useCopyLink();
 
   const copyLink = useCallback(() => {
@@ -437,7 +439,7 @@ export default function CaseArticle({
               {screenshots.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setGalleryIndex(0)}
+                  onClick={() => openGallery(0)}
                   className={ctaSecondary}
                 >
                   <Images size={14} className="text-primary-ink" /> See the screenshots
@@ -558,7 +560,7 @@ export default function CaseArticle({
                       index={i}
                       total={screenshots.length}
                       title={item.title}
-                      onOpen={setGalleryIndex}
+                      onOpen={openGallery}
                     />
                   ))}
                 </div>

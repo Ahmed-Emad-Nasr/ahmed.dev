@@ -35,9 +35,8 @@ import { isTypingTarget, scrollToTop } from "@/lib/scroll";
 import { goToSection as openSection } from "@/lib/perf/jump";
 import { singleKeyShortcutsOn } from "@/lib/shortcut-prefs";
 
-/* preloadable = fetched in idle time and then rendered without a suspended
-   frame: React holds back a suspended→ready swap for ~300ms, which is what
-   made the first open feel late. */
+/* preloadable: downloaded only when "?" is pressed, then rendered without a
+   suspended frame. */
 const ShortcutsHelp = preloadable(() => import("@/components/layout/ShortcutsHelp"));
 const Terminal = dynamic(() => import("@/components/layout/Terminal"), { ssr: false });
 
@@ -135,12 +134,14 @@ export default function KeyboardShortcuts() {
 
       if (key === "?") {
         e.preventDefault();
-        setOverlay((current) => (current === "shortcuts" ? null : "shortcuts"));
+        void ShortcutsHelp.preload().then(() =>
+          setOverlay((current) => (current === "shortcuts" ? null : "shortcuts")),
+        );
       }
     };
 
     const openTerminal = () => setOverlay("terminal");
-    const openShortcuts = () => setOverlay("shortcuts");
+    const openShortcuts = () => void ShortcutsHelp.preload().then(() => setOverlay("shortcuts"));
 
     window.addEventListener("keydown", onKey);
     window.addEventListener("sensei:open-terminal", openTerminal);

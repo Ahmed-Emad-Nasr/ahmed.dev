@@ -134,7 +134,7 @@ export default function ArtGallery({
 
   const openPhoto = (slug: string) => {
     setIndex(Math.max(0, GALLERY_PHOTOS.findIndex((p) => p.slug === slug)));
-    setOpen(true);
+    void Lightbox.preload().then(() => setOpen(true));
   };
 
   const fill = (text: string) =>

@@ -4,10 +4,13 @@
  * ═══ lib/perf/lazy.tsx — components fetched ahead of time ═══
  *
  * preloadable(() => import("…")) works like React.lazy, with one addition:
- * the component's code is downloaded in idle time (lib/perf/schedule.ts →
- * whenIdle), so by the time it is needed it renders at once — no
- * suspended frame. Used for things that open on demand: the command
- * palette, the shortcuts help, the lightboxes.
+ * Component.preload() downloads its code and resolves when it is ready.
+ * Nothing is downloaded until something opens: the opener calls
+ *   Component.preload().then(() => setOpen(true))
+ * so the component renders at once, with no suspended frame. Used for things
+ * that open on demand: the command palette, the shortcuts help, the
+ * lightboxes. (They used to be fetched in idle time on every page, which is
+ * the "unused JavaScript" Lighthouse reported — most visitors never open them.)
  *
  * The page sections themselves are NOT loaded this way: they are plain
  * next/dynamic imports (components/home/dynamic.tsx), so every section is
@@ -15,12 +18,11 @@
  */
 
 import { createElement, lazy, type ComponentType } from "react";
-import { whenIdle } from "@/lib/perf/schedule";
 
 type Loader<P> = () => Promise<{ default: ComponentType<P> }>;
 
 /**
- * Wrap an import() so the chunk can be fetched in idle time. Once fetched,
+ * Wrap an import() so the chunk can be fetched on demand (.preload). Once fetched,
  * the component renders straight away (no suspended frame, no second swap);
  * before that it suspends like React.lazy.
  */
@@ -43,7 +45,6 @@ export function preloadable<P extends object>(load: Loader<P>) {
   function Preloadable(props: P) {
     return loaded ? createElement(loaded, props) : createElement(Lazy, props);
   }
-  /* Fetch in the background, in page order, when the browser is idle */
-  whenIdle(loadOnce);
+  Preloadable.preload = (): Promise<unknown> => loadOnce();
   return Preloadable;
 }

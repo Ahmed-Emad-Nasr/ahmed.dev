@@ -1,9 +1,8 @@
 /*
  * lib/perf/schedule.ts — WHEN background work runs. No React here.
  *
- *   whenIdle(task)     One queue for background work (fetching the code of
- *                      the palette, lightboxes and other overlays ahead of
- *                      time). ONE task at a time, and only when the page has
+ *   whenIdle(task)     One queue for background work (the off-screen
+ *                      animation sweep, the focus-trap helper). ONE task at a time, and only when the page has
  *                      loaded, the browser reports idle time, nobody has
  *                      scrolled, wheeled or swiped for 300 ms, and the tab
  *                      is visible — so background work never lands in a

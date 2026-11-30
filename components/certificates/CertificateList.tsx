@@ -75,7 +75,7 @@ export default function CertificateList({ copy = CERTS_EN, sizes = {} }: Props) 
 
   const openScan = (slug: string) => {
     setIndex(Math.max(0, CERTIFICATES.findIndex((c) => c.slug === slug)));
-    setOpen(true);
+    void Lightbox.preload().then(() => setOpen(true));
   };
 
   return (
