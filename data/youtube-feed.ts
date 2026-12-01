@@ -8,6 +8,21 @@ import type { BlogYoutubeVideo } from "@/lib/shared";
 
 export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
   {
+    "videoId": "14n9wzcK8xQ",
+    "title": "How to Detect Nmap SYN Scans Using Wireshark | Practical Network Security Lab",
+    "description": "في الفيديو ده هنتعلم إزاي نكتشف إن فيه حد بيعمل **Port Scanning** على جهازنا باستخدام Wireshark، من خلال Practical Lab بنحاكي فيه هجوم باستخدام Nmap وMetasploitable 2. هنشوف الموضوع من منظور الـ Blue Team / SOC Analyst، وهنفهم إزاي نحلل Network Traffic ونحدد الـ Indicators اللي ممكن تكشف وجود SYN Scan. ### 🔍 What You'll Learn - What is Port Scanning?…",
+    "publishedAt": "2026-12-01",
+    "tags": [
+      "CyberSecurity",
+      "SOC",
+      "SOCAnalyst",
+      "BlueTeam",
+      "NetworkSecurity",
+      "Wireshark"
+    ],
+    "auto": true
+  },
+  {
     "videoId": "yPYFLefDJDs",
     "title": "شرح Pyramid of Pain في Cybersecurity | فهم مستويات الـ IOCs وتأثيرها على المهاجم",
     "description": "في الفيديو ده هنتعرف على مفهوم **Pyramid of Pain** في Cybersecurity، وهنفهم إزاي الـ Threat Intelligence بتساعدنا نكتشف أنشطة المهاجمين ونصعّب عليهم تكرار هجماتهم. هنشرح المستويات السبعة للـ Pyramid of Pain بطريقة بسيطة ومناسبة للمبتدئين 🔹 Hash Values 🔹 IP Addresses 🔹 Domain Names 🔹 Network Artifacts 🔹 Host Artifacts 🔹 Tools 🔹 TTPs (Tactics…",
@@ -147,10 +162,11 @@ export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
 /* Counter of the channel's uploads: +1 for every upload the feed shows that
    is not in YOUTUBE_COUNTED_IDS yet. scripts/sync-stats.mjs uses it only when
    it can't read YouTube's own number (data/live-stats.ts). */
-export const YOUTUBE_CHANNEL_VIDEOS = 90;
+export const YOUTUBE_CHANNEL_VIDEOS = 91;
 
 /* The uploads already counted in YOUTUBE_CHANNEL_VIDEOS */
 export const YOUTUBE_COUNTED_IDS: string[] = [
+  "14n9wzcK8xQ",
   "1VM05WrTkJ0",
   "1unn5GpIO28",
   "3qxPeJOAtls",
