@@ -14,7 +14,7 @@
  *   sortedCases  → the default library order ("recommended" sort rules below)
  *   kindFacets / categoryFacets / toolFacets → filter buttons + counts
  *     (toolFacets keeps only the 12 most used tools)
- *   caseIndex    → what the command palette searches (/palette-index.json)
+ *   paletteIndex → what the command palette and terminal search (/palette-index.json)
  */
 
 import { caseEvidenceLibrary, caseScreenshotsByEvidenceId, investigationReportCount } from "@/data/cases";
@@ -22,6 +22,11 @@ import type { PdfResource } from "@/lib/shared";
 import { CASE_KINDS, caseKindOf } from "@/lib/shared";
 import { caseDetails } from "@/data/case-details";
 import { ATTACK_TACTICS, buildCoverage, caseAttackMapping, coveredTechniqueCount } from "@/data/attack";
+import { blogFeaturedYoutubeVideo, blogYoutubePlaylists, blogYoutubeVideos } from "@/data/youtube";
+import { CERTIFICATES } from "@/data/certificates";
+import { PORTFOLIO_DATA } from "@/data/portfolio-data";
+import { STATIC_PLATFORMS, THM_SNAPSHOT, tryHackMePlatform } from "@/data/platforms";
+import { videoById, videoPath } from "@/lib/videos";
 
 type Facet = { value: string; count: number };
 
@@ -37,7 +42,18 @@ const mediaById: Record<string, CaseMedia> = Object.fromEntries(
 );
 
 /* The palette's case search needs only these three fields */
-export const caseIndex = caseEvidenceLibrary.map(({ id, title, category }) => ({ id, title, category }));
+/* /palette-index.json — what the command palette and the terminal search
+   and list (they fetch it when they open, instead of carrying data/cases.ts,
+   data/certificates.ts and the rest — ~200 KB — in their code) */
+export const paletteIndex = {
+  cases: caseEvidenceLibrary.map(({ id, title, category, tools, tags }) => ({ id, title, category, tools, tags })),
+  certs: CERTIFICATES.map(({ slug, title, issuer, kind, group, summary }) => ({ slug, title, issuer, kind, group, summary })),
+  /* The terminal's `work` and `ranks` */
+  work: PORTFOLIO_DATA.work.map(({ title, type, tagline }) => ({ title, type, tagline })),
+  platforms: [tryHackMePlatform({ ...THM_SNAPSHOT, live: false }), ...STATIC_PLATFORMS].map(({ name, url }) => ({ name, url })),
+  thm: { topPercentage: THM_SNAPSHOT.topPercentage, rooms: THM_SNAPSHOT.completedRoomsNumber },
+};
+export type PaletteIndex = typeof paletteIndex;
 
 const FEATURED_ID = "malware-analysis-wannacry";
 
@@ -107,6 +123,43 @@ export const libraryCounts = {
   screenshots: Object.values(caseScreenshotsByEvidenceId).reduce((sum, shots) => sum + shots.length, 0),
 };
 
+/* The blog's YouTube section (components/blog/MediaSections.tsx): the
+   featured video, then the newest five, with only the fields a card shows —
+   and the playlists. Shipped in /library.json with the cases, so the full
+   video data (every video's notes, ~25 KB) never reaches the browser as code. */
+const BLOG_VIDEOS = 6;
+const blogMedia = {
+  /* Every video (the featured one + the rest), for the counts */
+  total: 1 + blogYoutubeVideos.length,
+  videos: [
+    blogFeaturedYoutubeVideo,
+    ...[...blogYoutubeVideos].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
+  ]
+    .slice(0, BLOG_VIDEOS)
+    .map((v) => {
+      const page = videoById(v.videoId);
+      return {
+        videoId: v.videoId,
+        title: v.title,
+        publishedAt: v.publishedAt,
+        description: v.description,
+        tags: "tags" in v ? v.tags?.slice(0, 6) : undefined,
+        caseId: "caseId" in v ? v.caseId : undefined,
+        href: page ? videoPath(page) : undefined,
+      };
+    }),
+  playlists: blogYoutubePlaylists.map((p) => ({
+    playlistId: p.playlistId,
+    title: p.title,
+    description: p.description,
+    videoCount: p.videoCount,
+    tags: p.tags?.slice(0, 4),
+    sourceUrl: p.sourceUrl,
+    thumbnailVideoId: p.thumbnailVideoId ?? blogFeaturedYoutubeVideo.videoId,
+  })),
+};
+export type BlogMedia = typeof blogMedia;
+
 /** Everything the case library section renders — passed in as one prop */
 export const libraryData = {
   cases: sortedCases,
@@ -115,6 +168,7 @@ export const libraryData = {
   toolFacets,
   counts: libraryCounts,
   mediaById,
+  media: blogMedia,
 };
 export type LibraryData = typeof libraryData;
 export type LibraryCounts = typeof libraryCounts;

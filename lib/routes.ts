@@ -20,7 +20,7 @@
  */
 
 /** The page each section id is on. Not listed = the home page. */
-export const SECTION_PAGE: Readonly<Record<string, "/blog" | "/teaching" | "/gallery" | "/certificates" | "/journey" | "/labs">> = {
+const SECTION_PAGE: Readonly<Record<string, "/blog" | "/teaching" | "/gallery" | "/certificates" | "/journey" | "/labs">> = {
   blog: "/blog",
   cases: "/blog",
   videos: "/blog",

@@ -23,7 +23,7 @@
  * when it then goes home through a link (the mark stays on <html>).
  */
 
-export const INTRO_SEEN_KEY = "intro-seen";
+const INTRO_SEEN_KEY = "intro-seen";
 
 /* Runs inline in the HTML, before the loader markup is painted: the site was
    already open in this tab → no intro; then note that it is open now */

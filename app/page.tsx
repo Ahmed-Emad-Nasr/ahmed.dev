@@ -57,9 +57,9 @@ import {
   ExperienceTimeline,
   ToolsSection,
   ContactFooter,
+  ContributionsGrid,
 } from "@/components/home/dynamic";
 import { BackToTop } from "@/components/home/client-only";
-import { ContributionsGrid } from "@/components/blog/dynamic";
 import FooterBar from "@/components/layout/FooterBar";
 import { getContributionStats } from "@/lib/api/contributions";
 import { getMoreRepos, getRepoCards, repoFacts, type RepoCard } from "@/lib/api/github-repos";
@@ -69,7 +69,8 @@ import { PORTFOLIO_DATA } from "@/data/portfolio-data";
 import { SERVICES } from "@/data/services";
 import { knowledgeEducationItems } from "@/data/experience";
 import { OG_IMAGE } from "@/lib/site";
-import { KEYWORDS, PERSON_IMAGE, SITE_KEYWORDS, PERSON_REF, SITE_URL, WEBSITE_ID, jsonLd, withAudience } from "@/lib/seo";
+import { KEYWORDS, PERSON_ID, PERSON_IMAGE, SITE_KEYWORDS, PERSON_REF, SITE_URL, WEBSITE_ID, jsonLd, withAudience } from "@/lib/seo";
+import { certificationsJsonLd } from "@/data/certifications";
 import { AUDIENCE_LINE, X_HANDLE } from "@/lib/shared";
 import { BLOG_ID, GALLERY_ID, JOURNEY_ID, TEACHING_ID } from "@/lib/page-ids";
 
@@ -167,6 +168,9 @@ function structuredData(repos: RepoCard[]) {
           { "@id": JOURNEY_ID },
         ],
       },
+      /* The person's credentials — the rest of the Person node is site-wide
+         (app/layout.tsx); the same @id merges the two */
+      { "@type": "Person", "@id": PERSON_ID, hasCredential: certificationsJsonLd(PERSON_ID) },
       /* ── The projects' repositories (lib/api/github-repos.ts) ── */
       ...(repos.length
         ? [

@@ -75,6 +75,8 @@ export default function SectionHeader({
       x={-32}
       y={0}
       duration={0.7}
+      /* The page's own title (h1, at the top): shown from the first paint */
+      firstScreen={Heading === "h1"}
       className={[
         "relative mb-16 md:mb-20",
         split ? "flex flex-col lg:flex-row justify-between items-start lg:items-end gap-8" : "",

@@ -41,7 +41,7 @@ export default function FooterBar({ className = "" }: { className?: string }) {
   const currentYear = new Date().getFullYear();
   return (
     <div className={`pt-8 border-t border-foreground/5 text-on-surface-variant font-mono text-[0.625rem] uppercase ${className}`}>
-      <div className="flex flex-col lg:flex-row justify-between items-center gap-6 lg:gap-4 xl:gap-8 text-on-surface-variant font-mono text-[0.625rem] tracking-[0.3em] lg:tracking-[0.05em] xl:tracking-[0.16em] 2xl:tracking-[0.24em] lg:whitespace-nowrap">
+      <div className="flex flex-col lg:flex-row justify-between items-center gap-6 lg:gap-4 xl:gap-8 text-on-surface-variant font-mono text-[0.625rem] tracking-[0.3em] lg:tracking-[0.05em] xl:tracking-[0.12em] 2xl:tracking-[0.16em] lg:whitespace-nowrap">
         <div className="flex items-center gap-4 shrink-0">
           <span className="text-primary-ink font-black text-base tracking-normal font-display">
             AE.
@@ -104,7 +104,10 @@ export default function FooterBar({ className = "" }: { className?: string }) {
             </>
           )}
         </nav>
-        <div className="flex items-center gap-2 shrink-0 whitespace-nowrap text-on-surface-variant">
+        {/* The design credit: on a phone / tablet (its own line) and on wide
+            screens. Between 1024 and 1535px the one-line row has no room for
+            it — it pushed the page sideways (the © line already has the name) */}
+        <div className="flex lg:hidden 2xl:flex items-center gap-2 shrink-0 whitespace-nowrap text-on-surface-variant">
           <span>
             Design{" "}
             <a

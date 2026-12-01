@@ -341,7 +341,7 @@ export default function HeroSection({
               </div>
 
               {/* Social Links */}
-              <div className="flex items-center gap-4 mt-4 lg:mt-0 lg:ml-4">
+              <div className="flex flex-wrap items-center gap-4 mt-4 lg:mt-0 lg:ml-4">
                 {socials.map((s) => (
                   <a
                     key={s.name}

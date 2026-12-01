@@ -160,11 +160,13 @@ export function KanjiWatermark({
   const corner = side === "left" ? "left-0 top-24" : side === "edge" ? "right-0 bottom-10" : "right-0 top-24";
   return (
     <div className={`kanji-watermark pointer-events-none absolute z-0 select-none ${corner}`} aria-hidden="true" lang="ja">
-      <div className={`font-black text-foreground/[0.03] vertical-text ${size === "large" ? "text-[20vw]" : "text-[13vw]"}`}>
-        {[...chars].map((c, i) => (
-          <span key={`${c}-${i}`}>{c}</span>
-        ))}
-      </div>
+      {/* Drawn by CSS (::before, from data-kanji — globals.css): a glyph
+          this big was picked as the page's "largest paint" (LCP) and held the
+          score back, and it is now one element instead of one per character */}
+      <div
+        data-kanji={chars}
+        className={`font-black text-foreground/[0.03] vertical-text ${size === "large" ? "text-[20vw]" : "text-[13vw]"}`}
+      />
     </div>
   );
 }

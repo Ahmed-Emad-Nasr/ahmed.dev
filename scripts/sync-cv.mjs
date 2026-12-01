@@ -13,7 +13,8 @@
  *      languages
  *   3. checks every section (dates that are dates, entries with points …);
  *      a section that doesn't pass is NOT used — the last good one stays
- *   4. writes data/cv-from-pdf.ts, which the site reads:
+ *   4. writes data/cv-from-pdf.ts (and its phone + e-mail alone to
+ *      data/cv-contact.ts, for the navbar/footer), which the site reads:
  *        /cv page                 everything (data/cv.ts)
  *        home Experience + JSON-LD  new jobs appear, dates follow the CV (data/experience.ts)
  *        phone / e-mail           site-wide (data/profile.ts)
@@ -34,6 +35,9 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PDF = join(ROOT, "public/Assets/cv/AhmedEmadNasr_CV.pdf");
 const OUT = join(ROOT, "data/cv-from-pdf.ts");
+/* Phone + e-mail alone, for data/profile.ts (in every page's first JavaScript) */
+const OUT_CONTACT = join(ROOT, "data/cv-contact.ts");
+const CONTACT_MARK = "export const CV_CONTACT: { phone?: string; email?: string } | null = ";
 const REPORT = join(ROOT, ".cv-sync-report.md");
 const FORCE = process.argv.includes("--force");
 const MARK = "export const CV_FROM_PDF: CvFromPdf | null = ";
@@ -273,6 +277,13 @@ function main() {
   const src = readFileSync(OUT, "utf8");
   const head = src.slice(0, src.indexOf(MARK));
   writeFileSync(OUT, `${head}${MARK}${JSON.stringify(data, null, 2).replace(/\n/g, "\r\n")};\r\n`.replace(/\r?\n/g, "\r\n"));
+  const { phone, email } = sections.contact ?? {};
+  const contactSrc = readFileSync(OUT_CONTACT, "utf8");
+  const contactHead = contactSrc.slice(0, contactSrc.indexOf(CONTACT_MARK));
+  writeFileSync(
+    OUT_CONTACT,
+    `${contactHead}${CONTACT_MARK}${JSON.stringify({ ...(phone ? { phone } : {}), ...(email ? { email } : {}) }, null, 2)};\n`.replace(/\r?\n/g, "\r\n"),
+  );
   if (problems.length) writeReport(problems);
   say(
     `read ${Object.keys(fresh).length} sections (${Object.keys(sections).length} in use)` +

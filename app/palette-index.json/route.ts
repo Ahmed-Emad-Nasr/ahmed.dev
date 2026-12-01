@@ -3,13 +3,14 @@
 
    ═══ app/palette-index.json/route.ts → the file out/palette-index.json ═══
    Written at build time; read by components/layout/CommandPalette.tsx.
-   Its content (caseIndex) is built in lib/library-data.ts from data/cases.ts. */
+   Its content (paletteIndex: the cases and the certificates, trimmed) is
+   built in lib/library-data.ts. Also read by components/layout/Terminal.tsx. */
 
-import { caseIndex } from "@/lib/library-data";
+import { paletteIndex } from "@/lib/library-data";
 
 /* Required by the static export: build this file once, at build time */
 export const dynamic = "force-static";
 
 export function GET() {
-  return Response.json(caseIndex);
+  return Response.json(paletteIndex);
 }

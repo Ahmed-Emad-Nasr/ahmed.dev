@@ -24,7 +24,7 @@ import { pageShareImage } from "@/lib/og";
 import { pageMetadata } from "@/lib/page-meta";
 import { KEYWORDS, PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords, withAudience } from "@/lib/seo";
 import { CERTIFICATES_ID, CERTIFICATES_LANGUAGES, CERTIFICATES_URL } from "@/lib/page-ids";
-import { CERTIFICATE_SIZES, certificateCredentialLd, certificateImageLd, certificatePageUrl } from "@/lib/certificates-ld";
+import { CERTIFICATE_SIZES, certificatePageUrl } from "@/lib/certificates-ld";
 
 const TITLE = "Ahmed Emad Nasr — Certificates & Certifications";
 const DESCRIPTION = withAudience(
@@ -42,6 +42,9 @@ const base = pageMetadata({
 
 export const metadata = { ...base, alternates: { canonical: "/certificates", languages: CERTIFICATES_LANGUAGES } };
 
+/* The list only: every certificate's full credential + scan data is on its
+   own page (app/certificates/[slug]) — repeating all of them here made this
+   page's HTML ~200 KB heavier for no gain (the Arabic list does the same) */
 const STRUCTURED_DATA = jsonLd({
   "@context": "https://schema.org",
   "@graph": [
@@ -66,7 +69,6 @@ const STRUCTURED_DATA = jsonLd({
         })),
       },
     },
-    ...CERTIFICATES.flatMap((c) => [certificateCredentialLd(c), certificateImageLd(c)]),
     breadcrumbs([
       ["Ahmed Emad Nasr", absoluteUrl("/")],
       ["Certificates", CERTIFICATES_URL],

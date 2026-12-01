@@ -6,7 +6,9 @@
  * after a click (see the privacy page).
  *
  * ═══ components/blog/MediaSections.tsx (#videos, blog part of the home page) ═══
- * Videos and playlists → data/youtube.ts (blogFeaturedYoutubeVideo first,
+ * Videos and playlists → data/youtube.ts, picked and trimmed at build time
+ * in lib/library-data.ts (blogMedia) and handed in with /library.json — so
+ * the full video data never ships here as code. (blogFeaturedYoutubeVideo first,
  * then blogYoutubeVideos newest first). The blog shows the first VIDEO_PAGE;
  * every video is on /videos (app/videos/page.tsx), so it is not repeated here.
  * Thumbnails come from YouTube (lib/seo.ts → youtubeThumb).
@@ -15,29 +17,17 @@
 import { memo, useCallback, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { videoById, videoPath } from "@/lib/videos";
 import { Play, ExternalLink, ListVideo, FileText, ArrowRight } from "lucide-react";
 import { CardEffects, TiltCard } from "@/components/ui/Motion";
 import { CountUp } from "@/components/ui/CountUp";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { Youtube } from "@/components/ui/BrandIcons";
-import { formatDate, markLoaded, YOUTUBE_CHANNEL_URL, type ChannelVideo } from "@/lib/shared";
-import { blogFeaturedYoutubeVideo, blogYoutubePlaylists as playlists, blogYoutubeVideos } from "@/data/youtube";
-import type { LibraryCounts } from "@/lib/library-data";
+import { formatDate, markLoaded, YOUTUBE_CHANNEL_URL } from "@/lib/shared";
+import type { BlogMedia, LibraryCounts } from "@/lib/library-data";
 import { KanjiWatermark, btnOutline } from "@/components/ui/kit";
 import CounterChip from "@/components/ui/CounterChip";
 import FadeIn from "@/components/ui/FadeIn";
 
-/* Videos shown on the blog; the rest are on /videos */
-const VIDEO_PAGE = 6;
-
-/* The featured video first, then the rest newest first */
-const videos: ChannelVideo[] = [
-  blogFeaturedYoutubeVideo,
-  ...[...blogYoutubeVideos]
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-    .map((v) => ({ ...v, sourceUrl: `https://youtu.be/${v.videoId}` })),
-];
 
 /* The library's numbers strip (counts computed at build time, passed in) */
 const statsOf = (counts: LibraryCounts) => [
@@ -92,7 +82,9 @@ const Embed = memo(function Embed({
   );
 });
 
-export default function MediaSections({ counts }: { counts: LibraryCounts }) {
+export default function MediaSections({ counts, media }: { counts: LibraryCounts; media: BlogMedia }) {
+  /* The featured video first, then the newest (the rest are on /videos) */
+  const { videos, playlists, total } = media;
   const stats = statsOf(counts);
   /* Which embeds were clicked (the iframe replaces the thumbnail) */
   const [activeEmbeds, setActiveEmbeds] = useState<Record<string, boolean>>({});
@@ -128,7 +120,7 @@ export default function MediaSections({ counts }: { counts: LibraryCounts }) {
             description="Prefer watching to reading? The same topics explained on video, step by step: monitoring systems, malware analysis, web security and security-management basics."
             aside={
               <div className="flex flex-col items-start gap-4">
-                <CounterChip stats={[{ value: String(videos.length), label: "Videos indexed" }]} />
+                <CounterChip stats={[{ value: String(total), label: "Videos indexed" }]} />
                 <div className="flex flex-wrap gap-3">
                   {/* Every video on one page (app/videos/page.tsx) */}
                   <Link prefetch={false} href="/videos" className={btnOutline}>
@@ -143,7 +135,7 @@ export default function MediaSections({ counts }: { counts: LibraryCounts }) {
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {videos.slice(0, VIDEO_PAGE).map((video, idx) => (
+              {videos.map((video, idx) => (
                 <FadeIn y={32} duration={0.7} delay={(idx % 3) * 0.1} key={video.videoId} className="flex">
                   <TiltCard className="spotlight group relative w-full flex flex-col bg-surface/60 border border-foreground/5 hover:border-primary/40 transition-colors duration-300 overflow-hidden">
                     <CardEffects index={idx + 1} />
@@ -166,7 +158,7 @@ export default function MediaSections({ counts }: { counts: LibraryCounts }) {
                       </span>
                       <h3 className="font-display text-lg font-black uppercase tracking-tight text-foreground leading-tight mb-5">
                         {/* The video's own page (app/videos/[slug]) */}
-                        <Link prefetch={false} href={videoPath(videoById(video.videoId) ?? { slug: "" })} className="hover:text-primary-ink transition-colors duration-300">
+                        <Link prefetch={false} href={video.href ?? "/videos"} className="hover:text-primary-ink transition-colors duration-300">
                           {video.title}
                         </Link>
                       </h3>
@@ -183,10 +175,10 @@ export default function MediaSections({ counts }: { counts: LibraryCounts }) {
                         </ul>
                       )}
                       <div className="mt-auto flex flex-wrap gap-3">
-                        <Link prefetch={false} href={videoPath(videoById(video.videoId) ?? { slug: "" })} className={`${btnOutline} w-fit`}>
+                        <Link prefetch={false} href={video.href ?? "/videos"} className={`${btnOutline} w-fit`}>
                           <Play size={13} /> Video page
                         </Link>
-                        <a href={video.sourceUrl} target="_blank" rel="noopener noreferrer" className={`${btnOutline} w-fit`}>
+                        <a href={`https://youtu.be/${video.videoId}`} target="_blank" rel="noopener noreferrer" className={`${btnOutline} w-fit`}>
                           <ExternalLink size={13} /> Watch on YouTube
                         </a>
                         {video.caseId && (
@@ -201,14 +193,14 @@ export default function MediaSections({ counts }: { counts: LibraryCounts }) {
               ))}
           </div>
 
-          {videos.length > VIDEO_PAGE && (
+          {total > videos.length && (
             <div className="mt-14 flex justify-center">
               <Link
                 prefetch={false}
                 href="/videos"
                 className="group flex items-center gap-3 px-8 py-4 border border-foreground/15 border-l-2 border-l-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition duration-300 hover:border-primary hover:bg-primary/10"
               >
-                All {videos.length} videos
+                All {total} videos
                 <ArrowRight size={14} className="text-primary-ink transition-transform duration-300 group-hover:translate-x-[1.7px]" aria-hidden="true" />
               </Link>
             </div>
@@ -234,7 +226,7 @@ export default function MediaSections({ counts }: { counts: LibraryCounts }) {
                     <Embed
                       id={`playlist-${playlist.playlistId}`}
                       src={`https://www.youtube-nocookie.com/embed/videoseries?list=${playlist.playlistId}`}
-                      thumb={`https://i.ytimg.com/vi/${playlist.thumbnailVideoId ?? blogFeaturedYoutubeVideo.videoId}/hqdefault.jpg`}
+                      thumb={`https://i.ytimg.com/vi/${playlist.thumbnailVideoId}/hqdefault.jpg`}
                       title={playlist.title}
                       label="Play playlist"
                       active={Boolean(activeEmbeds[`playlist-${playlist.playlistId}`])}

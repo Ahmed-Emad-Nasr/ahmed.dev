@@ -14,6 +14,10 @@
  *    hidden state (fill: backwards) — nothing is left running afterwards.
  *  · ONCE per visit (lib/played.ts): coming back to a page, what already
  *    made its entrance is simply there, before the first paint.
+ *  · firstScreen (a page's own title block, at the top): the same entrance,
+ *    but played by CSS from the first paint (.enter-first in globals.css) —
+ *    it no longer waits for the page's JavaScript to load before it shows,
+ *    which made the title the page's late "largest paint" (LCP).
  *
  * ═══ components/ui/FadeIn.tsx — the entrance animation used everywhere ═══
  * Wrap anything:
@@ -69,6 +73,8 @@ type FadeInProps = Omit<HTMLAttributes<HTMLElement>, "style"> & {
   rel?: string;
   type?: "button" | "submit" | "reset";
   popoverTarget?: string;
+  /** At the top of the page: plays by CSS from the first paint (see above) */
+  firstScreen?: boolean;
 };
 
 /* The tempo is Sensei-Dev's: each entrance takes the duration its caller
@@ -104,6 +110,7 @@ export default function FadeIn({
   scale = 1,
   duration = 0.65,
   delay = 0,
+  firstScreen = false,
   ...rest
 }: FadeInProps) {
   const Element = as as ElementType;
@@ -114,10 +121,20 @@ export default function FadeIn({
   /* Seen earlier in this visit: shown as it ends, before the first paint */
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || !alreadyPlayed(el)) return;
+    if (!el) return;
+    if (firstScreen) {
+      /* CSS plays it; on a return visit it is simply there */
+      if (alreadyPlayed(el)) el.style.animation = "none";
+      else markPlayed(el);
+      skip.current = true;
+      return;
+    }
+    if (!alreadyPlayed(el)) return;
     skip.current = true;
     el.style.opacity = "1";
     el.style.transform = FINAL_TRANSFORM;
+    // firstScreen never changes while mounted
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -166,5 +183,16 @@ export default function FadeIn({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  if (firstScreen) {
+    const { className, ...other } = rest;
+    return (
+      <Element
+        ref={ref}
+        className={className ? `enter-first ${className}` : "enter-first"}
+        style={{ "--enter-from": startTransform, animationDuration: `${duration}s`, animationDelay: `${delay}s` } as React.CSSProperties}
+        {...other}
+      />
+    );
+  }
   return <Element ref={ref} style={{ opacity: 0, transform: startTransform }} {...rest} />;
 }

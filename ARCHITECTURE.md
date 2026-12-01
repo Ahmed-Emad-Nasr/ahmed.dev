@@ -148,8 +148,11 @@ scrolled. `lib/routes.ts` knows which page each section id lives on.
 ## Fonts
 
 `app/fonts.ts` loads Dela Gothic One, Outfit, JetBrains Mono, Noto Sans JP and
-Yuji Syuku through `next/font/google` (self-hosted at build time, with
-size-matched fallbacks). `app/fonts-yuji-site.css` adds the site's own Yuji
+Yuji Syuku with `next/font/local` from the Google Fonts files kept in
+`app/fonts/` (Fontsource copies — the same files next/font/google would
+fetch), with size-matched fallbacks; the Arabic pages add Cairo
+(`app/ar/fonts.ts`). The build never contacts Google, so a Google Fonts
+outage cannot fail a deploy. `app/fonts-yuji-site.css` adds the site's own Yuji
 Syuku cut of exactly the characters the site uses, placed first in the
 Japanese stacks, split into a few files by where the characters appear
 (core on every page ~23 KB, then home, blog, teaching …): a page downloads

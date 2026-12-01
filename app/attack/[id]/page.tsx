@@ -231,7 +231,7 @@ export default async function TechniquePage({ params }: { params: Promise<{ id: 
                     <Link
                       prefetch={false}
                       href={`/attack/${t.id}`}
-                      className="group spotlight relative flex w-full items-baseline gap-4 bg-surface/60 border border-foreground/5 px-5 py-4 hover:border-primary/40 transition-colors duration-300"
+                      className="group spotlight relative flex flex-wrap w-full items-baseline gap-x-4 gap-y-1 bg-surface/60 border border-foreground/5 px-5 py-4 hover:border-primary/40 transition-colors duration-300"
                     >
                       <span className="font-mono text-xs font-black text-accent tabular-nums shrink-0">{t.id}</span>
                       <span className="flex-1 text-sm text-foreground/80 group-hover:text-foreground transition-colors duration-300">{t.name}</span>

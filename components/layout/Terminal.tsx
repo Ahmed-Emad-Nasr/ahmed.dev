@@ -17,7 +17,10 @@
  *      `arg` = everything typed after the command ("open xyz" → "xyz"),
  *   3. add a line for it in the `help` case so people can find it.
  * The welcome text is BANNER; the hidden CTF flag is FLAG.
- * Data shown (cases, certs, platforms…) comes straight from the data/ files.
+ * Data shown: the cases, certificates, projects and training profiles from
+ * /palette-index.json (fetched when the terminal opens — lib/palette-index.ts
+ * — instead of carrying the data files, ~130 KB, in this code); the profile
+ * lines from data/profile.ts.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -25,12 +28,10 @@ import { lockScroll } from "@/lib/scroll";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { caseEvidenceLibrary } from "@/data/cases";
-import { CERTIFICATES } from "@/data/certificates";
+import { loadPaletteIndex } from "@/lib/palette-index";
+import type { PaletteIndex } from "@/lib/library-data";
 import { CV_PDF_HREF, normalizePublicHref } from "@/lib/shared";
-import { PORTFOLIO_DATA } from "@/data/portfolio-data";
 import { PROFILE } from "@/data/profile";
-import { STATIC_PLATFORMS, THM_SNAPSHOT, tryHackMePlatform } from "@/data/platforms";
 
 type Line = { id: number; text: string; kind: "in" | "out" | "err" | "dim" };
 
@@ -72,7 +73,17 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
 
-  const cases = useMemo(() => caseEvidenceLibrary, []);
+  /* Cases and certificates: fetched when the terminal opens */
+  const [index, setIndex] = useState<PaletteIndex | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void loadPaletteIndex().then((data) => alive && setIndex(data));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const cases = useMemo(() => index?.cases ?? [], [index]);
+  const certs = useMemo(() => index?.certs ?? [], [index]);
 
   /* Add one output line (kinds: "out" normal, "err" red, "dim" faint, "in" = the typed command) */
   const print = useCallback((text: string, kind: Line["kind"] = "out") => {
@@ -108,6 +119,13 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
       const [command, ...args] = input.split(/\s+/);
       const arg = args.join(" ");
 
+      /* The list commands need the index; it is usually here before the
+         first command is typed */
+      if (!index && ["ls", "open", "certs", "skills", "work", "ranks"].includes(command.toLowerCase())) {
+        print("loading the lists… try again in a second", "dim");
+        return;
+      }
+
       /* ═══ The commands — one `case` each ═══ */
       switch (command.toLowerCase()) {
         case "help":
@@ -117,7 +135,7 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
             "ls                — list all cases",
             "ls <keyword>      — filter the list",
             "open <n|id>       — open a case page",
-            `certs [keyword]   — list all ${CERTIFICATES.length} certifications, courses & records`,
+            `certs [keyword]   — list ${certs.length ? `all ${certs.length}` : "the"} certifications, courses & records`,
             "work              — list open-source projects",
             "cat cv            — open the CV",
             "skills            — most used tools",
@@ -202,10 +220,10 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
 
         case "certs": {
           const list = arg
-            ? CERTIFICATES.filter((c) =>
+            ? certs.filter((c) =>
                 `${c.title} ${c.issuer} ${c.kind} ${c.summary}`.toLowerCase().includes(arg.toLowerCase()),
               )
-            : CERTIFICATES;
+            : certs;
           if (!list.length) {
             print(`certs: no certificate matches "${arg}"`, "err");
             break;
@@ -218,7 +236,7 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
 
         case "work":
           printAll(
-            PORTFOLIO_DATA.work.map(
+            (index?.work ?? []).map(
               (w, idx) => `${String(idx + 1).padStart(2, "0")}  ${w.title.padEnd(26, " ")} [${w.type}] — ${w.tagline}`,
             ),
           );
@@ -239,9 +257,9 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
         }
 
         case "ranks": {
-          const all = [tryHackMePlatform({ ...THM_SNAPSHOT, live: false }), ...STATIC_PLATFORMS];
+          const all = index?.platforms ?? [];
           printAll(all.map((p) => `${p.name.toLowerCase().replace(/\s+/g, "").padEnd(15, " ")}${p.url.replace(/^https:\/\//, "")}`));
-          print(`tryhackme: top ${THM_SNAPSHOT.topPercentage}% worldwide · ${THM_SNAPSHOT.completedRoomsNumber} rooms`, "dim");
+          if (index?.thm.rooms) print(`tryhackme: top ${index.thm.topPercentage}% worldwide · ${index.thm.rooms} rooms`, "dim");
           break;
         }
 
@@ -312,7 +330,7 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
           print(`${command}: command not found. Try "help".`, "err");
       }
     },
-    [cases, history, onClose, print, printAll, router],
+    [index, cases, certs, history, onClose, print, printAll, router],
   );
 
   // ── focus + scroll lock ─────────────────────────────────────────────────

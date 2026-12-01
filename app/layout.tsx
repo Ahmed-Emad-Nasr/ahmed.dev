@@ -42,7 +42,6 @@ import "./fonts-yuji-site.css";
 import "./globals.css";
 
 import { knowledgeEducationItems } from "@/data/experience";
-import { certificationsJsonLd } from "@/data/certifications";
 import { skillGroups } from "@/data/skills";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { ThemeFxProvider } from "@/components/layout/ThemeFxProvider";
@@ -193,7 +192,9 @@ const currentOrgs = uniqueOrgs(timelineOrgs.filter((org) => org.current && org.w
 const alumniOrgs = uniqueOrgs(timelineOrgs.filter((org) => org.education));
 
 /* Site-wide graph: only what is true on every page (person, channel,
-   website). Pages add their own nodes. */
+   website). Pages add their own nodes. The credentials list (~5 KB, and Next
+   writes it into every page twice) is on the home page only (app/page.tsx),
+   under the same Person @id, so search engines merge it into this node. */
 const STRUCTURED_DATA_JSON = jsonLd({
   "@context": "https://schema.org",
   "@graph": [
@@ -218,7 +219,6 @@ const STRUCTURED_DATA_JSON = jsonLd({
         { "@type": "Language", name: "Arabic", alternateName: "ar" },
         { "@type": "Language", name: "English", alternateName: "en" },
       ],
-      hasCredential: certificationsJsonLd(PERSON_ID),
       award: [
         "B.Sc. Computer Science, Benha University — Distinction with Honor, ranked 8th of 900",
         "Google Developer Groups — ranked 1st of 250 instructors",

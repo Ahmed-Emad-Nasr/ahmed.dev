@@ -376,7 +376,7 @@ export default function CaseLibrarySection({ data }: { data: LibraryData }) {
 
       <div id="videos" className="px-6 md:px-20 pt-16 bg-background">
         <div className="max-w-7xl mx-auto">
-          <MediaSections counts={libraryCounts} />
+          <MediaSections counts={libraryCounts} media={data.media} />
         </div>
       </div>
 

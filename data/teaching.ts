@@ -52,7 +52,7 @@ type TeachingRole = {
   results: string[];
 };
 
-export const TEACHING_ROLES: TeachingRole[] = [
+const TEACHING_ROLES: TeachingRole[] = [
   {
     org: "Tips Hindawi",
     role: "Head of SOC Instructors",

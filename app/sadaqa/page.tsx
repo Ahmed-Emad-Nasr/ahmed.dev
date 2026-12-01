@@ -24,7 +24,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import DhikrCard from "@/components/sadaqa/DhikrCard";
 import SadaqaControls from "@/components/sadaqa/SadaqaControls";
 import { HISN_CHAPTERS, SADAQA_SECTIONS } from "@/data/sadaqa-adhkar";
-import { absoluteUrl } from "@/lib/site";
+import { OG_IMAGE, absoluteUrl } from "@/lib/site";
 import { WEBSITE_ID, breadcrumbs, jsonLd } from "@/lib/seo";
 import { arabicFont } from "@/app/ar/fonts";
 
@@ -51,8 +51,9 @@ export const metadata: Metadata = {
     "عداد أذكار",
   ],
   alternates: { canonical: "/sadaqa" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: URL, type: "website", siteName: "Ahmed Emad Nasr", locale: "ar_EG" },
-  twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
+  /* The site's share card (this page's openGraph replaces the site-wide one, image included) */
+  openGraph: { title: TITLE, description: DESCRIPTION, url: URL, type: "website", siteName: "Ahmed Emad Nasr", locale: "ar_EG", images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [OG_IMAGE.url] },
 };
 
 const STRUCTURED_DATA = jsonLd({

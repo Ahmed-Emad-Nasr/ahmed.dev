@@ -3,13 +3,20 @@
  * public/Assets (getThumbnail() in lib/shared.ts points at them; without
  * one, the full-size image is downloaded instead).
  *
+ * It also keeps the FULL-SIZE photos light (what the lightbox opens): a
+ * gallery photo or certificate scan bigger than MAX_EDGE px on its long side
+ * (a phone photo is 4000+ px, 1–1.5 MB) is scaled down to MAX_EDGE in place,
+ * its metadata kept. Runs on every deploy (CI: npm run thumbs), so a new
+ * photo dropped in public/ is fixed by itself. Screenshots are never
+ * touched (their text must stay sharp).
+ *
  *   npm run thumbs             only what's missing
  *   npm run thumbs -- --dry    show what it would do
  *   npm run thumbs -- --force  regenerate everything
  *   npm run thumbs -- --all    include PNG/JPEG and the other folders
  */
 
-import { readdirSync, statSync, existsSync } from "node:fs";
+import { readdirSync, statSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { join, dirname, extname, basename, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -20,6 +27,12 @@ const PUBLIC = join(ROOT, "public");
 /* Cards show thumbnails with object-fit in a fixed box: 640px is plenty */
 const THUMB_WIDTH = 640;
 const THUMB_QUALITY = 72;
+
+/* Full-size photos: the long side is capped here (sharp on a 4K screen in
+   the lightbox, a third of a phone photo's weight) */
+const MAX_EDGE = 2560;
+const FULL_QUALITY = 82;
+const CAPPED_DIRS = ["Assets/gallery/", "Assets/certificates/"];
 
 const args = new Set(process.argv.slice(2));
 const FORCE = args.has("--force");
@@ -71,6 +84,37 @@ const thumbPathFor = (file) => {
   return join(dirname(file), `${basename(file, ext)}-thumb${ext}`);
 };
 
+/* 1. Full-size photos over MAX_EDGE → scaled down in place */
+let capped = 0;
+for (const file of images) {
+  const rel = relative(PUBLIC, file).split(/[\\/]/).join("/");
+  if (!CAPPED_DIRS.some((dir) => rel.startsWith(dir))) continue;
+  try {
+    const { width = 0, height = 0 } = await sharp(file).metadata();
+    if (Math.max(width, height) <= MAX_EDGE) continue;
+    if (DRY) {
+      console.log(`would scale   ${rel} (${width}×${height} → ${MAX_EDGE}px)`);
+      continue;
+    }
+    const ext = extname(file).toLowerCase();
+    const pipeline = sharp(file)
+      .rotate() // respect the camera's orientation before the EXIF tag is rewritten
+      .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true })
+      .keepMetadata();
+    if (ext === ".jpg" || ext === ".jpeg") pipeline.jpeg({ quality: FULL_QUALITY, mozjpeg: true });
+    else pipeline.webp({ quality: FULL_QUALITY });
+    const buffer = await pipeline.toBuffer();
+    writeFileSync(file, buffer);
+    capped++;
+    /* Its thumbnail is remade below from the new pixels */
+    rmSync(thumbPathFor(file), { force: true });
+  } catch (error) {
+    console.error(`✖ ${rel}: ${error instanceof Error ? error.message : error}`);
+  }
+}
+if (capped) console.log(`Full-size photos scaled down to ${MAX_EDGE}px: ${capped}`);
+
+/* 2. The thumbnails */
 let created = 0;
 let skipped = 0;
 let failed = 0;

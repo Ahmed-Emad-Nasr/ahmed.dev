@@ -17,7 +17,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageShell from "@/components/layout/PageShell";
 import PageEffects from "@/lib/perf/PageEffects";
-import { StudentFeedback, TeachingSection } from "@/components/home/dynamic";
+import { StudentFeedback, TeachingSection } from "@/components/home/teaching-dynamic";
 import { TEACHING_AR, TEACHING_AR_PAGE } from "@/data/teaching-ar";
 import { absoluteUrl } from "@/lib/site";
 import { pageShareImage } from "@/lib/og";

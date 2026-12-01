@@ -18,7 +18,7 @@
  */
 
 import type { Profile } from "@/data/types";
-import { CV_FROM_PDF } from "@/data/cv-from-pdf";
+import { CV_CONTACT } from "@/data/cv-contact";
 import {
   CV_PDF_HREF, GITHUB_USERNAME, HOME_LOCATION, INSTAGRAM_URL, LINKEDIN_URL, MEDIUM_URL, TIKTOK_URL, X_URL,
   YOUTUBE_CHANNEL_URL, normalizePublicHref,
@@ -26,9 +26,9 @@ import {
 
 /* The CV's phone as digits with the country code ("+20 101 …" → "20101…"),
    only when it is a full international number */
-const cvPhone = CV_FROM_PDF?.sections.contact?.phone?.replace(/[^\d+]/g, "");
+const cvPhone = CV_CONTACT?.phone?.replace(/[^\d+]/g, "");
 const CV_PHONE = cvPhone && /^\+\d{10,15}$/.test(cvPhone) ? cvPhone.slice(1) : undefined;
-const CV_EMAIL = CV_FROM_PDF?.sections.contact?.email || undefined;
+const CV_EMAIL = CV_CONTACT?.email || undefined;
 
 export const PROFILE: Profile = {
   name: "Ahmed Emad Nasr",
@@ -37,7 +37,7 @@ export const PROFILE: Profile = {
   /* The areas shown on the hero's "Focus" row */
   focus: ["GRC", "SOC", "IR & DFIR", "Malware", "IAM", "Data Security"],
   /* E-mail, phone and WhatsApp follow the CV PDF when it has them
-     (data/cv-from-pdf.ts); the values here are the fallback */
+     (data/cv-contact.ts); the values here are the fallback */
   contact: {
     email: CV_EMAIL ?? "ahmed.em.nasr@gmail.com",
     phone: CV_PHONE ? `+${CV_PHONE}` : "+201013972690",

@@ -126,7 +126,7 @@ export default function TrainingContent({ copy }: { copy: TrainingCopy }) {
           <p className="max-w-3xl text-sm md:text-base text-foreground/60 font-light leading-relaxed">{diploma.summary}</p>
           <ol className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-x-10">
             {diploma.modules.map((m) => (
-              <li key={m.n} className="flex items-baseline gap-4 py-4 border-b border-foreground/10">
+              <li key={m.n} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-4 border-b border-foreground/10">
                 <span className="font-mono text-xs font-black text-accent tabular-nums shrink-0">
                   <span className="sr-only">{copy.moduleLabel} </span>
                   {m.n}

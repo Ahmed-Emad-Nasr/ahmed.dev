@@ -1,4 +1,3 @@
-import { JetBrains_Mono, Outfit } from "next/font/google";
 import localFont from "next/font/local";
 
 /*
@@ -8,9 +7,12 @@ import localFont from "next/font/local";
  * fallbacks. The Japanese families are not preloaded (fetched only when a
  * glyph needs them).
  *
- * Dela Gothic One, Noto Sans JP and Yuji Syuku are the same Google Fonts
- * files, kept here as their Latin cut (app/fonts/*-latin.woff2, from
- * Fontsource) instead of next/font/google: Google lists every Japanese
+ * Every font is the same Google Fonts file, kept in the repo as its Latin
+ * cut (app/fonts/*-latin.woff2, from Fontsource) and loaded with
+ * next/font/local — exactly what next/font/google would download, but the
+ * build never has to reach Google (a Google Fonts outage or a blocked
+ * network used to fail the deploy). For the Japanese ones it also matters:
+ * Google lists every Japanese
  * font in ~120 slices, so each of the three added a ~33 KB stylesheet of
  * @font-face rules that blocked the first paint and were almost never
  * used — the site's Japanese is drawn by its own Yuji Syuku cut
@@ -31,9 +33,10 @@ import localFont from "next/font/local";
  *   jp         Noto Sans JP      font-jp        (Japanese text)
  *   jp brush   Yuji Syuku        font-jp-brush  (brush-style Japanese)
  *
- * HOW TO CHANGE A FONT: import another family from "next/font/google" (or
- * point localFont at another file), keep the same `variable` name, and
- * nothing else needs to change.
+ * HOW TO CHANGE A FONT: put its .woff2 in app/fonts (Fontsource has every
+ * Google font: npm pack @fontsource-variable/<name>, then files/*-latin-*),
+ * point localFont at it, keep the same `variable` name — nothing else needs
+ * to change.
  */
 
 /* Each file covers the Latin range of the Fontsource / Google "latin" cut
@@ -53,15 +56,32 @@ const displayFont = localFont({
   fallback: ["Noto Sans JP", "system-ui", "sans-serif"],
 });
 
-const bodyFont = Outfit({
-  subsets: ["latin"],
+/* Outfit and JetBrains Mono: variable fonts (every weight in one file) */
+const bodyFont = localFont({
+  src: "./fonts/outfit-latin.woff2",
+  weight: "100 900",
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+    },
+  ],
   display: "swap",
   variable: "--font-body-google",
   fallback: ["system-ui", "sans-serif"],
 });
 
-const monoFont = JetBrains_Mono({
-  subsets: ["latin"],
+const monoFont = localFont({
+  src: "./fonts/jetbrains-mono-latin.woff2",
+  weight: "100 800",
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+    },
+  ],
   display: "swap",
   variable: "--font-mono-google",
   fallback: ["ui-monospace", "monospace"],

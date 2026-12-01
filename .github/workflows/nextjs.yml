@@ -107,7 +107,7 @@ jobs:
       # same moment, the push is skipped and retried next run.
       - name: Commit synced data
         run: |
-          files="data/youtube-feed.ts data/live-stats.ts data/cv-from-pdf.ts data/credly-badges.ts public/Assets/cv/AhmedEmadNasr_CV.pdf public/Assets/certificates"
+          files="data/youtube-feed.ts data/live-stats.ts data/cv-from-pdf.ts data/cv-contact.ts data/credly-badges.ts public/Assets/cv/AhmedEmadNasr_CV.pdf public/Assets/certificates"
           if [ -n "$(git status --porcelain -- $files)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

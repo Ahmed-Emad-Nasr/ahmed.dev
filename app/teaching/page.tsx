@@ -16,7 +16,7 @@
 import type { Metadata } from "next";
 import PageShell from "@/components/layout/PageShell";
 import PageEffects from "@/lib/perf/PageEffects";
-import { StudentFeedback, TeachingSection } from "@/components/home/dynamic";
+import { StudentFeedback, TeachingSection } from "@/components/home/teaching-dynamic";
 import { DIPLOMA } from "@/data/teaching";
 import { absoluteUrl } from "@/lib/site";
 import { pageShareImage } from "@/lib/og";

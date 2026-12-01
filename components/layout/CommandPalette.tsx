@@ -57,7 +57,9 @@ import {
 } from "lucide-react";
 import { Github, Linkedin } from "@/components/ui/BrandIcons";
 import { PROFILE } from "@/data/profile";
-import { CERTIFICATES, certificatePagePath } from "@/data/certificates";
+import { certificatePagePath } from "@/data/certificate-paths";
+import { loadPaletteIndex } from "@/lib/palette-index";
+import type { PaletteIndex } from "@/lib/library-data";
 import { normalizePublicHref } from "@/lib/shared";
 import { goToSection } from "@/lib/perf/jump";
 import { lockScroll } from "@/lib/scroll";
@@ -76,22 +78,24 @@ interface Command {
   run: () => void | Promise<void>;
 }
 
-/* Cases to search, fetched from /palette-index.json when the palette first opens */
-type CaseIndexEntry = { id: string; title: string; category: string };
+/* Cases and certificates to search, fetched from /palette-index.json when
+   the palette first opens (lib/palette-index.ts) */
 /* The /journey pages, fetched from /journey-index.json the same way */
 type JourneyIndexEntry = { slug: string; title: string; kind: string };
 
 /* Loaded on demand by PaletteMount, so it starts open */
 export default function CommandPalette() {
   const [open, setOpen] = useState(true);
-  const [cases, setCases] = useState<readonly CaseIndexEntry[]>([]);
+  const [cases, setCases] = useState<PaletteIndex["cases"]>([]);
+  const [certs, setCerts] = useState<PaletteIndex["certs"]>([]);
   const [journey, setJourney] = useState<readonly JourneyIndexEntry[]>([]);
   useEffect(() => {
     let alive = true;
-    fetch(normalizePublicHref("/palette-index.json"))
-      .then((r) => (r.ok ? r.json() : []))
-      .then((list: CaseIndexEntry[]) => alive && setCases(list))
-      .catch(() => {});
+    void loadPaletteIndex().then((index) => {
+      if (!alive) return;
+      setCases(index.cases);
+      setCerts(index.certs);
+    });
     fetch(normalizePublicHref("/journey-index.json"))
       .then((r) => (r.ok ? r.json() : []))
       .then((list: JourneyIndexEntry[]) => alive && setJourney(list))
@@ -204,7 +208,7 @@ export default function CommandPalette() {
       { id: "platforms", group: "Go to", label: "Practice platforms (THM, HTB …)", icon: Trophy, run: () => go("#platforms") },
       { id: "athlete", group: "Go to", label: "Off the clock — the athlete (Al Ahly SC)", icon: Trophy, run: () => go("#athlete") },
       { id: "gallery", group: "Go to", label: "Photo gallery — classes, events, races", icon: Palette, run: () => visit("/gallery") },
-      { id: "all-certs", group: "Go to", label: `Certificates — all ${CERTIFICATES.length}`, icon: Award, run: () => visit("/certificates") },
+      { id: "all-certs", group: "Go to", label: certs.length ? `Certificates — all ${certs.length}` : "Certificates", icon: Award, run: () => visit("/certificates") },
       { id: "attack", group: "Go to", label: "MITRE ATT&CK coverage", icon: Crosshair, run: () => go("#attack") },
       { id: "detections", group: "Go to", label: "Detection library (Wazuh rules)", icon: Crosshair, run: () => go("#detections") },
       { id: "attack-pages", group: "Go to", label: "ATT&CK techniques — one page each", icon: Crosshair, run: () => visit("/attack") },
@@ -278,7 +282,7 @@ export default function CommandPalette() {
         run: () => { setOpen(false); window.dispatchEvent(new Event("sensei:open-shortcuts")); },
       },
     ];
-  }, [go, visit, resolvedTheme, transitionTo, copied, fxDuration, singleKeys]);
+  }, [go, visit, resolvedTheme, transitionTo, copied, fxDuration, singleKeys, certs.length]);
 
   /* Cases, certificates and the journey pages join the list once you type */
   const caseCommands: Command[] = useMemo(
@@ -296,7 +300,7 @@ export default function CommandPalette() {
 
   const certCommands: Command[] = useMemo(
     () =>
-      CERTIFICATES.map((cert) => ({
+      certs.map((cert) => ({
         id: `cert-${cert.slug}`,
         group: "Certificates",
         label: cert.title,
@@ -304,7 +308,7 @@ export default function CommandPalette() {
         icon: Award,
         run: () => visit(certificatePagePath(cert.slug)),
       })),
-    [visit]
+    [visit, certs]
   );
 
   const journeyCommands: Command[] = useMemo(

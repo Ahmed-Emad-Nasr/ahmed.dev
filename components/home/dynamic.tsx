@@ -14,6 +14,12 @@
  *   • ssr: false is not allowed here (server module): browser-only parts go
  *     in components/home/client-only.tsx.
  *
+ * ONE FILE PER PAGE: a page's server code imports every dynamic() in the
+ * file it imports from, and the build then ships ALL their client code to
+ * that page — /teaching downloaded the hero and the experience timeline,
+ * the home page the whole case-page article (~100 KB together) because they
+ * shared these files. So each file lists what one page draws, nothing more.
+ *
  * HOW TO ADD a home section: add one line here, e.g.
  *   export const MySection = dynamic(() => import("@/components/home/MySection"),
  *     { loading: () => <SectionSkeleton lines={3} /> });
@@ -28,8 +34,7 @@ import SectionSkeleton from "@/components/ui/SectionSkeleton";
 export const HeroSection = dynamic(() => import("@/components/home/HeroSection"));
 export const WorkShowcase = dynamic(() => import("@/components/home/WorkShowcase"), { loading: () => <SectionSkeleton lines={2} /> });
 export const ExperienceTimeline = dynamic(() => import("@/components/home/ExperienceTimeline"), { loading: () => <SectionSkeleton lines={3} tall /> });
-export const TeachingSection = dynamic(() => import("@/components/home/TeachingSection"), { loading: () => <SectionSkeleton lines={3} /> });
-export const StudentFeedback = dynamic(() => import("@/components/home/StudentFeedback"), { loading: () => <SectionSkeleton lines={3} /> });
 /* The sections from Sensei-Dev's layout (data/about.ts) */
 export const ToolsSection = dynamic(() => import("@/components/home/ToolsSection"), { loading: () => <SectionSkeleton lines={2} /> });
 export const ContactFooter = dynamic(() => import("@/components/layout/ContactFooter"), { loading: () => <SectionSkeleton lines={2} /> });
+export const ContributionsGrid = dynamic(() => import("@/components/home/ContributionsGrid"), { loading: () => <SectionSkeleton lines={3} /> });

@@ -346,11 +346,50 @@
   display: block;
 }
 
+/* A page's own title block (FadeIn firstScreen — SectionHeader as="h1"):
+   the site's entrance, played by CSS from the first paint instead of after
+   the JavaScript loads. --enter-from = where it starts (set by FadeIn). */
+.enter-first {
+  animation: enter-first 0.7s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes enter-first {
+  /* 0.01, not 0: an element first painted fully transparent is never
+     counted as the page's "largest paint" (LCP) — its title would be skipped
+     for a small, late glyph. The eye cannot tell 0.01 from 0. */
+  from {
+    opacity: 0.01;
+    transform: var(--enter-from);
+  }
+}
+@keyframes enter-first-fade {
+  from {
+    opacity: 0.01;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter-first {
+    animation-name: enter-first-fade;
+  }
+}
+html[data-lite] .enter-first {
+  animation: none;
+}
+
+/* The section watermarks (KanjiWatermark in components/ui/kit.tsx): the
+   characters come from data-kanji, one column, spaced like the spans above */
+.vertical-text[data-kanji]::before {
+  content: attr(data-kanji);
+  letter-spacing: 0.1em;
+}
+
 /* ─── Button sheen  one delight, used by every primary CTA ─── */
 
 .btn-sheen {
   position: relative;
   overflow: hidden;
+  /* clip: the sheen parked off the edge is cut, not scrollable — in a
+     right-to-left page it sat on the scrolling side of an overflow:hidden box */
+  overflow: clip;
   isolation: isolate;
 }
 
@@ -607,7 +646,7 @@ html.theme-vt::view-transition-new(root) {
      ui-drop-in        → small messages under the contact form
      ui-rise-in        → the loader's boot word
      ui-slide-in       → the mobile menu links, one after another
-     ui-stamp-in / -out → the "sent" stamp on the contact form */
+     ui-stamp-in → the "sent" stamp on the contact form */
 @keyframes ui-fade-in {
   from {
     opacity: 0;
@@ -657,15 +696,6 @@ html.theme-vt::view-transition-new(root) {
     transform: rotate(-8deg);
   }
 }
-@keyframes ui-stamp-out {
-  from {
-    transform: rotate(-8deg);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.96) rotate(-8deg);
-  }
-}
 .ui-fade-in {
   animation: ui-fade-in 0.12s ease both;
 }
@@ -690,9 +720,6 @@ html.theme-vt::view-transition-new(root) {
 .ui-stamp-in {
   animation: ui-stamp-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.ui-stamp-out {
-  animation: ui-stamp-out 0.2s ease both;
-}
 /* Reduced motion: things still appear and leave, without moving */
 @media (prefers-reduced-motion: reduce) {
   .ui-pop-in,
@@ -702,8 +729,7 @@ html.theme-vt::view-transition-new(root) {
   .ui-stamp-in {
     animation-name: ui-fade-in;
   }
-  .ui-pop-out,
-  .ui-stamp-out {
+  .ui-pop-out {
     animation-name: ui-fade-out;
   }
 }
@@ -1050,30 +1076,6 @@ html[data-intro-seen] [data-app-loader] {
 .attack-seg[data-off] .attack-seg-count,
 .attack-seg[data-off] .attack-seg-label {
   color: color-mix(in srgb, var(--foreground) 62%, transparent);
-}
-
-/* ── Ledger rows ── */
-.attack-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-@media (width >= 40rem) {
-  .attack-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
-  }
-}
-.attack-empty {
-  display: flex;
-  align-items: center;
-  min-height: 4.5rem;
-  padding: 0 1rem;
-  border: 1px dashed color-mix(in srgb, var(--foreground) 15%, transparent);
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--foreground) 68%, transparent);
 }
 
 /* ── Technique tile ── */
@@ -1492,9 +1494,13 @@ html[data-intro-seen] [data-app-loader] {
    and Arabic lines need more room than the Latin display face. Latin words
    keep JetBrains Mono in the mono labels. */
 .lang-ar {
+  --font-arabic: var(--font-arabic-ar), var(--font-arabic-latin);
   --font-display: var(--font-arabic), var(--font-display-google), sans-serif;
   --font-body: var(--font-arabic), var(--font-body-google), sans-serif;
-  --font-mono: var(--font-mono-google), var(--font-arabic), monospace;
+  /* The Arabic Cairo file first: it covers Arabic letters only (its
+     unicode-range), so Latin still falls to JetBrains Mono — while after
+     the mono stack, its system fallbacks drew the Arabic instead */
+  --font-mono: var(--font-arabic-ar), var(--font-mono-google), var(--font-arabic), monospace;
   font-family: var(--font-body);
 }
 .lang-ar,
