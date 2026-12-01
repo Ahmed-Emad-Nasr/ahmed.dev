@@ -216,7 +216,7 @@ export default function ArtGallery({
                       type="button"
                       onClick={() => openPhoto(p.slug)}
                       aria-label={`${copy.openPhoto} ${p.title} ${copy.openPhotoAfter}`}
-                      className="relative block w-full overflow-hidden cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-[-4px]"
+                      className="group/shot relative block w-full overflow-hidden cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-[-4px]"
                     >
                       <Image
                         src={normalizePublicHref(photoThumbPath(p.slug))}
@@ -224,7 +224,7 @@ export default function ArtGallery({
                         width={size?.width ?? 640}
                         height={size?.height ?? 640}
                         sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                        className={`img-fade w-full h-auto transition duration-500 group-hover:scale-[1.03] ${p.source ? "" : "grayscale group-hover:grayscale-0"}`}
+                        className={`img-fade w-full h-auto transition duration-500 group-hover/shot:scale-[1.03] ${p.source ? "" : "grayscale group-hover/shot:grayscale-0"}`}
                         onLoad={markLoaded}
                         onError={markLoaded}
                         loading="lazy"
@@ -232,7 +232,7 @@ export default function ArtGallery({
                         fetchPriority="low"
                         unoptimized
                       />
-                      <Maximize2 size={14} aria-hidden="true" className="absolute top-3 end-3 text-white/90 drop-shadow opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <Maximize2 size={14} aria-hidden="true" className="absolute top-3 end-3 text-white/90 drop-shadow opacity-0 group-hover/shot:opacity-100 transition-opacity" />
                     </button>
                     <figcaption className="p-5 md:p-6">
                       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-primary-ink">

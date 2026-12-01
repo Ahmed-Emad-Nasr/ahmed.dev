@@ -290,14 +290,14 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
                       href={videoPath(v)}
                       className="group spotlight relative flex h-full flex-col bg-surface/60 border border-foreground/5 hover:border-primary/40 transition-colors duration-300 overflow-hidden"
                     >
-                      <span className="relative block aspect-video overflow-hidden">
+                      <span className="group/shot relative block aspect-video overflow-hidden">
                         <Image
                           src={youtubeThumb(v.videoId)}
                           alt=""
                           fill
                           unoptimized
                           sizes="(max-width: 768px) 100vw, 33vw"
-                          className="object-cover grayscale group-hover:grayscale-0 transition duration-500"
+                          className="object-cover grayscale group-hover/shot:grayscale-0 transition duration-500"
                         />
                         <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 grid place-items-center w-11 h-11 bg-primary text-white" aria-hidden="true">
                           <PlayCircle size={20} />

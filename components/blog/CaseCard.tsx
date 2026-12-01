@@ -97,7 +97,7 @@ function CaseCard({
           <button
             type="button"
             onClick={() => void onOpenGallery(title, id, 0)}
-            className="relative block h-52 w-full overflow-hidden border-b border-foreground/5 bg-foreground/[0.04]"
+            className="group/shot relative block h-52 w-full overflow-hidden border-b border-foreground/5 bg-foreground/[0.04]"
             aria-label={`Open ${shotCount} screenshot(s) of ${title}`}
           >
             <Image
@@ -115,9 +115,11 @@ function CaseCard({
                 if (coverFailed) markLoaded(e);
                 else setCoverFailed(true);
               }}
-              className="img-fade object-cover object-top grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
+              className="img-fade object-cover object-top grayscale group-hover/shot:grayscale-0 group-focus-visible/shot:grayscale-0 group-hover/shot:scale-105 transition duration-500"
             />
-            <div className="absolute inset-0 bg-primary/10 mix-blend-multiply group-hover:opacity-0 transition-opacity duration-300" />
+            {/* The picture takes its colour only when the mouse is on the picture
+                itself (group/shot), not anywhere on the card */}
+            <div className="absolute inset-0 bg-primary/10 mix-blend-multiply group-hover/shot:opacity-0 transition-opacity duration-300" />
             <span className="absolute bottom-3 right-3 flex items-center gap-1.5 px-2.5 py-1 bg-background/80 border border-foreground/15 font-mono text-[0.5625rem] font-bold uppercase tracking-[0.2em] text-foreground">
               <Images size={11} className="text-accent" /> {shotCount}
             </span>

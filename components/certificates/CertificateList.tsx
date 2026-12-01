@@ -143,7 +143,7 @@ export default function CertificateList({ copy = CERTS_EN, sizes = {} }: Props) 
                   <button
                     type="button"
                     onClick={() => openScan(c.slug)}
-                    className="relative z-20 block aspect-[4/3] w-full overflow-hidden border-b border-foreground/5 bg-surface cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-[-4px]"
+                    className="group/shot relative z-20 block aspect-[4/3] w-full overflow-hidden border-b border-foreground/5 bg-surface cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-[-4px]"
                     aria-label={`${copy.viewScan}: ${c.title}`}
                   >
                     <Image
@@ -152,7 +152,7 @@ export default function CertificateList({ copy = CERTS_EN, sizes = {} }: Props) 
                       fill
                       unoptimized
                       sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                      className={`img-fade object-cover grayscale group-hover:grayscale-0 group-focus-within:grayscale-0 ${(sizes[c.slug]?.height ?? 0) > (sizes[c.slug]?.width ?? 1) ? "object-top" : "object-center"} transition duration-500 group-hover:scale-[1.04]`}
+                      className={`img-fade object-cover grayscale group-hover/shot:grayscale-0 group-focus-visible/shot:grayscale-0 ${(sizes[c.slug]?.height ?? 0) > (sizes[c.slug]?.width ?? 1) ? "object-top" : "object-center"} transition duration-500 group-hover/shot:scale-[1.04]`}
                       onLoad={markLoaded}
                       onError={markLoaded}
                       loading="lazy"

@@ -36,14 +36,14 @@ export default function CaseLinkGrid({ cases, label = "Show more cases" }: { cas
             className="group spotlight relative flex w-full flex-col bg-surface/60 border border-foreground/5 hover:border-primary/40 transition-colors duration-300 overflow-hidden"
           >
             {c.image && (
-              <span className="relative block aspect-video overflow-hidden bg-surface">
+              <span className="group/shot relative block aspect-video overflow-hidden bg-surface">
                 <Image
                   src={cover(c.image)}
                   alt=""
                   fill
                   unoptimized
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover object-top grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
+                  className="object-cover object-top grayscale group-hover/shot:grayscale-0 group-hover/shot:scale-105 transition duration-500"
                 />
               </span>
             )}
