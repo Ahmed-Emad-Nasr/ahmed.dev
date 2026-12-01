@@ -23,6 +23,21 @@ export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
     "auto": true
   },
   {
+    "videoId": "b0NHiO0o54Q",
+    "title": "What is Dwell Time in Cybersecurity? | Explained Simply",
+    "description": "What is Dwell Time in Cybersecurity? 🤔 In this short video, we'll explain one of the important concepts in Cybersecurity and SOC Operations: **Dwell Time**. ببساطة، هنعرف يعني إيه Dwell Time، وإزاي بنقيس المدة اللي المهاجم بيقضيها داخل الـ Network قبل ما يتم اكتشافه. ### 🎯 What You'll Learn - What is Dwell Time? - Why is Dwell Time important? - How does…",
+    "publishedAt": "2026-12-01",
+    "tags": [
+      "CyberSecurity",
+      "DwellTime",
+      "SOCAnalyst",
+      "BlueTeam",
+      "ThreatDetection",
+      "IncidentResponse"
+    ],
+    "auto": true
+  },
+  {
     "videoId": "yPYFLefDJDs",
     "title": "شرح Pyramid of Pain في Cybersecurity | فهم مستويات الـ IOCs وتأثيرها على المهاجم",
     "description": "في الفيديو ده هنتعرف على مفهوم **Pyramid of Pain** في Cybersecurity، وهنفهم إزاي الـ Threat Intelligence بتساعدنا نكتشف أنشطة المهاجمين ونصعّب عليهم تكرار هجماتهم. هنشرح المستويات السبعة للـ Pyramid of Pain بطريقة بسيطة ومناسبة للمبتدئين 🔹 Hash Values 🔹 IP Addresses 🔹 Domain Names 🔹 Network Artifacts 🔹 Host Artifacts 🔹 Tools 🔹 TTPs (Tactics…",
@@ -162,7 +177,7 @@ export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
 /* Counter of the channel's uploads: +1 for every upload the feed shows that
    is not in YOUTUBE_COUNTED_IDS yet. scripts/sync-stats.mjs uses it only when
    it can't read YouTube's own number (data/live-stats.ts). */
-export const YOUTUBE_CHANNEL_VIDEOS = 91;
+export const YOUTUBE_CHANNEL_VIDEOS = 92;
 
 /* The uploads already counted in YOUTUBE_CHANNEL_VIDEOS */
 export const YOUTUBE_COUNTED_IDS: string[] = [
@@ -197,6 +212,7 @@ export const YOUTUBE_COUNTED_IDS: string[] = [
   "ZoRWT-OJvxY",
   "Zp1brJ1dQ_A",
   "_NHM4bJwVIg",
+  "b0NHiO0o54Q",
   "d2eWKWp6cnQ",
   "dZs_U8MMV2Q",
   "ggD8ON2KZF4",
