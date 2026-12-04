@@ -65,6 +65,137 @@ export type CaseDetail = {
 const LD = "LetsDefend SOC simulator";
 
 export const caseDetails: Record<string, CaseDetail> = {
+  "mal-malware-introductory": {
+    verdict: "Static triage of the room's samples, no sample was run: aws.exe, NetLogo.exe and vlc.exe have no antivirus detections on VirusTotal (NetLogo.exe is still described as a DLL side-loading loader), the Task 10 file is packed with FSG 1.0, the Task 12 DLL (original name Lab03-02.dll) imports service, registry and network APIs and contains 'practicalmalwareanalysis.com', and ComplexCalculator.exe is flagged by 1 of 70 engines",
+    severity: "Medium",
+    facts: [
+      { label: "Platform", value: "TryHackMe · MAL: Malware Introductory (Malware Analysis series) — 14 tasks, 176 points, 45 min room" },
+      { label: "Environment", value: "Windows analysis VM 10.130.176.188 over RDP from a Kali VM (VMware) — samples in Desktop\\Tasks\\Task 7 … Task 14" },
+      { label: "Method", value: "Static analysis only — the screenshots show no sample being executed" },
+      { label: "Hashing", value: "PowerShell: Get-FileHash -Algorithm md5 <file> · HashTab (File Hashes tab)" },
+      { label: "Reputation", value: "VirusTotal, looked up from my own browser outside the VM" },
+      { label: "Packers / headers", value: "PEiD v0.95 · PE Explorer · pestudio 9.09" },
+      { label: "Strings / disassembly", value: "Sysinternals strings64.exe · IDA Freeware (Imports tab)" },
+      { label: "aws.exe", value: "MD5 D2778164EF643BA8F44CC202EC7EF157 · 73 KB · VirusTotal 0/69 (Code insights: Suspicious, Python-script launcher)" },
+      { label: "NetLogo.exe", value: "MD5 59CB421172A89E1E16C11A428326952C · 49 KB · VirusTotal 0/48 (Code insights: DLL side-loading loader for packager.dll)" },
+      { label: "vlc.exe", value: "MD5 5416BE1B8B04B1681CB39CF0E2CAAD9F · 962.70 KB · VirusTotal 0/70" },
+      { label: "Task 10 file 6F431F46547DB2628", value: "4.64 KB · PEiD: FSG 1.0 -> dulek/xt (packed)" },
+      { label: "Task 12 file 67844C01", value: "24,065 bytes · 32-bit i386 DLL · 5 imported DLLs · 85 imports · 37 pestudio indicators · original name Lab03-02.dll" },
+      { label: "install.exe (Task 13)", value: "IDA Freeware — 9 references to the 'msi' library in the Imports tab" },
+      { label: "ComplexCalculator.exe", value: "MD5 f5bd8e6dc6782ed4dfa62b8215bdc429 · 59 KB · VirusTotal 1/70 (Trapmine) · PEiD: Nothing found" },
+      { label: "Clock", value: "Times below are the host clock; the analysis VM clock ran two hours behind (10:19 VM = 12:19 host)" },
+    ],
+    chain: [
+      { step: "Theory: a malware attack has two essential steps — Delivery, then Execution — and leaves host-based and network-based signatures (for WannaCry, many Samba connection attempts from EternalBlue)" },
+      { step: "Connected to the Windows analysis VM over RDP and opened the Tasks folder (Task 7 to Task 14 hold the samples)" },
+      { step: "Task 7: MD5 of aws.exe and NetLogo.exe with PowerShell Get-FileHash, MD5 of vlc.exe from the HashTab File Hashes tab" },
+      { step: "Task 8: looked the three files up on VirusTotal outside the VM — vlc.exe 0/70, NetLogo.exe 0/48, the 73 KB aws.exe file 0/69 — answers Nay, Nay, Nay" },
+      { step: "NetLogo.exe: VirusTotal Code insights describe a loader for a DLL side-loading attack — it loads packager.dll and calls start_launcher / stop_launcher, and shows 'packager.dll not found' if the DLL is missing", technique: "T1574.001" },
+      { step: "aws.exe: Code insights call it a Python-script launcher (Suspicious) while the file is tagged trusted, known-distributor and legit — one more case where the detection count alone is not the answer" },
+      { step: "Task 9: PEiD v0.95 on the DLL and the .bin file — Microsoft Visual C++ 6.0 DLL and Microsoft Visual C++ 6.0, PEiD names a compiler here and reports no packer" },
+      { step: "Task 10: PEiD on 6F431F46547DB2628 reports FSG 1.0 -> dulek/xt — the file is packed, which hides its code from static analysis", technique: "T1027.002" },
+      { step: "Task 11 (reading only): the room contrasts the IDA Imports tab of a normal program with an obfuscated one — obfuscation leaves very little to read" },
+      { step: "Task 12: PE Explorer on 67844C01 — i386, 4 sections, timestamp 0x4CA13E29, GUI subsystem, Import Viewer lists KERNEL32, ADVAPI32, WS2_32, WININET and MSVCRT (CreateProcessA among the KERNEL32 imports) — 5 unique imports" },
+      { step: "PEiD says Microsoft Visual C++ 6.0 DLL [Overlay]; pestudio shows entropy 6.344, 5 exports, an unknown overlay, an invalid checksum (0x0) and none of CFG, DEP, ASLR, GS or Code Integrity" },
+      { step: "pestudio indicators: 37, with 17 blacklisted strings, ws2_32.dll and wininet.dll blacklisted, 29 of 85 imports blacklisted (CreateService, DeleteService, RegCreateKeyA, WSASocketA, connect, send, recv, InternetOpenA, HttpSendRequestA, InternetReadFile …); original file name Lab03-02.dll" },
+      { step: "Strings: practicalmalwareanalysis.com (the room's answer), serve.html, cmd.exe /c, SYSTEM\\CurrentControlSet\\Services\\, SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Svchost, svchost.exe -k netsvcs, IPRIP, 'Intranet Network Awareness (INA+)' and base64 strings that decode to connect, sleep and quit" },
+      { step: "Task 13: opened install.exe in IDA Freeware, waited for the auto-analysis, typed 'msi' in the Imports filter — 9 imports (MsiEvaluateConditionW, MsiCloseHandle, MsiRecordReadStream, MsiViewFetch, MsiViewExecute, MsiOpenDatabaseW, MsiRecordGetStringW, MsiDatabaseOpenView, MsiGetFileVersionW)" },
+      { step: "Task 14: ComplexCalculator.exe — MD5 f5bd8e6dc6782ed4dfa62b8215bdc429, VirusTotal 1/70 (Trapmine Suspicious.low.ml.score), strings64.exe last string 'd:h:', PEiD 'Nothing found' — all four answers accepted" },
+    ],
+    timeline: [
+      { time: "3 Dec 2026 · 12:18", event: "Room opened at 33% — Tasks 1 to 5 (theory) done, Task 6 VM deployed (10.130.176.188)" },
+      { time: "12:18 – 12:19", event: "Task 2 and Task 3 reviewed — answers Stuxnet, Wannacry, Delivery, Execution, Host-Based Signatures, Network-Based Signatures" },
+      { time: "12:19", event: "Static vs dynamic analysis and the provided tools (PE Tools, IDA Freeware, WinDbg, Sysinternals) read; RDP desktop opened" },
+      { time: "12:20", event: "Tasks folder opened — Task 7 files aws.exe, NetLogo.exe, vlc.exe; HashTab on vlc.exe" },
+      { time: "12:21 – 12:22", event: "Get-FileHash MD5 of aws.exe and NetLogo.exe in PowerShell" },
+      { time: "12:22", event: "VirusTotal lookups of the three files — 0/69, 0/48, 0/70" },
+      { time: "12:24 – 12:25", event: "Task 9: PEiD on the DLL and the .bin file" },
+      { time: "12:26", event: "Task 10: PEiD on 6F431F46547DB2628 — FSG 1.0 -> dulek/xt" },
+      { time: "12:28 – 12:29", event: "Task 12: PE Explorer headers and Import Viewer of 67844C01; PEiD [Overlay]" },
+      { time: "12:30 – 12:31", event: "pestudio 9.09 — hashes, indicators, libraries, imports and strings (practicalmalwareanalysis.com)" },
+      { time: "12:32 – 12:33", event: "Task 13: install.exe in IDA Freeware, Imports tab filtered with 'msi'" },
+      { time: "12:34", event: "Task 14: Get-FileHash MD5 of ComplexCalculator.exe, VirusTotal 1/70" },
+      { time: "12:36 – 12:37", event: "strings64.exe on ComplexCalculator.exe (last string d:h:) and PEiD — Nothing found" },
+      { time: "After 12:37", event: "Last answers accepted — room completed: 14 tasks, 176 points" },
+    ],
+    iocs: [
+      { type: "hash", value: "d2778164ef643ba8f44cc202ec7ef157", note: "aws.exe — MD5 (no detections on VirusTotal)" },
+      { type: "hash", value: "28b001bb9a72ae7a24242bfab248d767a1ac5dec981c672a3944f7a072375e9a", note: "VirusTotal SHA256 page of the 73 KB file looked up for aws.exe (0/69)" },
+      { type: "hash", value: "59cb421172a89e1e16c11a428326952c", note: "NetLogo.exe — MD5 (0/48 on VirusTotal)" },
+      { type: "hash", value: "e86ee0e2f0aec066c3315b40f754ee25ac3c7d3db7dec20c2e82c8d9f5695536", note: "NetLogo.exe — SHA256 (VirusTotal Code insights: DLL side-loading loader)" },
+      { type: "hash", value: "5416be1b8b04b1681cb39cf0e2caad9f", note: "vlc.exe — MD5 (0/70 on VirusTotal)" },
+      { type: "hash", value: "900021691973aafe47b125d51e1bae5192760e91552dda0c7051226640c0a248", note: "vlc.exe — SHA256 (0/70 on VirusTotal)" },
+      { type: "hash", value: "84882c9d43e23d63b82004fae74ebb61", note: "67844C01 (Lab03-02.dll) — MD5, from pestudio" },
+      { type: "hash", value: "c6fb3b50d946bec6f391aefa4e54478cf8607211", note: "67844C01 (Lab03-02.dll) — SHA1, from pestudio" },
+      { type: "hash", value: "5eced7367ed63354b4ed5c556e2363514293f614c2c2eb187273381b2ef5f0f9", note: "67844C01 (Lab03-02.dll) — SHA256, from pestudio" },
+      { type: "hash", value: "f5bd8e6dc6782ed4dfa62b8215bdc429", note: "ComplexCalculator.exe — MD5" },
+      { type: "hash", value: "0cab8c9814b28b2bd15bc446bed045c43498c4b4c54eac62f534c29fc7f7eaab", note: "ComplexCalculator.exe — SHA256 (1/70 on VirusTotal, Trapmine)" },
+      { type: "domain", value: "practicalmalwareanalysis.com", note: "String inside 67844C01 — the URL the room asks for" },
+      { type: "file", value: "serve.html", note: "String inside 67844C01" },
+      { type: "file", value: "packager.dll", note: "DLL that NetLogo.exe tries to load (VirusTotal Code insights)" },
+      { type: "file", value: "Lab03-02.dll", note: "Original file name of 67844C01 (pestudio)" },
+      { type: "registry", value: "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Svchost", note: "Registry path string inside 67844C01" },
+      { type: "registry", value: "SYSTEM\\CurrentControlSet\\Services\\", note: "Registry path string inside 67844C01" },
+      { type: "other", value: "%SystemRoot%\\System32\\svchost.exe -k netsvcs", note: "Command-line string inside 67844C01" },
+      { type: "other", value: "Intranet Network Awareness (INA+)", note: "String inside 67844C01, next to the string IPRIP" },
+      { type: "other", value: "FSG 1.0 -> dulek/xt", note: "Packer PEiD reports for 6F431F46547DB2628" },
+    ],
+    response: [
+      "Hash every unknown file (MD5 and SHA-256) and look the hash up before opening the file — Get-FileHash is built into PowerShell",
+      "Do not trust a clean detection count: NetLogo.exe is 0/48 on VirusTotal but its Code insights describe a DLL side-loading loader — read the details and the community tab too",
+      "Run PEiD (or a similar tool) first: a packer such as FSG 1.0 means the imports and strings are hidden and static results will be thin",
+      "Check imports and strings for IOCs — domains, service names, registry paths and command lines such as svchost.exe -k netsvcs",
+      "Treat APIs such as CreateService, RegCreateKeyA, WSASocketA and InternetOpenA together as a warning sign: a possible service that installs itself and talks to the network",
+      "In a real case, search the endpoints for the file hashes and block the domain found in the strings",
+      "Keep dynamic analysis for an isolated environment — running ransomware loses the files, running a worm infects the LAN",
+    ],
+    detection: [
+      {
+        title: "YARA — strings seen in 67844C01 (Lab03-02.dll)",
+        lang: "yara",
+        code: `rule MAL_Lab03_02_Service_DLL_Strings
+{
+    meta:
+        description = "Strings seen in 67844C01 (original name Lab03-02.dll) - TryHackMe MAL: Malware Introductory"
+        sample_sha256 = "5eced7367ed63354b4ed5c556e2363514293f614c2c2eb187273381b2ef5f0f9"
+    strings:
+        $domain  = "practicalmalwareanalysis.com" ascii
+        $page    = "serve.html" ascii
+        $display = "Intranet Network Awareness (INA+)" ascii
+        $svchost = "%SystemRoot%\\\\System32\\\\svchost.exe -k netsvcs" ascii
+        $regkey  = "SOFTWARE\\\\Microsoft\\\\Windows NT\\\\CurrentVersion\\\\Svchost" ascii
+        $svcname = "IPRIP" ascii
+        $msg     = "uninstall is starting" ascii
+    condition:
+        uint16(0) == 0x5A4D and filesize < 200KB and 5 of them
+}`,
+      },
+    ],
+    answers: [
+      { task: "Task 2 · Understanding Malware Campaigns", q: "What is the famous example of a targeted attack-esque Malware that targeted Iran?", a: "Stuxnet" },
+      { task: "Task 2 · Understanding Malware Campaigns", q: "What is the name of the Ransomware that used the Eternalblue exploit in a \"Mass Campaign\" attack?", a: "Wannacry" },
+      { task: "Task 3 · Identifying if a Malware Attack has Happened", q: "Name the first essential step of a Malware Attack?", a: "Delivery" },
+      { task: "Task 3 · Identifying if a Malware Attack has Happened", q: "Now name the second essential step of a Malware Attack?", a: "Execution" },
+      { task: "Task 3 · Identifying if a Malware Attack has Happened", q: "What type of signature is used to classify remnants of infection on a host?", a: "Host-Based Signatures" },
+      { task: "Task 3 · Identifying if a Malware Attack has Happened", q: "What is the name of the other classification of signature used after a Malware attack?", a: "Network-Based Signatures" },
+      { task: "Task 7 · Obtaining MD5 Checksums of Provided Files", q: "The MD5 Checksum of aws.exe", a: "D2778164EF643BA8F44CC202EC7EF157" },
+      { task: "Task 7 · Obtaining MD5 Checksums of Provided Files", q: "The MD5 Checksum of Netlogo.exe", a: "59CB421172A89E1E16C11A428326952C" },
+      { task: "Task 7 · Obtaining MD5 Checksums of Provided Files", q: "The MD5 Checksum of vlc.exe", a: "5416BE1B8B04B1681CB39CF0E2CAAD9F" },
+      { task: "Task 8 · Now lets see if the MD5 Checksums have been analysed before", q: "Does Virustotal report this MD5 Checksum / file aws.exe as malicious? (Yay/Nay)", a: "Nay" },
+      { task: "Task 8 · Now lets see if the MD5 Checksums have been analysed before", q: "Does Virustotal report this MD5 Checksum / file Netlogo.exe as malicious? (Yay/Nay)", a: "Nay" },
+      { task: "Task 8 · Now lets see if the MD5 Checksums have been analysed before", q: "Does Virustotal report this MD5 Checksum / file vlc.exe as malicious? (Yay/Nay)", a: "Nay" },
+      { task: "Task 9 · Identifying if the Executables are obfuscated / packed", q: "What does PeID propose 1DE9176AD682FF.dll being packed with?", a: "Microsoft Visual C++ 6.0 DLL" },
+      { task: "Task 9 · Identifying if the Executables are obfuscated / packed", q: "What does PeID propose AD29AA1B.bin being packed with?", a: "Microsoft Visual C++ 6.0" },
+      { task: "Task 10 · What is Obfuscation / Packing?", q: "What packer does PeID report file \"6F431F46547DB2628\" to be packed with?", a: "FSG 1.0 -> dulek/xt" },
+      { task: "Task 12 · Introduction to Strings", q: "What is the URL that is outputted after using \"strings\"", a: "practicalmalwareanalysis.com" },
+      { task: "Task 12 · Introduction to Strings", q: "How many unique \"Imports\" are there?", a: "5" },
+      { task: "Task 13 · Introduction to Imports", q: "How many references are there to the library \"msi\" in the \"Imports\" tab of IDA Freeware for \"install.exe\"", a: "9" },
+      { task: "Task 14 · Practical Summary", q: "What is the MD5 Checksum of the file?", a: "f5bd8e6dc6782ed4dfa62b8215bdc429" },
+      { task: "Task 14 · Practical Summary", q: "Does Virustotal report this file as malicious? (Yay/Nay)", a: "Yay" },
+      { task: "Task 14 · Practical Summary", q: "What is the last string outputted?", a: "d:h:" },
+      { task: "Task 14 · Practical Summary", q: "What is the output of PeID when trying to detect what packer is used by the file?", a: "Nothing Found" },
+    ],
+  },
   "detecting-web-attacks": {
     verdict: "Breach confirmed from one address, 192.168.1.10: ffuf fuzzed the site and found /login.php, Hydra brute-forced the admin account (password astrongpassword123, answered 302 → /account), then sqlmap's always-true injection on /account/changeusername.php dumped the users table — alice, bob, admin and the flag THM{dumped_the_db}",
     severity: "Critical",

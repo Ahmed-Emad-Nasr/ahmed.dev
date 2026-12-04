@@ -136,6 +136,7 @@ const SUBTECHNIQUE_NAMES: Record<string, string> = {
   "T1069.002": "Domain Groups",
   "T1547.001": "Registry Run Keys / Startup Folder",
   "T1548.002": "Bypass User Account Control",
+  "T1027.002": "Software Packing",
   "T1027.003": "Steganography",
   "T1036.007": "Double File Extension",
   "T1053.003": "Cron",
@@ -200,6 +201,8 @@ export const caseAttackMapping: Record<string, readonly string[]> = {
   "malicious-web-traffic-room-report": ["T1190", "T1110", "T1083"],
   "soc-l1-alert-triage": ["T1566.002", "T1204.002", "T1036.007", "T1078", "T1110"],
   "soc-l1-alert-reporting": ["T1566.001", "T1190", "T1505.003", "T1059.003", "T1033", "T1069.002", "T1018"],
+  // ── Malware analysis (each room's own findings) ──────────────────────
+  "mal-malware-introductory": ["T1027.002", "T1574.001"],
   // ── Threat intelligence (each room's own findings) ─────────────────────
   "file-and-hash-threat-intel": ["T1036.007", "T1036", "T1218.010", "T1574.001", "T1059.001", "T1047", "T1083", "T1057", "T1486", "T1490"],
   "threat-intelligence-for-soc": ["T1071.001", "T1071.004"],
