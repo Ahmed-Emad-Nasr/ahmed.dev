@@ -8,6 +8,21 @@ import type { BlogYoutubeVideo } from "@/lib/shared";
 
 export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
   {
+    "videoId": "dx01wXjvTBk",
+    "title": "What is SIEM | SIEM Explained | Splunk vs ELK vs IBM QRadar + Core Components",
+    "description": "في الفيديو ده هنتعرف على مفهوم **SIEM (Security Information and Event Management)** ودوره الأساسي في عمليات الـ SOC، وإزاي بيساعد Security Analysts في جمع وتحليل وربط الـ Logs والـ Security Events لاكتشاف التهديدات الأمنية. هنشرح بشكل عملي ومبسط 🔹 What is SIEM and why do organizations need it? 🔹 SIEM Architecture and Core Components. 🔹 Splunk…",
+    "publishedAt": "2026-12-04",
+    "tags": [
+      "CyberSecurity",
+      "SIEM",
+      "Splunk",
+      "ELKStack",
+      "QRadar",
+      "SOCAnalyst"
+    ],
+    "auto": true
+  },
+  {
     "videoId": "14n9wzcK8xQ",
     "title": "How to Detect Nmap SYN Scans Using Wireshark | Practical Network Security Lab",
     "description": "في الفيديو ده هنتعلم إزاي نكتشف إن فيه حد بيعمل **Port Scanning** على جهازنا باستخدام Wireshark، من خلال Practical Lab بنحاكي فيه هجوم باستخدام Nmap وMetasploitable 2. هنشوف الموضوع من منظور الـ Blue Team / SOC Analyst، وهنفهم إزاي نحلل Network Traffic ونحدد الـ Indicators اللي ممكن تكشف وجود SYN Scan. ### 🔍 What You'll Learn - What is Port Scanning?…",
@@ -177,7 +192,7 @@ export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
 /* Counter of the channel's uploads: +1 for every upload the feed shows that
    is not in YOUTUBE_COUNTED_IDS yet. scripts/sync-stats.mjs uses it only when
    it can't read YouTube's own number (data/live-stats.ts). */
-export const YOUTUBE_CHANNEL_VIDEOS = 92;
+export const YOUTUBE_CHANNEL_VIDEOS = 93;
 
 /* The uploads already counted in YOUTUBE_CHANNEL_VIDEOS */
 export const YOUTUBE_COUNTED_IDS: string[] = [
@@ -215,6 +230,7 @@ export const YOUTUBE_COUNTED_IDS: string[] = [
   "b0NHiO0o54Q",
   "d2eWKWp6cnQ",
   "dZs_U8MMV2Q",
+  "dx01wXjvTBk",
   "ggD8ON2KZF4",
   "kiPXdvAES1Y",
   "lrCpQbxw-9o",
