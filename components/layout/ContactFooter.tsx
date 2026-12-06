@@ -24,7 +24,10 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { SERVICE, onService } from "@/data/status";
 import { FORM_FROM_NAME, WEB3FORMS_ACCESS_KEY, WEB3FORMS_ENDPOINT } from "@/data/contact-form";
-import { MessageCircle, ArrowUpRight, Mail, Copy, Check, BriefcaseBusiness, Send } from "lucide-react";
+import {
+  MessageCircle, ArrowUpRight, Mail, Copy, Check, BriefcaseBusiness, Send, User, MessageSquareText, ShieldCheck, GraduationCap, Handshake, Sparkles, Languages,
+  type LucideIcon,
+} from "lucide-react";
 import { Github, Linkedin, Youtube, Instagram, Medium, Tiktok, XLogo } from "@/components/ui/BrandIcons";
 import { SPOKEN_LANGUAGES } from "@/data/contributions";
 import { PROFILE } from "@/data/profile";
@@ -33,6 +36,9 @@ import { useCopyLink } from "@/lib/use-copy-link";
 import FadeIn from "@/components/ui/FadeIn";
 import { KanjiWatermark } from "@/components/ui/kit";
 import CornerMarks from "@/components/ui/CornerMarks";
+import Epigraph from "@/components/ui/Epigraph";
+import IconTile from "@/components/ui/IconTile";
+import { CONTACT_EPIGRAPH } from "@/data/epigraphs";
 import DonationsCard from "@/components/layout/DonationsCard";
 
 type Draft = { subject: string; body: string };
@@ -40,12 +46,21 @@ type Draft = { subject: string; body: string };
 const EMAIL = PROFILE.contact.email;
 
 /* The reasons, shown as chips (a radio group — the first one is the default) */
-const REASONS = ["Job opportunity", "GRC / security assessment", "Training / course", "Collaboration", "Other"];
+const REASONS: { value: string; icon: LucideIcon }[] = [
+  { value: "Job opportunity", icon: BriefcaseBusiness },
+  { value: "GRC / security assessment", icon: ShieldCheck },
+  { value: "Training / course", icon: GraduationCap },
+  { value: "Collaboration", icon: Handshake },
+  { value: "Other", icon: Sparkles },
+];
 
 /* Shared look of the text fields: a boxed, sharp-edged input that lights up red */
 const fieldBox =
-  "w-full bg-foreground/[0.03] border border-foreground/10 px-4 py-3.5 font-mono text-base text-foreground placeholder:text-foreground/60 transition-colors duration-300 hover:border-foreground/25 focus:outline-none focus:border-primary focus:bg-primary/[0.04]";
+  "w-full bg-foreground/[0.03] border border-foreground/10 pl-12 pr-4 py-3.5 font-mono text-base text-foreground placeholder:text-foreground/60 transition-colors duration-300 hover:border-foreground/25 focus:outline-none focus:border-primary focus:bg-primary/[0.04]";
 /* The small numbered label above each field */
+/* The icon inside a field: grey, and red while the field is focused (the wrapper is group/field) */
+const fieldIcon =
+  "pointer-events-none absolute left-4 top-[1.125rem] text-foreground/40 transition-colors duration-300 group-focus-within/field:text-primary-ink";
 const fieldLabel = "mb-2 flex items-center gap-2 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-foreground/60";
 
 /* Gmail's web composer, prefilled — for visitors with no mail app set up,
@@ -124,9 +139,9 @@ export default function ContactFooter() {
               <div className="mb-6 flex flex-wrap items-stretch gap-3">
                 <a
                   href={`mailto:${EMAIL}`}
-                  className="group flex min-w-0 items-center gap-3 px-5 py-3 border border-primary/30 bg-primary/[0.06] hover:border-primary transition-colors duration-300"
+                  className="group/row group flex min-w-0 items-center gap-3 py-2 pl-2 pr-5 border border-primary/30 bg-primary/[0.06] hover:border-primary transition-colors duration-300"
                 >
-                  <Mail size={18} className="shrink-0 text-primary-ink" aria-hidden="true" />
+                  <IconTile icon={Mail} />
                   <span className="truncate font-mono text-sm text-foreground">{EMAIL}</span>
                 </a>
                 <button
@@ -173,6 +188,7 @@ export default function ContactFooter() {
 
               {/* Languages — data/languages.ts */}
               <div className="mt-8 flex flex-wrap items-center gap-3 font-mono text-[0.625rem] tracking-[0.25em] uppercase">
+                <Languages size={15} className="text-primary-ink" aria-hidden="true" />
                 {SPOKEN_LANGUAGES.map((l, i) => (
                   <span key={l.code} className="flex items-center gap-3">
                     {i > 0 && (
@@ -191,6 +207,10 @@ export default function ContactFooter() {
 
           {/* Form column: the contact form, then the donations card — same card style */}
           <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-4">
+          <FadeIn y={24} duration={0.7} delay={0.1}>
+            <Epigraph data={CONTACT_EPIGRAPH} />
+          </FadeIn>
           {/* Mission Briefing style */}
           <FadeIn y={40} duration={0.8} delay={0.2}
             className="relative bg-surface/60 border border-foreground/5 p-8 md:p-12 group"
@@ -216,19 +236,22 @@ export default function ContactFooter() {
             </div>
 
             {/* Briefing header */}
-            <div className="mb-8 pb-6 border-b border-foreground/10">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-6 h-[2px] bg-primary" aria-hidden="true" />
-                <span className="font-mono text-[0.6875rem] text-primary-ink tracking-[0.16em] uppercase font-bold">
-                  Send a message
-                </span>
+            <div className="group/row mb-8 flex items-start gap-4 pb-6 border-b border-foreground/10">
+              <IconTile icon={Send} size="lg" />
+              <div>
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-6 h-[2px] bg-primary" aria-hidden="true" />
+                  <span className="font-mono text-[0.6875rem] text-primary-ink tracking-[0.16em] uppercase font-bold">
+                    Send a message
+                  </span>
+                </div>
+                <h3 className="font-display text-3xl font-black mb-3 uppercase tracking-tight text-foreground">
+                  Write to me
+                </h3>
+                <p className="font-mono text-[0.6875rem] text-foreground/60 tracking-wider">
+                  {PROFILE.availability} — training and collaborations welcome too.
+                </p>
               </div>
-              <h3 className="font-display text-3xl font-black mb-3 uppercase tracking-tight text-foreground">
-                Write to me
-              </h3>
-              <p className="font-mono text-[0.6875rem] text-foreground/60 tracking-wider">
-                {PROFILE.availability} — training and collaborations welcome too.
-              </p>
             </div>
 
             <form
@@ -289,13 +312,19 @@ export default function ContactFooter() {
                   <label htmlFor="name" className={fieldLabel}>
                     <span className="text-primary-ink">01</span> Name or company
                   </label>
-                  <input id="name" type="text" name="name" required autoComplete="name" className={fieldBox} placeholder="Your name or company" />
+                  <div className="group/field relative">
+                    <User size={18} className={fieldIcon} aria-hidden="true" />
+                    <input id="name" type="text" name="name" required autoComplete="name" className={fieldBox} placeholder="Your name or company" />
+                  </div>
                 </div>
                 <div>
                   <label htmlFor="email" className={fieldLabel}>
                     <span className="text-primary-ink">02</span> Email
                   </label>
-                  <input id="email" type="email" name="email" required autoComplete="email" className={fieldBox} placeholder="you@example.com" />
+                  <div className="group/field relative">
+                    <Mail size={18} className={fieldIcon} aria-hidden="true" />
+                    <input id="email" type="email" name="email" required autoComplete="email" className={fieldBox} placeholder="you@example.com" />
+                  </div>
                 </div>
               </div>
 
@@ -305,10 +334,11 @@ export default function ContactFooter() {
                 </legend>
                 <div className="flex flex-wrap gap-2">
                   {REASONS.map((r, i) => (
-                    <label key={r} className="cursor-pointer">
-                      <input type="radio" name="type" value={r} defaultChecked={i === 0} className="peer sr-only" />
-                      <span className="inline-flex px-3.5 py-2.5 border border-foreground/10 bg-foreground/[0.03] font-mono text-[0.625rem] font-bold uppercase tracking-[0.15em] text-foreground/70 transition-colors duration-300 hover:border-primary/40 peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
-                        {r}
+                    <label key={r.value} className="cursor-pointer">
+                      <input type="radio" name="type" value={r.value} defaultChecked={i === 0} className="peer sr-only" />
+                      <span className="inline-flex items-center gap-2 px-3.5 py-2.5 border border-foreground/10 bg-foreground/[0.03] font-mono text-[0.625rem] font-bold uppercase tracking-[0.15em] text-foreground/70 transition-colors duration-300 hover:border-primary/40 peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-foreground peer-checked:[&_svg]:text-primary-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
+                        <r.icon size={14} className="shrink-0" aria-hidden="true" />
+                        {r.value}
                       </span>
                     </label>
                   ))}
@@ -319,14 +349,17 @@ export default function ContactFooter() {
                 <label htmlFor="message" className={fieldLabel}>
                   <span className="text-primary-ink">04</span> Details
                 </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  required
-                  rows={5}
-                  className={`${fieldBox} resize-y min-h-32`}
-                  placeholder="What do you need? The role or the project, the timeline, any links"
-                />
+                <div className="group/field relative">
+                  <MessageSquareText size={18} className={fieldIcon} aria-hidden="true" />
+                  <textarea
+                    id="message"
+                    name="message"
+                    required
+                    rows={5}
+                    className={`${fieldBox} resize-y min-h-32`}
+                    placeholder="What do you need? The role or the project, the timeline, any links"
+                  />
+                </div>
               </div>
 
               <button
@@ -393,11 +426,13 @@ export default function ContactFooter() {
               )}
             </form>
           </FadeIn>
-
-          {/* Donations — only drawn when data/donations.ts lists a method */}
-          <DonationsCard />
+          </div>
           </div>
         </div>
+
+        {/* Donations: full width, under both columns — only drawn when
+            data/donations.ts lists a method */}
+        <DonationsCard />
       </div>
     </section>
   );

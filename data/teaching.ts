@@ -59,7 +59,7 @@ const TEACHING_ROLES: TeachingRole[] = [
     period: "Now",
     link: "https://tipshindawi.com/",
     topics: "The training and internship department of Edrak for AI. Leading the SOC instructor team: interviewing new instructors, assigning each one to a group and organising the schedule — and teaching live sessions of the SOC Internship myself.",
-    results: ["Instructor hiring", "Group assignments", "40+ interns per live session"],
+    results: ["Instructor hiring", "Group assignments", "50+ interns per live session"],
   },
   {
     org: "AMIT Learning",

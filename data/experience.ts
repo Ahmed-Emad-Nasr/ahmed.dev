@@ -49,7 +49,7 @@ const HAND_WRITTEN: readonly ExperienceItem[] = [
     kind: "work",
     subTag: "Tips Hindawi",
     subTagHyperlink: "https://tipshindawi.com/",
-    desc: "Head of the SOC instructors at Tips Hindawi, the training and internship department of Edrak for AI (edrak4ai.com). • Lead the SOC instructor team: interview and select new instructors, assign each instructor to a student group, and organise the team's schedule and delivery. • Teach live sessions of the SOC Internship myself, online to cohorts of 40+ interns.",
+    desc: "Head of the SOC instructors at Tips Hindawi, the training and internship department of Edrak for AI (edrak4ai.com). • Lead the SOC instructor team: interview and select new instructors, assign each instructor to a student group, and organise the team's schedule and delivery. • Teach live sessions of the SOC Internship myself, online to cohorts of 50+ interns.",
     startDate: "2026-11-15",
     showDate: true,
     certificateUrl: "https://tipshindawi.com/",

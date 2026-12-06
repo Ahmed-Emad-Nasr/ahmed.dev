@@ -1,20 +1,38 @@
 "use client";
 
 /*
- * ═══ components/layout/DonationsCard.tsx — DONATIONS, under the contact form ═══
+ * ═══ components/layout/DonationsCard.tsx — DONATIONS, full width under the contact section ═══
  *
- * Same card as the contact form (surface, corner brackets, red eyebrow line,
- * display title). One row per way to donate, from data/donations.ts: an icon,
- * the name, the copyable value and / or an Open link. Not drawn at all when
- * no method is listed there.
+ * Above the card: a Japanese saying and an ayah (components/ui/Epigraph.tsx,
+ * words in data/epigraphs.ts). The card has the contact form's look (surface,
+ * corner brackets, red eyebrow line, display title) and one row per way to
+ * donate, from data/donations.ts, laid out as a grid of small cards (as many
+ * per line as fit): an icon tile, the name, the copyable value and / or an
+ * Open link. Nothing is drawn when no method is listed there.
  */
 
 import { useState } from "react";
-import { ArrowUpRight, Check, Coffee, Copy, CreditCard, Heart, Landmark, Smartphone, Wallet, type LucideIcon } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  Coffee,
+  Copy,
+  CreditCard,
+  Heart,
+  HandHeart,
+  Landmark,
+  Smartphone,
+  Wallet,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { DONATIONS_COPY, DONATION_METHODS, type DonationIcon } from "@/data/donations";
+import { DONATIONS_EPIGRAPH } from "@/data/epigraphs";
 import { useCopyLink } from "@/lib/use-copy-link";
 import FadeIn from "@/components/ui/FadeIn";
 import CornerMarks from "@/components/ui/CornerMarks";
+import Epigraph from "@/components/ui/Epigraph";
+import IconTile from "@/components/ui/IconTile";
 
 const ICONS: Record<DonationIcon, LucideIcon> = {
   coffee: Coffee,
@@ -23,6 +41,7 @@ const ICONS: Record<DonationIcon, LucideIcon> = {
   card: CreditCard,
   bank: Landmark,
   heart: Heart,
+  zap: Zap,
 };
 
 const rowButton =
@@ -37,75 +56,90 @@ export default function DonationsCard() {
   if (!methods.length) return null;
 
   return (
-    <FadeIn y={40} duration={0.8} className="relative bg-surface/60 border border-foreground/5 p-8 md:p-10 group">
-      <CornerMarks />
+    <div className="mt-16 flex flex-col gap-4 md:mt-24">
+      <FadeIn y={24} duration={0.7}>
+        <Epigraph data={DONATIONS_EPIGRAPH} />
+      </FadeIn>
 
-      {/* Background icon */}
-      <div className="absolute top-4 right-4 opacity-[0.04] group-hover:opacity-[0.08] transition-opacity pointer-events-none" aria-hidden="true">
-        <Heart size={96} className="text-primary-ink" />
-      </div>
+      <FadeIn y={40} duration={0.8} className="relative bg-surface/60 border border-foreground/5 p-8 md:p-12 group">
+        <CornerMarks />
 
-      <div className="mb-8 pb-6 border-b border-foreground/10">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-6 h-[2px] bg-primary" aria-hidden="true" />
-          <span className="font-mono text-[0.6875rem] text-primary-ink tracking-[0.16em] uppercase font-bold">{DONATIONS_COPY.eyebrow}</span>
+        {/* Background icon */}
+        <div className="absolute top-4 right-4 opacity-[0.04] group-hover:opacity-[0.08] transition-opacity pointer-events-none" aria-hidden="true">
+          <HandHeart size={110} className="text-primary-ink" />
         </div>
-        <h3 className="font-display text-3xl font-black mb-3 uppercase tracking-tight text-foreground">{DONATIONS_COPY.title}</h3>
-        <p className="font-mono text-[0.6875rem] text-foreground/60 tracking-wider leading-relaxed max-w-md">{DONATIONS_COPY.text}</p>
-      </div>
 
-      <ul className="flex flex-col gap-3">
-        {methods.map((m) => {
-          const Icon = ICONS[m.icon];
-          const copied = copiedId === m.id;
-          return (
-            <li
-              key={m.id}
-              className="flex flex-wrap items-center gap-x-4 gap-y-3 border border-foreground/10 bg-foreground/[0.03] px-4 py-3.5 hover:border-primary/40 transition-colors duration-300"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-primary/30 bg-primary/[0.06] text-primary-ink" aria-hidden="true">
-                <Icon size={18} />
-              </span>
-              <div className="min-w-0 flex-1 basis-40">
-                <p className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.2em] text-foreground/60">{m.label}</p>
+        <div className="group/row mb-8 flex items-start gap-4 border-b border-foreground/10 pb-6">
+          <IconTile icon={HandHeart} size="lg" />
+          <div>
+            <div className="mb-2 flex items-center gap-3">
+              <div className="h-[2px] w-6 bg-primary" aria-hidden="true" />
+              <span className="font-mono text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-primary-ink">{DONATIONS_COPY.eyebrow}</span>
+            </div>
+            <h3 className="mb-3 font-display text-3xl font-black uppercase tracking-tight text-foreground">{DONATIONS_COPY.title}</h3>
+            <p className="max-w-xl font-mono text-[0.6875rem] leading-relaxed tracking-wider text-foreground/60">{DONATIONS_COPY.text}</p>
+          </div>
+        </div>
+
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(18rem,1fr))] gap-4">
+          {methods.map((m) => {
+            const copied = copiedId === m.id;
+            return (
+              <li
+                key={m.id}
+                className="group/row relative flex flex-col gap-4 overflow-hidden border border-foreground/10 bg-foreground/[0.03] p-5 transition-colors duration-300 hover:border-primary/40"
+              >
+                {/* a thin red bar that grows on hover */}
+                <span className="absolute inset-y-0 left-0 w-[2px] origin-center scale-y-0 bg-primary transition-transform duration-300 group-hover/row:scale-y-100" aria-hidden="true" />
+                <div className="flex items-center gap-4">
+                  <IconTile icon={ICONS[m.icon]} />
+                  <div className="min-w-0">
+                    <p className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.2em] text-foreground/60">{m.label}</p>
+                    {m.note && <p className="mt-1 font-mono text-[0.625rem] tracking-wider text-foreground/60">{m.note}</p>}
+                  </div>
+                </div>
                 {m.value && (
-                  <p className="mt-1 truncate font-mono text-sm text-foreground select-all" title={m.value}>
+                  <p className="truncate border-y border-foreground/10 py-3 font-mono text-sm text-foreground select-all" title={m.value}>
                     {m.value}
                   </p>
                 )}
-                {m.note && <p className="mt-1 font-mono text-[0.625rem] tracking-wider text-foreground/60">{m.note}</p>}
-              </div>
-              <div className="flex shrink-0 gap-2">
-                {m.value && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCopiedId(m.id);
-                      void copy(m.value as string);
-                    }}
-                    aria-label={`Copy ${m.label}`}
-                    className={`${rowButton} border-foreground/10 bg-foreground/5 text-foreground/80 hover:border-primary/40`}
-                  >
-                    {copied && state === "done" ? <Check size={14} className="text-tertiary" aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                    {copied && state === "done" ? "Copied" : copied && state === "error" ? "Copy failed" : "Copy"}
-                  </button>
-                )}
-                {m.href && (
-                  <a
-                    href={m.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Open ${m.label}`}
-                    className={`${rowButton} border-primary/40 bg-primary/10 text-foreground hover:bg-primary hover:text-white`}
-                  >
-                    Open <ArrowUpRight size={12} aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </FadeIn>
+                <div className="mt-auto flex gap-2">
+                  {m.value && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCopiedId(m.id);
+                        void copy(m.value as string);
+                      }}
+                      aria-label={`Copy ${m.label}`}
+                      className={`${rowButton} flex-1 justify-center border-foreground/10 bg-foreground/5 text-foreground/80 hover:border-primary/40`}
+                    >
+                      {copied && state === "done" ? <Check size={14} className="text-tertiary" aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                      {copied && state === "done" ? "Copied" : copied && state === "error" ? "Copy failed" : "Copy"}
+                    </button>
+                  )}
+                  {m.href && (
+                    <a
+                      href={m.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Open ${m.label}`}
+                      className={`${rowButton} flex-1 justify-center border-primary/40 bg-primary/10 text-foreground hover:bg-primary hover:text-white`}
+                    >
+                      Open <ArrowUpRight size={12} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        <p className="mt-6 flex items-center gap-2 font-mono text-[0.625rem] tracking-wider text-foreground/60">
+          <Heart size={13} className="shrink-0 text-primary-ink" aria-hidden="true" />
+          {DONATIONS_COPY.thanks}
+        </p>
+      </FadeIn>
+    </div>
   );
 }
