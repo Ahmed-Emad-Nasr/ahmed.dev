@@ -4,8 +4,7 @@
  * ═══ components/home/HeroSection.tsx — the TOP of the home page ═══
  *
  * Sensei-Dev's hero (github.com/MostafaSensei106/Sensei-Dev, GPL-3.0) as is,
- * with Ahmed's data. The entrance is GSAP, like the original; it only waits
- * for the intro screen to lift (lib/intro.ts) so it is actually seen.
+ * with Ahmed's data. No entrance animation: the hero is shown as it is.
  *
  * WHERE THE TEXT COMES FROM (edit there, not here):
  *   name, title, hero.specs, hero.tagline, hero.cvUrl,
@@ -15,19 +14,12 @@
  *   the portrait → public/Assets/art-gallery/Images/logo/3omda-560.webp
  */
 
-import { RevealText } from "@/components/ui/RevealText";
 import { HeroMascots } from "@/components/home/HeroMascot";
 import { PROFILE } from "@/data/profile";
 import { normalizePublicHref } from "@/lib/shared";
-import { gsapEase, gsapEnd, gsapStart } from "@/lib/ease";
 import { ArrowDown, BriefcaseBusiness, Download, MessageCircle } from "lucide-react";
 import { Github, Linkedin, Youtube } from "@/components/ui/BrandIcons";
-import { useEffect, useRef } from "react";
 import { preload } from "react-dom";
-
-import { calmEffects } from "@/lib/fx";
-import { whenIntroDone } from "@/lib/intro";
-import { alreadyPlayed, markPlayed } from "@/lib/played";
 
 /* The portrait at four widths (public/Assets/art-gallery/Images/logo) */
 const PHOTO = (w: number) => normalizePublicHref(`Assets/art-gallery/Images/logo/3omda-${w}.webp`);
@@ -63,42 +55,6 @@ export default function HeroSection({
   /* The portrait is the page's largest picture: ask for it first, at the
      width this screen needs (next/image's `priority` did this before) */
   preload(PHOTO_SRC, { as: "image", imageSrcSet: PHOTO_SRCSET, imageSizes: PHOTO_SIZES, fetchPriority: "high" });
-  const containerRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (calmEffects()) return; // final state is the natural layout (reduced motion or a weak device)
-    /* Once per visit (lib/played.ts): back on the home page, the hero is simply there */
-    if (containerRef.current && alreadyPlayed(containerRef.current)) return;
-    /* The entrance, drawn by the browser (element.animate) with GSAP's
-       power2.out curve (lib/ease.ts): each block of the hero rises 12px and
-       fades in, 50 ms after the one before it, and ends with the same inline
-       values gsap.from left (gsapStart / gsapEnd). */
-    const running: Animation[] = [];
-    const stopWaiting = whenIntroDone(() => {
-      const root = containerRef.current;
-      if (!root) return;
-      markPlayed(root);
-      const easing = gsapEase("power2.out");
-      const play = (el: HTMLElement, frames: Keyframe[], delay: number, moved: boolean) => {
-        const opacity = getComputedStyle(el).opacity;
-        if (moved) gsapStart(el);
-        const anim = el.animate(frames, { duration: 550, delay, easing, fill: "backwards" });
-        anim.onfinish = () => gsapEnd(el, opacity, moved);
-        running.push(anim);
-      };
-      /* The photo is one of these blocks: it rises and fades in its turn
-         like the others, and keeps only its opacity afterwards (what GSAP's
-         second, photo-only tween left on it) */
-      root.querySelectorAll<HTMLElement>(".hero-content > *").forEach((el, i) => {
-        play(el, [{ opacity: 0, transform: "translate(0px, 12px)" }, {}], i * 50, !el.classList.contains("hero-image"));
-      });
-    });
-
-    return () => {
-      stopWaiting();
-      running.forEach((a) => a.cancel());
-    };
-  }, []);
-
   const socials = [
     {
       name: "GitHub",
@@ -133,7 +89,6 @@ export default function HeroSection({
   return (
     <section
       id="home"
-      ref={containerRef}
       className="relative min-h-screen flex items-center px-6 overflow-hidden pt-28 pb-24 bg-background"
     >
       {/* ─── Background Japanese watermark ─── */}
@@ -178,16 +133,16 @@ export default function HeroSection({
                 phones → screen width; md → screen minus portrait, gap and indent;
                 lg → the same inside the 90rem column, capped at the old 8rem (9xl). */}
             <h1 className="font-display text-[min(3.75rem,calc((100vw-3rem)/8.3))] md:text-[calc((100vw-24.75rem)/8.3)] lg:text-[min(8rem,calc((min(100vw,93rem)-29.5rem)/8.3))] font-black leading-[0.85] tracking-tighter uppercase">
-              <RevealText text="Ahmed" className="block text-foreground" />
+              <span className="block text-foreground">Ahmed</span>
               {/* The space keeps the text "Ahmed Emad Nasr" (not "AhmedEmad")
                   for search engines and screen readers; the lines are blocks */}{" "}
               {/* Side by side on one line, at every width */}
-              <RevealText
-                text="Emad Nasr"
-                delay={0.12}
+              <span
                 className="block md:ml-10 text-transparent whitespace-pre"
                 style={{ WebkitTextStroke: "2px var(--primary)" }}
-              />
+              >
+                Emad Nasr
+              </span>
             </h1>
             <p
               className="brush-jp text-xl md:text-2xl text-foreground/40 mt-4"

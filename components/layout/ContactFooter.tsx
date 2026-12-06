@@ -24,7 +24,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { SERVICE, onService } from "@/data/status";
 import { FORM_FROM_NAME, WEB3FORMS_ACCESS_KEY, WEB3FORMS_ENDPOINT } from "@/data/contact-form";
-import { MessageCircle, ArrowUpRight, Mail, Copy, Check, BriefcaseBusiness } from "lucide-react";
+import { MessageCircle, ArrowUpRight, Mail, Copy, Check, BriefcaseBusiness, Send } from "lucide-react";
 import { Github, Linkedin, Youtube, Instagram, Medium, Tiktok, XLogo } from "@/components/ui/BrandIcons";
 import { SPOKEN_LANGUAGES } from "@/data/contributions";
 import { PROFILE } from "@/data/profile";
@@ -32,10 +32,21 @@ import { AUDIENCE_LABEL } from "@/lib/shared";
 import { useCopyLink } from "@/lib/use-copy-link";
 import FadeIn from "@/components/ui/FadeIn";
 import { KanjiWatermark } from "@/components/ui/kit";
+import CornerMarks from "@/components/ui/CornerMarks";
+import DonationsCard from "@/components/layout/DonationsCard";
 
 type Draft = { subject: string; body: string };
 
 const EMAIL = PROFILE.contact.email;
+
+/* The reasons, shown as chips (a radio group — the first one is the default) */
+const REASONS = ["Job opportunity", "GRC / security assessment", "Training / course", "Collaboration", "Other"];
+
+/* Shared look of the text fields: a boxed, sharp-edged input that lights up red */
+const fieldBox =
+  "w-full bg-foreground/[0.03] border border-foreground/10 px-4 py-3.5 font-mono text-base text-foreground placeholder:text-foreground/60 transition-colors duration-300 hover:border-foreground/25 focus:outline-none focus:border-primary focus:bg-primary/[0.04]";
+/* The small numbered label above each field */
+const fieldLabel = "mb-2 flex items-center gap-2 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-foreground/60";
 
 /* Gmail's web composer, prefilled — for visitors with no mail app set up,
    where a mailto: link silently does nothing. */
@@ -178,10 +189,13 @@ export default function ContactFooter() {
             </FadeIn>
           </div>
 
-          {/* Form Column  Mission Briefing style */}
+          {/* Form column: the contact form, then the donations card — same card style */}
+          <div className="flex flex-col gap-8">
+          {/* Mission Briefing style */}
           <FadeIn y={40} duration={0.8} delay={0.2}
             className="relative bg-surface/60 border border-foreground/5 p-8 md:p-12 group"
           >
+            <CornerMarks />
             {/* The stamp: "Sent" when the message reached the inbox; "Ready
                 to send" when the fallback opened the visitor's mail app
                 (they still press send there). */}
@@ -202,18 +216,20 @@ export default function ContactFooter() {
             </div>
 
             {/* Briefing header */}
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-6 h-[2px] bg-primary" aria-hidden="true" />
-              <span className="font-mono text-[0.6875rem] text-primary-ink tracking-[0.16em] uppercase font-bold">
-                Send a message
-              </span>
+            <div className="mb-8 pb-6 border-b border-foreground/10">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-6 h-[2px] bg-primary" aria-hidden="true" />
+                <span className="font-mono text-[0.6875rem] text-primary-ink tracking-[0.16em] uppercase font-bold">
+                  Send a message
+                </span>
+              </div>
+              <h3 className="font-display text-3xl font-black mb-3 uppercase tracking-tight text-foreground">
+                Write to me
+              </h3>
+              <p className="font-mono text-[0.6875rem] text-foreground/60 tracking-wider">
+                {PROFILE.availability} — training and collaborations welcome too.
+              </p>
             </div>
-            <h3 className="font-display text-3xl font-black mb-3 uppercase tracking-tight text-foreground">
-              Write to me
-            </h3>
-            <p className="font-mono text-[0.6875rem] text-foreground/60 tracking-wider mb-8">
-              {PROFILE.availability} — training and collaborations welcome too.
-            </p>
 
             <form
               className="flex flex-col gap-6"
@@ -268,69 +284,63 @@ export default function ContactFooter() {
               }}
             >
               <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-              <div className="relative">
-                <label htmlFor="name" className="sr-only">
-                  Your name or company
-                </label>
-                <input
-                  id="name"
-                  type="text"
-                  name="name"
-                  required
-                  className="w-full bg-transparent border-b border-foreground/10 py-4 focus:outline-none focus:border-primary transition duration-300 text-lg font-light placeholder:text-foreground/60 font-mono"
-                  placeholder="Your name or company"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label htmlFor="name" className={fieldLabel}>
+                    <span className="text-primary-ink">01</span> Name or company
+                  </label>
+                  <input id="name" type="text" name="name" required autoComplete="name" className={fieldBox} placeholder="Your name or company" />
+                </div>
+                <div>
+                  <label htmlFor="email" className={fieldLabel}>
+                    <span className="text-primary-ink">02</span> Email
+                  </label>
+                  <input id="email" type="email" name="email" required autoComplete="email" className={fieldBox} placeholder="you@example.com" />
+                </div>
               </div>
-              <div className="relative">
-                <label htmlFor="email" className="sr-only">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  required
-                  className="w-full bg-transparent border-b border-foreground/10 py-4 focus:outline-none focus:border-primary transition duration-300 text-lg font-light placeholder:text-foreground/60 font-mono"
-                  placeholder="Email"
-                />
-              </div>
-              <div className="relative">
-                <label htmlFor="type" className="font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">
-                  Reason
-                </label>
-                <select
-                  id="type"
-                  name="type"
-                  className="mt-2 w-full bg-transparent border-b border-foreground/10 py-4 focus:outline-none focus:border-primary transition duration-300 text-base font-mono text-foreground/80 [&>option]:bg-surface"
-                  defaultValue="Job opportunity"
-                >
-                  <option>Job opportunity</option>
-                  <option>GRC / security assessment</option>
-                  <option>Training / course</option>
-                  <option>Collaboration</option>
-                  <option>Other</option>
-                </select>
-              </div>
-              <div className="relative">
-                <label htmlFor="message" className="sr-only">
-                  Project details
+
+              <fieldset>
+                <legend className={fieldLabel}>
+                  <span className="text-primary-ink">03</span> Reason
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {REASONS.map((r, i) => (
+                    <label key={r} className="cursor-pointer">
+                      <input type="radio" name="type" value={r} defaultChecked={i === 0} className="peer sr-only" />
+                      <span className="inline-flex px-3.5 py-2.5 border border-foreground/10 bg-foreground/[0.03] font-mono text-[0.625rem] font-bold uppercase tracking-[0.15em] text-foreground/70 transition-colors duration-300 hover:border-primary/40 peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
+                        {r}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div>
+                <label htmlFor="message" className={fieldLabel}>
+                  <span className="text-primary-ink">04</span> Details
                 </label>
                 <textarea
                   id="message"
                   name="message"
                   required
-                  rows={3}
-                  className="w-full bg-transparent border-b border-foreground/10 py-4 focus:outline-none focus:border-primary transition duration-300 text-lg font-light resize-none placeholder:text-foreground/60 font-mono"
+                  rows={5}
+                  className={`${fieldBox} resize-y min-h-32`}
                   placeholder="What do you need? The role or the project, the timeline, any links"
                 />
               </div>
+
               <button
                 type="submit"
                 disabled={status === "sending"}
                 aria-busy={status === "sending"}
-                className="btn-sheen relative overflow-hidden mt-4 w-full py-5 bg-primary text-white font-mono font-black uppercase tracking-[0.3em] text-sm hover:bg-foreground hover:text-background transition duration-300 disabled:opacity-70 disabled:cursor-wait"
+                className="group/send btn-sheen relative overflow-hidden mt-2 w-full py-5 bg-primary text-white font-mono font-black uppercase tracking-[0.3em] text-sm hover:bg-foreground hover:text-background transition duration-300 disabled:opacity-70 disabled:cursor-wait"
               >
-                <span className="relative">{status === "sending" ? "SENDING…" : "DISPATCH MESSAGE"}</span>
+                <span className="relative flex items-center justify-center gap-3">
+                  {status === "sending" ? "SENDING…" : "DISPATCH MESSAGE"}
+                  {status !== "sending" && (
+                    <Send size={16} aria-hidden="true" className="transition-transform duration-300 group-hover/send:translate-x-1 group-hover/send:-translate-y-0.5" />
+                  )}
+                </span>
               </button>
 
               {/* Sent: it is in Ahmed's inbox */}
@@ -383,6 +393,10 @@ export default function ContactFooter() {
               )}
             </form>
           </FadeIn>
+
+          {/* Donations — only drawn when data/donations.ts lists a method */}
+          <DonationsCard />
+          </div>
         </div>
       </div>
     </section>
