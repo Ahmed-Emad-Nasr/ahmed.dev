@@ -8,6 +8,21 @@ import type { BlogYoutubeVideo } from "@/lib/shared";
 
 export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
   {
+    "videoId": "kqiEPkRI-fY",
+    "title": "EDR vs NDR vs XDR Explained | What's the Difference in Cybersecurity? 🔥",
+    "description": "What's the difference between EDR, NDR, and XDR? And how do these security solutions help organizations detect, investigate, and respond to cyber threats? In modern cybersecurity, visibility is everything. But monitoring endpoints alone isn't enough, and network visibility has its own limitations. In this video, we'll break down three important security…",
+    "publishedAt": "2026-12-07",
+    "tags": [
+      "EDR",
+      "NDR",
+      "XDR",
+      "CyberSecurity",
+      "SOCAnalyst",
+      "BlueTeam"
+    ],
+    "auto": true
+  },
+  {
     "videoId": "dx01wXjvTBk",
     "title": "What is SIEM | SIEM Explained | Splunk vs ELK vs IBM QRadar + Core Components",
     "description": "في الفيديو ده هنتعرف على مفهوم **SIEM (Security Information and Event Management)** ودوره الأساسي في عمليات الـ SOC، وإزاي بيساعد Security Analysts في جمع وتحليل وربط الـ Logs والـ Security Events لاكتشاف التهديدات الأمنية. هنشرح بشكل عملي ومبسط 🔹 What is SIEM and why do organizations need it? 🔹 SIEM Architecture and Core Components. 🔹 Splunk…",
@@ -192,7 +207,7 @@ export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
 /* Counter of the channel's uploads: +1 for every upload the feed shows that
    is not in YOUTUBE_COUNTED_IDS yet. scripts/sync-stats.mjs uses it only when
    it can't read YouTube's own number (data/live-stats.ts). */
-export const YOUTUBE_CHANNEL_VIDEOS = 93;
+export const YOUTUBE_CHANNEL_VIDEOS = 94;
 
 /* The uploads already counted in YOUTUBE_CHANNEL_VIDEOS */
 export const YOUTUBE_COUNTED_IDS: string[] = [
@@ -233,6 +248,7 @@ export const YOUTUBE_COUNTED_IDS: string[] = [
   "dx01wXjvTBk",
   "ggD8ON2KZF4",
   "kiPXdvAES1Y",
+  "kqiEPkRI-fY",
   "lrCpQbxw-9o",
   "mvslufknlJ4",
   "orw_kiHZvhU",
