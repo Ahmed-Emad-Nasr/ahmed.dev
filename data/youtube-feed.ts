@@ -8,6 +8,20 @@ import type { BlogYoutubeVideo } from "@/lib/shared";
 
 export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
   {
+    "videoId": "TBvsqnrhxVk",
+    "title": "Event vs Alert vs Incident vs Anomaly Explained",
+    "description": "Ever wondered what's the difference between an Event, Alert, Incident, and Anomaly in Cybersecurity? These four terms are fundamental to Security Operations Centers (SOC), but they are often misunderstood or used interchangeably. In this video, we'll break down each concept, understand how they relate to each other, and explore how SOC Analysts use them…",
+    "publishedAt": "2026-12-10",
+    "tags": [
+      "CyberSecurity",
+      "SOCAnalyst",
+      "SIEM",
+      "IncidentResponse",
+      "BlueTeam"
+    ],
+    "auto": true
+  },
+  {
     "videoId": "kqiEPkRI-fY",
     "title": "EDR vs NDR vs XDR Explained | What's the Difference in Cybersecurity? 🔥",
     "description": "What's the difference between EDR, NDR, and XDR? And how do these security solutions help organizations detect, investigate, and respond to cyber threats? In modern cybersecurity, visibility is everything. But monitoring endpoints alone isn't enough, and network visibility has its own limitations. In this video, we'll break down three important security…",
@@ -207,7 +221,7 @@ export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
 /* Counter of the channel's uploads: +1 for every upload the feed shows that
    is not in YOUTUBE_COUNTED_IDS yet. scripts/sync-stats.mjs uses it only when
    it can't read YouTube's own number (data/live-stats.ts). */
-export const YOUTUBE_CHANNEL_VIDEOS = 94;
+export const YOUTUBE_CHANNEL_VIDEOS = 95;
 
 /* The uploads already counted in YOUTUBE_CHANNEL_VIDEOS */
 export const YOUTUBE_COUNTED_IDS: string[] = [
@@ -236,6 +250,7 @@ export const YOUTUBE_COUNTED_IDS: string[] = [
   "PEeh_0QBjmc",
   "Rk3MaVVwUqE",
   "SGpeYjpzllk",
+  "TBvsqnrhxVk",
   "Vj8lynVzv2k",
   "XJ9KbMSEqGY",
   "Z0Yxk6wqCqM",
