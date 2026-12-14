@@ -8,6 +8,21 @@ import type { BlogYoutubeVideo } from "@/lib/shared";
 
 export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
   {
+    "videoId": "wErA4asEIB0",
+    "title": "What is a Sigma Rule? Explained | Sigma Rule Anatomy & Detection Engineering 🔥",
+    "description": "**What is a Sigma Rule? And how does it actually work?** In this video, we'll break down **Sigma Rules** from the ground up and understand how they help SOC Analysts and Detection Engineers create platform-independent detection rules. We'll explore the anatomy of a Sigma Rule, understand its YAML structure, and examine how each field contributes to…",
+    "publishedAt": "2026-12-13",
+    "tags": [
+      "Sigma",
+      "CyberSecurity",
+      "SOCAnalyst",
+      "DetectionEngineering",
+      "BlueTeam",
+      "SIEM"
+    ],
+    "auto": true
+  },
+  {
     "videoId": "TBvsqnrhxVk",
     "title": "Event vs Alert vs Incident vs Anomaly Explained",
     "description": "Ever wondered what's the difference between an Event, Alert, Incident, and Anomaly in Cybersecurity? These four terms are fundamental to Security Operations Centers (SOC), but they are often misunderstood or used interchangeably. In this video, we'll break down each concept, understand how they relate to each other, and explore how SOC Analysts use them…",
@@ -221,7 +236,7 @@ export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
 /* Counter of the channel's uploads: +1 for every upload the feed shows that
    is not in YOUTUBE_COUNTED_IDS yet. scripts/sync-stats.mjs uses it only when
    it can't read YouTube's own number (data/live-stats.ts). */
-export const YOUTUBE_CHANNEL_VIDEOS = 95;
+export const YOUTUBE_CHANNEL_VIDEOS = 96;
 
 /* The uploads already counted in YOUTUBE_CHANNEL_VIDEOS */
 export const YOUTUBE_COUNTED_IDS: string[] = [
@@ -271,6 +286,7 @@ export const YOUTUBE_COUNTED_IDS: string[] = [
   "sWptomUQ1uo",
   "u_hezaAwnmM",
   "vqg_xMdD96E",
+  "wErA4asEIB0",
   "wf-MPMkr2p8",
   "xjMLqQOYuGQ",
   "xpRs11z2_3Y",
