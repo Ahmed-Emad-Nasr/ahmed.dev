@@ -33,8 +33,8 @@ export interface CvFromPdf {
 }
 
 export const CV_FROM_PDF: CvFromPdf | null = {
-  "hash": "1a6d34ba6d017d992a0e9179bb895b71dc8ed3e026b52adc5f884b212cf7e6ab",
-  "read": "2026-11-26",
+  "hash": "43413367517558f73103a2cc0c678519ee2119d9e6959cfcc38138ede0f0c748",
+  "read": "2026-12-15",
   "titleFirst": true,
   "sections": {
     "contact": {
@@ -116,6 +116,17 @@ export const CV_FROM_PDF: CvFromPdf | null = {
       }
     ],
     "projects": [
+      {
+        "title": "Cyber Defense Academy",
+        "stack": "SOC Training Platform",
+        "github": "https://github.com/Ahmed-Emad-Nasr/cyber-defense-academy-framework",
+        "demo": "https://ahmed-emad-nasr.github.io/cyber-defense-academy-framework/",
+        "points": [
+          "Built a free, offline-first simulated company SOC (SIEM, EDR, email gateway, SOAR, ticketing) with **843** alerts over **54** shifts",
+          "Wrote **36** tested detection rules and **827** ATT&CK-mapped detection strategies (ADS), plus a **13,000+** question bank",
+          "Produced **202** PCAP & log training files with asset inventory and risk register; verified by **300+** automated tests"
+        ]
+      },
       {
         "title": "Enterprise SOC Environment & Insider Threat Deception",
         "stack": "",
