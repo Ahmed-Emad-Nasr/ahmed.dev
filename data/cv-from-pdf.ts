@@ -33,7 +33,7 @@ export interface CvFromPdf {
 }
 
 export const CV_FROM_PDF: CvFromPdf | null = {
-  "hash": "43413367517558f73103a2cc0c678519ee2119d9e6959cfcc38138ede0f0c748",
+  "hash": "a503e5516a2e37a944c3d3825213ec14c26c002c0da03e70e3b77fb86d12e971",
   "read": "2026-12-15",
   "titleFirst": true,
   "sections": {
@@ -52,6 +52,17 @@ export const CV_FROM_PDF: CvFromPdf | null = {
       "coursework": ""
     },
     "experience": [
+      {
+        "title": "SOC Instructors Team Lead",
+        "org": "Tips Hindawi",
+        "place": "Cairo, Egypt (Hybrid)",
+        "dates": "Nov 2026 – Present",
+        "points": [
+          "Lead the SOC instructor team: interview and select instructors, assign them to student groups, and organise the team",
+          "Define the SOC course content each group covers, keeping delivery consistent across all instructors",
+          "Teach SOC Internship groups of **50+** students each with hands-on alert triage and investigation"
+        ]
+      },
       {
         "title": "Cybersecurity Instructor",
         "org": "AMIT Learning",
@@ -122,9 +133,9 @@ export const CV_FROM_PDF: CvFromPdf | null = {
         "github": "https://github.com/Ahmed-Emad-Nasr/cyber-defense-academy-framework",
         "demo": "https://ahmed-emad-nasr.github.io/cyber-defense-academy-framework/",
         "points": [
-          "Built a free, offline-first simulated company SOC (SIEM, EDR, email gateway, SOAR, ticketing) with **843** alerts over **54** shifts",
-          "Wrote **36** tested detection rules and **827** ATT&CK-mapped detection strategies (ADS), plus a **13,000+** question bank",
-          "Produced **202** PCAP & log training files with asset inventory and risk register; verified by **300+** automated tests"
+          "Built a free, offline-first simulated company SOC (SIEM, EDR, email gateway, SOAR, ticketing) used by **300+** students",
+          "Wrote **843** alerts over **54** shifts, **36** tested detection rules, **827** ATT&CK-mapped ADS and a **13,000+** question bank",
+          "Produced **234** PCAP & log training files with asset inventory and risk register; verified by **300+** automated tests"
         ]
       },
       {
@@ -184,39 +195,27 @@ export const CV_FROM_PDF: CvFromPdf | null = {
     "skills": [
       [
         "SIEM & Detection",
-        "Wazuh, Splunk, ELK Stack, Security Onion, Sysmon"
+        "Wazuh, Splunk, ELK Stack, Security Onion, Sysmon, Sigma, Alert Triage, IOC & Log Analysis"
       ],
       [
-        "Incident Response & Threat Detection",
-        "Security Monitoring, Incident Detection, Alert Triage, IOC Analysis, Log Analysis"
+        "Incident Response & Forensics",
+        "Incident Response, Threat Hunting, Malware Analysis, YARA, Volatility, Autopsy, PEStudio"
       ],
       [
         "Network Security",
-        "TCP/IP, IDS/IPS, Suricata, Wireshark, Zeek, Packet Analysis"
+        "TCP/IP, IDS/IPS, Suricata, Zeek, Wireshark, Packet Analysis"
       ],
       [
-        "Identity & Access",
-        "IAM, PAM, RBAC, Access Control"
+        "GRC & Identity",
+        "ISO 27001, NIST CSF, NIST 800-53, NIST 800-61, PCI DSS, MITRE ATT&CK, IAM, PAM, RBAC"
       ],
       [
-        "Malware & Forensics",
-        "YARA, Volatility, Autopsy, PEStudio"
+        "Scripting & Systems",
+        "Python, Bash, PowerShell, Regex, Linux, Windows, Windows Server"
       ],
       [
-        "Programming & Automation",
-        "Python, Bash, PowerShell, Regex"
-      ],
-      [
-        "Frameworks & Standards",
-        "MITRE ATT&CK, NIST CSF, NIST 800-61, NIST 800-53, ISO 27001, Cyber Kill Chain"
-      ],
-      [
-        "Operating Systems",
-        "Windows, Windows Server, Linux"
-      ],
-      [
-        "Soft Skills",
-        "Analytical Thinking, Problem Solving, Team Collaboration, Communication, Adaptability, Attention to Detail"
+        "Training & Leadership",
+        "Curriculum Design, Technical Instruction, Team Leadership, Communication, Problem Solving"
       ]
     ],
     "certifications": [
@@ -231,6 +230,11 @@ export const CV_FROM_PDF: CvFromPdf | null = {
         "2026"
       ],
       [
+        "Certified GRC Professional (CGRCP)",
+        "Red Team Leaders",
+        "2026"
+      ],
+      [
         "Red Hat System Administration I (RH124)",
         "Red Hat",
         "2026"
@@ -238,21 +242,6 @@ export const CV_FROM_PDF: CvFromPdf | null = {
       [
         "HCIA-Datacom V1.0 & HCCDA-Tech Essentials",
         "Huawei",
-        "2025"
-      ],
-      [
-        "SOC Level 1 & SOC Level 2 Learning Paths",
-        "TryHackMe",
-        "2025"
-      ],
-      [
-        "Malware Analysis Fundamentals",
-        "Mahara-Tech (ITI)",
-        "2025"
-      ],
-      [
-        "Cyber Threat Intelligence 101",
-        "arcX",
         "2025"
       ],
       [
