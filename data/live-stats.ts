@@ -38,16 +38,16 @@ export interface LiveStats {
 export const LIVE_STATS: LiveStats = {
   "checked": "2026-12-15",
   "youtube": {
-    "subscribers": 639,
-    "views": 44056,
-    "videos": 96
+    "subscribers": 641,
+    "views": 44091,
+    "videos": 97
   },
   "playlists": [
     {
       "id": "PLWgsM4fK9Xls",
       "title": "Cybersecurity Basics",
       "description": "مصطلحات Cybersecurity ببساطة | Cybersecurity Terms Explained\n\nفي الـPlaylist دي هنتكلم عن أهم **Cybersecurity Terms & Concepts** اللي لازم تكون فاهمها لو بتبدأ أو بتطور نفسك في مجال الـCybersecurity.\n\nكل فيديو بيركز على **مصطلح أو Concept مهم**، وبيشرحه بطريقة بسيطة وعملية، مع توضيح معناه، بيستخدم فين، وليه مهم في عالم الـCybersecurity.\n\nهنتكلم عن مواضيع ومص",
-      "count": 26
+      "count": 27
     },
     {
       "id": "PLPDYYur6-Ax4",
