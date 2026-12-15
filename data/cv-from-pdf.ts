@@ -33,7 +33,7 @@ export interface CvFromPdf {
 }
 
 export const CV_FROM_PDF: CvFromPdf | null = {
-  "hash": "43413367517558f73103a2cc0c678519ee2119d9e6959cfcc38138ede0f0c748",
+  "hash": "f5b2e2a75472c1bfea025761f43e6eeeaaa5682326372f797113d385fa459438",
   "read": "2026-12-15",
   "titleFirst": true,
   "sections": {
@@ -52,6 +52,17 @@ export const CV_FROM_PDF: CvFromPdf | null = {
       "coursework": ""
     },
     "experience": [
+      {
+        "title": "SOC Instructors Team Lead",
+        "org": "Tips Hindawi",
+        "place": "Cairo, Egypt (Hybrid)",
+        "dates": "Nov 2026 – Present",
+        "points": [
+          "Lead the SOC instructor team: interview and select instructors, assign them to student groups, and organise the team",
+          "Define the SOC course content each group covers, keeping delivery consistent across all instructors",
+          "Teach SOC Internship groups of **50+** students each with hands-on alert triage and investigation"
+        ]
+      },
       {
         "title": "Cybersecurity Instructor",
         "org": "AMIT Learning",
@@ -124,7 +135,7 @@ export const CV_FROM_PDF: CvFromPdf | null = {
         "points": [
           "Built a free, offline-first simulated company SOC (SIEM, EDR, email gateway, SOAR, ticketing) with **843** alerts over **54** shifts",
           "Wrote **36** tested detection rules and **827** ATT&CK-mapped detection strategies (ADS), plus a **13,000+** question bank",
-          "Produced **202** PCAP & log training files with asset inventory and risk register; verified by **300+** automated tests"
+          "Produced **234** PCAP & log training files with asset inventory and risk register; verified by **300+** automated tests"
         ]
       },
       {
