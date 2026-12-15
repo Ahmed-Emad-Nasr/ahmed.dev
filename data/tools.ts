@@ -41,6 +41,52 @@ type ToolPage = {
 
 export const TOOL_PAGES: ToolPage[] = [
   {
+    id: "cyber-defense-academy",
+    headline: "A SOC You Can Train In.",
+    japanese: "道場",
+    about:
+      "Cyber Defense Academy is a free training platform that puts a whole company's security operations centre in the browser. Students work real-looking alerts in SentinelDesk — a SIEM, EDR, email gateway, threat intel, SOAR and ticketing that all share one company, one clock and one set of logs — and their decisions have consequences: a missed attack comes back as the next stage of the intrusion, and isolating an innocent server raises a complaint from the business. It runs on GitHub Pages with no server and works fully offline, on a computer or a phone.",
+    features: [
+      "843 alerts across 54 timed shifts, from Fresher to L3, each with a playbook, answer key and Arabic explanation",
+      "Splunk-style SIEM with SPL, plus beginner quick filters that show the same search in SPL",
+      "EDR with process tree, network, terminal and browser history; an email security gateway; sandbox and threat intel",
+      "Consequences: missed or late attacks spawn follow-on alerts; containment stops them; unjustified containment costs points",
+      "ITSM tickets with company SLAs, L2 escalation notes, a shift handover report and a major-incident war room",
+      "Asset inventory (349-asset CMDB), 827 Alerting & Detection Strategies and a 30-risk register linked to the SOC",
+      "13,000+ practice questions, 202 packet captures and log files, badges, a timed capstone exam and a certificate",
+      "Instructor mode: shift packs with timed events and a group results table — no server needed",
+    ],
+    requirements: ["A modern browser — nothing to install", "To build it yourself: Node.js 22 and npm"],
+    install: [
+      "# use it online: https://ahmed-emad-nasr.github.io/cyber-defense-academy-framework/",
+      "git clone https://github.com/Ahmed-Emad-Nasr/cyber-defense-academy-framework.git",
+      "cd cyber-defense-academy-framework",
+      "npm ci",
+      "npm run build",
+      "npm run preview",
+      "# or open dist/index.html directly — it works offline",
+    ],
+    examples: [
+      { label: "Run every data and integrity check", command: "npm run check:data" },
+      { label: "Run the unit tests", command: "npm test" },
+      { label: "Run the detection rules against their test logs", command: "npm run test:detections" },
+    ],
+    sampleOutput: `check:data passed — 67 files validated.
+36 rules · 0 failing
+# pass 120
+# fail 0
+build: dist/ ready — 4755 HTML pages, service worker (offline)`,
+    screenshots: [
+      { src: "Assets/projects/cyber-defense-academy/siem.webp", alt: "SentinelDesk Log Search: quick filters above a Splunk-style SPL search" },
+      { src: "Assets/projects/cyber-defense-academy/tickets.webp", alt: "ITSM tickets with company SLAs and the shift handover report" },
+      { src: "Assets/projects/cyber-defense-academy/network.webp", alt: "Network sensor with Wireshark-style display filters" },
+      { src: "Assets/projects/cyber-defense-academy/assets.webp", alt: "Asset inventory (CMDB) with security state per asset" },
+      { src: "Assets/projects/cyber-defense-academy/risks.webp", alt: "Risk register with inherent and residual heat maps" },
+    ],
+    os: "Any modern browser — Windows, macOS, Linux, Android, iOS",
+    license: "All rights reserved",
+  },
+  {
     id: "cybersuite",
     headline: "PDF Malware Triage.",
     japanese: "解析",

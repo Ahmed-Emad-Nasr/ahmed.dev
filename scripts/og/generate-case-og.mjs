@@ -224,6 +224,16 @@ const PAGES = [
   },
   /* One card per tool page (/projects/<id>): id = "tool-" + the id in data/tools.ts */
   {
+    id: "tool-cyber-defense-academy",
+    badge: "Live platform · free · offline",
+    title: "SOC Dojo.",
+    line: "A SOC you can train in",
+    sub: "Cyber Defense Academy · SentinelDesk",
+    chips: ["843 alerts", "SIEM · EDR · SOAR", "Works offline"],
+    accent: "#0e7490", ink: "#38bdf8", glow: "rgba(56,189,248,.30)",
+    photo: { file: "portrait-cutout.webp", width: 1000, left: 470, top: -6 },
+  },
+  {
     id: "tool-cybersuite",
     badge: "Open-source tool · Python",
     title: "CyberSuite.",

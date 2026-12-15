@@ -146,6 +146,21 @@ const repo = (name: string) => `https://github.com/${GITHUB_USERNAME}/${name}`;
 /* ═══ The project cards (#work), in display order ═══ */
 const work: WorkItem[] = [
   {
+    id: "cyber-defense-academy",
+    title: "Cyber Defense Academy",
+    type: "platform",
+    tagline: "A whole company's SOC in the browser — free, and it works offline.",
+    problem: "SOC students practise on alerts that reset after every lab, so they never learn that a missed alert has consequences.",
+    role: "Designed and built the whole platform: SentinelDesk (alert queue, Splunk-style SIEM, EDR, email gateway, SOAR, ITSM tickets), the company's asset inventory, ADS library and risk register, the training files and the question bank.",
+    stack: ["Astro", "Preact", "TypeScript", "Splunk SPL", "Sigma", "MITRE ATT&CK", "Playwright"],
+    platform: "Web app (GitHub Pages, offline)",
+    status: "live",
+    year: "2026",
+    links: { github: repo("cyber-defense-academy-framework"), live: "https://ahmed-emad-nasr.github.io/cyber-defense-academy-framework/", docs: "/projects/cyber-defense-academy" },
+    metrics: ["843 alerts · 54 shifts", "13,000+ questions", "202 training files"],
+    featured: true,
+  },
+  {
     id: "verifai-360",
     title: "VerifAI 360",
     type: "platform",

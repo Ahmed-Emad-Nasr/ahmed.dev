@@ -19,7 +19,7 @@ import BackCrumb from "@/components/layout/BackCrumb";
 import SectionHeader from "@/components/ui/SectionHeader";
 import FadeIn from "@/components/ui/FadeIn";
 import { Github } from "@/components/ui/BrandIcons";
-import { KanjiWatermark, btnOutline, cardSurface, chipNeutral, ctaPrimary } from "@/components/ui/kit";
+import { KanjiWatermark, btnOutline, cardSurface, chipNeutral, ctaPrimary, ctaSecondary } from "@/components/ui/kit";
 import { PORTFOLIO_DATA } from "@/data/portfolio-data";
 import { TOOL_PAGES, toolPageById } from "@/data/tools";
 import { normalizePublicHref } from "@/lib/shared";
@@ -85,13 +85,16 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
         name: project.title,
         description: tool.about,
         url,
-        applicationCategory: project.id === "cybersuite" ? "SecurityApplication" : "MultimediaApplication",
+        applicationCategory: project.id === "cybersuite" ? "SecurityApplication" : project.type === "platform" ? "EducationalApplication" : "MultimediaApplication",
         operatingSystem: tool.os,
         softwareRequirements: tool.requirements.join(", "),
         featureList: tool.features,
         author: PERSON_REF,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        ...(tool.license ? { license: `https://opensource.org/licenses/${tool.license}` } : {}),
+        /* an SPDX id ("MIT") links to its licence; a notice ("All rights reserved") is not a licence URL */
+        ...(tool.license && !/\s/.test(tool.license) ? { license: `https://opensource.org/licenses/${tool.license}` } : {}),
+        ...(tool.license && /\s/.test(tool.license) ? { copyrightNotice: tool.license } : {}),
+        ...(project.links.live ? { installUrl: project.links.live } : {}),
         ...(github ? { sameAs: github } : {}),
         ...(tool.screenshots?.length ? { screenshot: tool.screenshots.map((s) => absoluteUrl(s.src)) } : {}),
       },
@@ -130,7 +133,7 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
           <BackCrumb href="/#work" label="All projects" current="Tool" />
           <SectionHeader
             as="h1"
-            eyebrow={`Ahmed Emad Nasr // Open-source tool · ${project.platform} · ${project.year}`}
+            eyebrow={`Ahmed Emad Nasr // ${project.status === "live" ? "Live platform" : "Open-source tool"} · ${project.platform} · ${project.year}`}
             japanese={tool.japanese}
             titleA={project.title}
             titleB={tool.headline}
@@ -138,7 +141,20 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
             className="[&_h1]:[overflow-wrap:anywhere] [&_h1]:hyphens-auto"
             description={tool.about}
             aside={
-              github ? (
+              project.links.live ? (
+                <div className="flex flex-wrap gap-3">
+                  <a href={project.links.live} target="_blank" rel="noopener noreferrer" className={ctaPrimary}>
+                    Open the live site
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                  {github && (
+                    <a href={github} target="_blank" rel="noopener noreferrer" className={ctaSecondary}>
+                      <Github size={16} /> The code on GitHub
+                      <span className="sr-only"> (opens GitHub)</span>
+                    </a>
+                  )}
+                </div>
+              ) : github ? (
                 <a href={github} target="_blank" rel="noopener noreferrer" className={ctaPrimary}>
                   <Github size={16} /> The code on GitHub
                   <span className="sr-only"> (opens GitHub)</span>
