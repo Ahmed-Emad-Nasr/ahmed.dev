@@ -53,8 +53,9 @@ export const TOOL_PAGES: ToolPage[] = [
       "Consequences: missed or late attacks spawn follow-on alerts; containment stops them; unjustified containment costs points",
       "ITSM tickets with company SLAs, L2 escalation notes, a shift handover report and a major-incident war room",
       "Asset inventory (349-asset CMDB), 827 Alerting & Detection Strategies and a 30-risk register linked to the SOC",
-      "13,000+ practice questions, 202 packet captures and log files, badges, a timed capstone exam and a certificate",
-      "Instructor mode: shift packs with timed events and a group results table — no server needed",
+      "13,000+ practice questions, 234 packet captures and log files, badges, a timed capstone exam and a certificate",
+      "Training labs in the same workstation: a Query Lab (SPL, KQL, Sigma), 13 threat hunts, a DFIR lab, flashcards and a study plan",
+      "Password-protected instructor mode: shift packs with timed events and group analytics — no server needed",
     ],
     requirements: ["A modern browser — nothing to install", "To build it yourself: Node.js 22 and npm"],
     install: [
