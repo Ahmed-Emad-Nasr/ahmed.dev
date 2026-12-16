@@ -56,7 +56,7 @@ export default function DonationsCard() {
   if (!methods.length) return null;
 
   return (
-    <div className="mt-16 flex flex-col gap-4 md:mt-24">
+    <div id="donations" className="mt-16 flex scroll-mt-28 flex-col gap-4 md:mt-24">
       <FadeIn y={24} duration={0.7}>
         <Epigraph data={DONATIONS_EPIGRAPH} />
       </FadeIn>

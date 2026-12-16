@@ -59,4 +59,11 @@ export const DONATION_METHODS: DonationMethod[] = [
     value: "EngAhmedNasr",
     href: "https://paypal.me/EngAhmedNasr",
   },
+  {
+    id: "kofi",
+    label: "Ko-fi",
+    icon: "coffee",
+    value: "ko-fi.com/ahmedemadnasr",
+    href: "https://ko-fi.com/ahmedemadnasr",
+  },
 ];

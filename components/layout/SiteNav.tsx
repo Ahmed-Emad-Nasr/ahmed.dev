@@ -21,6 +21,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentProps } from "react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { SECTION_ADDED } from "@/lib/perf/schedule";
+import { lockScroll } from "@/lib/scroll";
 import {
   Menu,
   X,
@@ -33,14 +34,15 @@ import {
   GraduationCap,
   Handshake,
   Route,
+  Coffee,
 } from "lucide-react";
 
 /* Eight links, in page order. Every other section is one click away in the
    footer and the command palette (Ctrl+K). */
 const navItems = [
   { name: "Home", href: "#home", icon: Home },
-  { name: "Projects", href: "#work", icon: Code2 },
   { name: "Services", href: "#services", icon: Handshake },
+  { name: "Projects", href: "#work", icon: Code2 },
   { name: "Experience", href: "#experience", icon: Briefcase },
   /* Pages of their own (lib/routes.ts) */
   { name: "Blog", href: "/blog", icon: BookOpen },
@@ -54,6 +56,23 @@ const navItems = [
 function NavAnchor({ onHome, href, ...rest }: { onHome: boolean; href: string } & Omit<ComponentProps<"a">, "href">) {
   if (href.startsWith("/")) return <Link href={href} prefetch={false} {...rest} />;
   return onHome ? <a href={href} {...rest} /> : <Link href={`/${href}`} prefetch={false} {...rest} />;
+}
+
+/* The yellow "Buy me a coffee" button → the donations card (#donations).
+   No animations. Icon only where the bar is narrow. */
+function CoffeeButton({ onHome, onClick }: { onHome: boolean; onClick: () => void }) {
+  return (
+    <NavAnchor
+      onHome={onHome}
+      href="#donations"
+      onClick={onClick}
+      aria-label="Buy me a coffee"
+      className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#FFDD00] px-3 text-[13px] font-bold text-black hover:bg-[#F2D200]"
+    >
+      <Coffee size={18} strokeWidth={2} aria-hidden="true" />
+      <span className="hidden sm:inline lg:hidden xl:inline">Buy me a coffee</span>
+    </NavAnchor>
+  );
 }
 
 export default function SiteNav() {
@@ -99,14 +118,25 @@ export default function SiteNav() {
     };
   }, [onHome]);
 
+  /* While the menu is open: the page stands still (same counted lock as the
+     palette and terminal), Esc closes it, and so does widening the window to
+     the desktop bar (the menu is hidden there, so the page would stay locked) */
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    if (!isOpen) return;
+    lockScroll(true);
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    const onResize = () => {
+      if (desktop.matches) setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onResize);
     return () => {
-      document.body.style.overflow = "";
+      lockScroll(false);
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onResize);
     };
   }, [isOpen]);
 
@@ -138,7 +168,7 @@ export default function SiteNav() {
         </NavAnchor>
 
         {/* Desktop Menu — from 1024px */}
-        <div className="hidden lg:flex items-center gap-5 xl:gap-7">
+        <div className="hidden lg:flex items-center gap-5 2xl:gap-7">
           {navItems.map((item) => (
             <NavAnchor
               onHome={onHome}
@@ -162,6 +192,7 @@ export default function SiteNav() {
 
         {/* Mobile Toggle */}
         <div className="flex lg:hidden items-center gap-2">
+          <CoffeeButton onHome={onHome} onClick={() => setIsOpen(false)} />
           <ThemeToggle />
           <button
             type="button"
@@ -177,6 +208,7 @@ export default function SiteNav() {
 
         {/* Desktop theme toggle */}
         <div className="hidden lg:flex items-center gap-2">
+          <CoffeeButton onHome={onHome} onClick={() => setIsOpen(false)} />
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("sensei:palette"))}

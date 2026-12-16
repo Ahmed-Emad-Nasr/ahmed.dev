@@ -54,7 +54,7 @@ const pageOfSection = (id: string): string => SECTION_PAGE[id] ?? "/";
 /* The home page's sections (components/home/*) */
 const HOME_SECTIONS = new Set([
   "home", "services", "roles", "process", "work", "projects", "contributions", "tools", "uses",
-  "experience", "faq", "contact",
+  "experience", "faq", "contact", "donations",
 ]);
 
 /** The page of a KNOWN section or case card (#case-…), or null for any other id */
