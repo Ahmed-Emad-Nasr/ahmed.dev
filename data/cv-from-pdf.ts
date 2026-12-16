@@ -33,7 +33,7 @@ export interface CvFromPdf {
 }
 
 export const CV_FROM_PDF: CvFromPdf | null = {
-  "hash": "a503e5516a2e37a944c3d3825213ec14c26c002c0da03e70e3b77fb86d12e971",
+  "hash": "832fc73982ec2629ca1262e6e8e6847c6c401d3aa2841eaa5bb69736c4e40222",
   "read": "2026-12-15",
   "titleFirst": true,
   "sections": {
@@ -53,7 +53,7 @@ export const CV_FROM_PDF: CvFromPdf | null = {
     },
     "experience": [
       {
-        "title": "SOC Instructors Team Lead",
+        "title": "SOC Instructors Team Lead (Part-time)",
         "org": "Tips Hindawi",
         "place": "Cairo, Egypt (Hybrid)",
         "dates": "Nov 2026 – Present",
@@ -64,7 +64,7 @@ export const CV_FROM_PDF: CvFromPdf | null = {
         ]
       },
       {
-        "title": "Cybersecurity Instructor",
+        "title": "Cybersecurity Instructor (Part-time)",
         "org": "AMIT Learning",
         "place": "Cairo, Egypt",
         "dates": "Feb 2026 – Present",
@@ -144,7 +144,6 @@ export const CV_FROM_PDF: CvFromPdf | null = {
         "github": "https://github.com/Ahmed-Emad-Nasr/SOC-Environment",
         "demo": "https://youtube.com/playlist?list=PLO1VSSKnwZUgbiE0ev1TUr5wPI9kxxbgL&si=FJNJHU_l57ax-wWo",
         "points": [
-          "Authored a custom Wazuh rule, merged by maintainers into open-source SOC Fortress (**1.5k+** stars)",
           "Simulated **50+** attacks to validate detection rules; achieved **95%+** true positive rate across TTPs",
           "Built Python script to hash files, query threat intel & auto-quarantine malware, cutting triage time by **10%**"
         ]
@@ -195,27 +194,43 @@ export const CV_FROM_PDF: CvFromPdf | null = {
     "skills": [
       [
         "SIEM & Detection",
-        "Wazuh, Splunk, ELK Stack, Security Onion, Sysmon, Sigma, Alert Triage, IOC & Log Analysis"
+        "Wazuh, Splunk, ELK Stack, Security Onion, Sysmon"
       ],
       [
-        "Incident Response & Forensics",
-        "Incident Response, Threat Hunting, Malware Analysis, YARA, Volatility, Autopsy, PEStudio"
+        "Incident Response & Threat Detection",
+        "Security Monitoring, Incident Detection, Alert Triage, IOC Analysis, Log Analysis"
       ],
       [
         "Network Security",
-        "TCP/IP, IDS/IPS, Suricata, Zeek, Wireshark, Packet Analysis"
+        "TCP/IP, IDS/IPS, Suricata, Wireshark, Zeek, Packet Analysis"
       ],
       [
-        "GRC & Identity",
-        "ISO 27001, NIST CSF, NIST 800-53, NIST 800-61, PCI DSS, MITRE ATT&CK, IAM, PAM, RBAC"
+        "Identity & Access",
+        "IAM, PAM, RBAC, Access Control"
       ],
       [
-        "Scripting & Systems",
-        "Python, Bash, PowerShell, Regex, Linux, Windows, Windows Server"
+        "Malware & Forensics",
+        "YARA, Volatility, Autopsy, PEStudio"
+      ],
+      [
+        "Programming & Automation",
+        "Python, Bash, PowerShell, Regex"
+      ],
+      [
+        "Frameworks & Standards",
+        "MITRE ATT&CK, NIST CSF, NIST 800-61, NIST 800-53, ISO 27001, Cyber Kill Chain"
+      ],
+      [
+        "Operating Systems",
+        "Windows, Windows Server, Linux"
       ],
       [
         "Training & Leadership",
-        "Curriculum Design, Technical Instruction, Team Leadership, Communication, Problem Solving"
+        "Curriculum Design, Technical Instruction, Team Leadership, Mentoring, Interviewing & Hiring"
+      ],
+      [
+        "Soft Skills",
+        "Analytical Thinking, Problem Solving, Teamwork, Communication, Adaptability, Public Speaking, Time Management"
       ]
     ],
     "certifications": [
@@ -242,6 +257,21 @@ export const CV_FROM_PDF: CvFromPdf | null = {
       [
         "HCIA-Datacom V1.0 & HCCDA-Tech Essentials",
         "Huawei",
+        "2025"
+      ],
+      [
+        "SOC Level 1 & SOC Level 2 Learning Paths",
+        "TryHackMe",
+        "2025"
+      ],
+      [
+        "Malware Analysis Fundamentals",
+        "Mahara-Tech (ITI)",
+        "2025"
+      ],
+      [
+        "Cyber Threat Intelligence 101",
+        "arcX",
         "2025"
       ],
       [

@@ -8,6 +8,21 @@ import type { BlogYoutubeVideo } from "@/lib/shared";
 
 export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
   {
+    "videoId": "7xT_TPhBmeM",
+    "title": "What is YARA? Explained | YARA Rules Anatomy & Malware Detection 🔥",
+    "description": "**What is YARA? And how does it help security researchers detect malware?** In this video, we'll explore **YARA Rules** from the ground up and understand how malware analysts and threat researchers use YARA to identify and classify malicious files based on specific patterns and characteristics. We'll break down the anatomy of a YARA rule, understand its…",
+    "publishedAt": "2026-12-15",
+    "tags": [
+      "YARA",
+      "MalwareAnalysis",
+      "CyberSecurity",
+      "SOCAnalyst",
+      "ThreatHunting",
+      "BlueTeam"
+    ],
+    "auto": true
+  },
+  {
     "videoId": "wErA4asEIB0",
     "title": "What is a Sigma Rule? Explained | Sigma Rule Anatomy & Detection Engineering 🔥",
     "description": "**What is a Sigma Rule? And how does it actually work?** In this video, we'll break down **Sigma Rules** from the ground up and understand how they help SOC Analysts and Detection Engineers create platform-independent detection rules. We'll explore the anatomy of a Sigma Rule, understand its YAML structure, and examine how each field contributes to…",
@@ -236,7 +251,7 @@ export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
 /* Counter of the channel's uploads: +1 for every upload the feed shows that
    is not in YOUTUBE_COUNTED_IDS yet. scripts/sync-stats.mjs uses it only when
    it can't read YouTube's own number (data/live-stats.ts). */
-export const YOUTUBE_CHANNEL_VIDEOS = 96;
+export const YOUTUBE_CHANNEL_VIDEOS = 97;
 
 /* The uploads already counted in YOUTUBE_CHANNEL_VIDEOS */
 export const YOUTUBE_COUNTED_IDS: string[] = [
@@ -247,6 +262,7 @@ export const YOUTUBE_COUNTED_IDS: string[] = [
   "3v3jbpTspr4",
   "4-_XHZa2lVc",
   "73GtmZ294FM",
+  "7xT_TPhBmeM",
   "7zcUxR3GO-Y",
   "9JR1gbmuYrc",
   "9LHwl0FpuPM",
