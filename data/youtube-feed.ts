@@ -8,6 +8,101 @@ import type { BlogYoutubeVideo } from "@/lib/shared";
 
 export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
   {
+    "videoId": "0_6HYKemza8",
+    "title": "Solving Lab User ID controlled by request parameter",
+    "description": "Solving Lab User ID controlled by request parameter — a video from the 0x3omda YouTube channel.",
+    "publishedAt": "2026-12-17",
+    "tags": [
+      "Cybersecurity"
+    ],
+    "auto": true
+  },
+  {
+    "videoId": "BFBUEseCS1s",
+    "title": "solving JWT authentication bypass via unverified signature",
+    "description": "solving JWT authentication bypass via unverified signature — a video from the 0x3omda YouTube channel.",
+    "publishedAt": "2026-12-17",
+    "tags": [
+      "Cybersecurity"
+    ],
+    "auto": true
+  },
+  {
+    "videoId": "dOrSo5kF08c",
+    "title": "Solving Lab User ID controlled by request parameter, with unpredictable user IDs",
+    "description": "Solving Lab User ID controlled by request parameter, with unpredictable user IDs — a video from the 0x3omda YouTube channel.",
+    "publishedAt": "2026-12-17",
+    "tags": [
+      "Cybersecurity"
+    ],
+    "auto": true
+  },
+  {
+    "videoId": "IruLuJgVeZg",
+    "title": "Solving Lab Unprotected admin functionality",
+    "description": "Solving Lab Unprotected admin functionality — a video from the 0x3omda YouTube channel.",
+    "publishedAt": "2026-12-17",
+    "tags": [
+      "Cybersecurity"
+    ],
+    "auto": true
+  },
+  {
+    "videoId": "lc7nwHDUxWs",
+    "title": "Solving Lab Unprotected admin functionality with unpredictable URL",
+    "description": "Solving Lab Unprotected admin functionality with unpredictable URL — a video from the 0x3omda YouTube channel.",
+    "publishedAt": "2026-12-17",
+    "tags": [
+      "Cybersecurity"
+    ],
+    "auto": true
+  },
+  {
+    "videoId": "P6ZbUQMcOrM",
+    "title": "Solving Lab User ID controlled by request parameter with data leakage in redirect",
+    "description": "Solving Lab User ID controlled by request parameter with data leakage in redirect — a video from the 0x3omda YouTube channel.",
+    "publishedAt": "2026-12-17",
+    "tags": [
+      "Cybersecurity"
+    ],
+    "auto": true
+  },
+  {
+    "videoId": "UVSbxBPrBHk",
+    "title": "Solving Lab JWT authentication bypass via flawed signature verification",
+    "description": "Solving Lab JWT authentication bypass via flawed signature verification — a video from the 0x3omda YouTube channel.",
+    "publishedAt": "2026-12-17",
+    "tags": [
+      "Cybersecurity"
+    ],
+    "auto": true
+  },
+  {
+    "videoId": "v5NCV669RHQ",
+    "title": "Solving Lab User ID controlled by request parameter with password disclosure",
+    "description": "Solving Lab User ID controlled by request parameter with password disclosure — a video from the 0x3omda YouTube channel.",
+    "publishedAt": "2026-12-17",
+    "tags": [
+      "Cybersecurity"
+    ],
+    "auto": true
+  },
+  {
+    "videoId": "7xT_TPhBmeM",
+    "title": "What is YARA? Explained | YARA Rules Anatomy & Malware Detection 🔥",
+    "description": "**What is YARA? And how does it help security researchers detect malware?** In this video, we'll explore **YARA Rules** from the ground up and understand how malware analysts and threat researchers use YARA to identify and classify malicious files based on specific patterns and characteristics. We'll break down the anatomy of a YARA rule, understand its…",
+    "publishedAt": "2026-12-15",
+    "tags": [
+      "YARA",
+      "MalwareAnalysis",
+      "CyberSecurity",
+      "SOCAnalyst",
+      "ThreatHunting",
+      "BlueTeam"
+    ],
+    "auto": true
+  },
+  {
     "videoId": "wErA4asEIB0",
     "title": "What is a Sigma Rule? Explained | Sigma Rule Anatomy & Detection Engineering 🔥",
     "description": "**What is a Sigma Rule? And how does it actually work?** In this video, we'll break down **Sigma Rules** from the ground up and understand how they help SOC Analysts and Detection Engineers create platform-independent detection rules. We'll explore the anatomy of a Sigma Rule, understand its YAML structure, and examine how each field contributes to…",
@@ -236,10 +331,11 @@ export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
 /* Counter of the channel's uploads: +1 for every upload the feed shows that
    is not in YOUTUBE_COUNTED_IDS yet. scripts/sync-stats.mjs uses it only when
    it can't read YouTube's own number (data/live-stats.ts). */
-export const YOUTUBE_CHANNEL_VIDEOS = 96;
+export const YOUTUBE_CHANNEL_VIDEOS = 105;
 
 /* The uploads already counted in YOUTUBE_CHANNEL_VIDEOS */
 export const YOUTUBE_COUNTED_IDS: string[] = [
+  "0_6HYKemza8",
   "14n9wzcK8xQ",
   "1VM05WrTkJ0",
   "1unn5GpIO28",
@@ -247,10 +343,12 @@ export const YOUTUBE_COUNTED_IDS: string[] = [
   "3v3jbpTspr4",
   "4-_XHZa2lVc",
   "73GtmZ294FM",
+  "7xT_TPhBmeM",
   "7zcUxR3GO-Y",
   "9JR1gbmuYrc",
   "9LHwl0FpuPM",
   "AUz6clXvwxw",
+  "BFBUEseCS1s",
   "BV_9GnuWNnM",
   "CTuNtbM7tW8",
   "EF5pQLGsi38",
@@ -260,12 +358,15 @@ export const YOUTUBE_COUNTED_IDS: string[] = [
   "GhzG0_IJqJY",
   "GwPbuYulV1U",
   "IfcbN66k9u8",
+  "IruLuJgVeZg",
   "J8MNgB-5rMo",
   "JgMC1NAFNVw",
+  "P6ZbUQMcOrM",
   "PEeh_0QBjmc",
   "Rk3MaVVwUqE",
   "SGpeYjpzllk",
   "TBvsqnrhxVk",
+  "UVSbxBPrBHk",
   "Vj8lynVzv2k",
   "XJ9KbMSEqGY",
   "Z0Yxk6wqCqM",
@@ -274,17 +375,20 @@ export const YOUTUBE_COUNTED_IDS: string[] = [
   "_NHM4bJwVIg",
   "b0NHiO0o54Q",
   "d2eWKWp6cnQ",
+  "dOrSo5kF08c",
   "dZs_U8MMV2Q",
   "dx01wXjvTBk",
   "ggD8ON2KZF4",
   "kiPXdvAES1Y",
   "kqiEPkRI-fY",
+  "lc7nwHDUxWs",
   "lrCpQbxw-9o",
   "mvslufknlJ4",
   "orw_kiHZvhU",
   "rVp-u3mRKho",
   "sWptomUQ1uo",
   "u_hezaAwnmM",
+  "v5NCV669RHQ",
   "vqg_xMdD96E",
   "wErA4asEIB0",
   "wf-MPMkr2p8",
