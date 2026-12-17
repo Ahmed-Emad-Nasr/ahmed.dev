@@ -63,10 +63,13 @@ export default function StudentFeedback({ copy = COPY_EN }: { copy?: FeedbackCop
                   <Quote size={18} className="mb-3 text-primary/40" aria-hidden="true" />
                   <QuoteText t={t} />
                   {t.screenshot && (
-                    <a href={normalizePublicHref(t.screenshot.src)} target="_blank" rel="noopener noreferrer" className="mt-4 block border border-foreground/10">
+                    <details className="mt-4">
+                    <summary className="cursor-pointer py-2 font-mono text-xs text-foreground/70">Show screenshot</summary>
+                    <a href={normalizePublicHref(t.screenshot.src)} target="_blank" rel="noopener noreferrer" className="block border border-foreground/10">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={normalizePublicHref(t.screenshot.src)} width={t.screenshot.width} height={t.screenshot.height} alt="Screenshot of this student's message" loading="lazy" className="w-full h-auto" />
                     </a>
+                    </details>
                   )}
                   <figcaption className="mt-5 font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-foreground/60">
                     {/* English captions keep their order on the Arabic page */}
