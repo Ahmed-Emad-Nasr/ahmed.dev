@@ -61,6 +61,12 @@ export default function StudentFeedback({ copy = COPY_EN }: { copy?: FeedbackCop
                 <figure className="relative border border-foreground/10 bg-surface/40 p-6 hover:border-primary/40 transition-colors duration-300">
                   <Quote size={18} className="mb-3 text-primary/40" aria-hidden="true" />
                   <QuoteText t={t} />
+                  {t.screenshot && (
+                    <a href={t.screenshot.src} target="_blank" rel="noopener noreferrer" className="mt-4 block border border-foreground/10">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={t.screenshot.src} width={t.screenshot.width} height={t.screenshot.height} alt="Screenshot of this student's message" loading="lazy" className="w-full h-auto" />
+                    </a>
+                  )}
                   <figcaption className="mt-5 font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-foreground/60">
                     {/* English captions keep their order on the Arabic page */}
                     <bdi lang="en">{t.author} — {t.source}</bdi>

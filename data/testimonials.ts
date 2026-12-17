@@ -26,6 +26,8 @@ export type Testimonial = {
   source: string;
   lang?: "en" | "ar";
   date?: string;
+  /** A screenshot of the message (names and numbers cut out), under public/ */
+  screenshot?: { src: string; width: number; height: number };
 };
 
 export const RECOMMENDATIONS: readonly Testimonial[] = [
@@ -49,6 +51,14 @@ export const RECOMMENDATIONS: readonly Testimonial[] = [
    fill top to bottom, so a long quote next to short ones keeps them even.
    Re-check the wall's column heights after adding one. */
 export const STUDENT_FEEDBACK: readonly Testimonial[] = [
+  {
+    author: "Student",
+    source: "Cybersecurity course · AMIT",
+    lang: "ar",
+    screenshot: { src: "/assets/feedback/amit-student-note.webp", width: 749, height: 212 },
+    quote:
+      "السلام عليكم يا بشمهندس، إزي حضرتك؟ يارب تكون بخير وكل حاجة تكون تمام\nبجد حابب أشكر حضرتك على الفترة اللي قضيناها مع بعض في الكورس. كانت فترة جميلة جدًا واتعلمنا فيها منك حاجات كتير، مش بس في السايبر سيكيورتي، لكن كمان استفدنا من خبرتك وطريقة شرحك وتعاملك معانا.\nوحقيقي حضرتك مقصرتش معانا في أي حاجة، وكنت دايمًا بتساعدنا وتجاوب على كل أسئلتنا، وده شيء أنا مقدّره جدًا.\nربنا يكتبلك دايمًا التوفيق والنجاح، ويوفقك وتوصل لأعلى المناصب، لأن حضرتك بجد تستاهل كل خير\nوشكرًا ليك على كل حاجة قدمتها لينا، وإن شاء الله نفضل دايمًا فاكرين حضرتك بكل خير.",
+  },
   {
     author: "Student",
     source: "Cybersecurity (SOC) course · AMIT",
