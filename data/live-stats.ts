@@ -38,8 +38,8 @@ export interface LiveStats {
 export const LIVE_STATS: LiveStats = {
   "checked": "2026-12-17",
   "youtube": {
-    "subscribers": 641,
-    "views": 44427,
+    "subscribers": 642,
+    "views": 44478,
     "videos": 105
   },
   "playlists": [
@@ -71,7 +71,7 @@ export const LIVE_STATS: LiveStats = {
       "id": "PLcw8B9lEwARs",
       "title": "Enterprise Vulnerability Assessment & Attack Lifecycle Simulation",
       "description": "penetration testing And Threat Emulation Training , Enterprise Vulnerability Assessment & Attack Lifecycle Simulation Project",
-      "count": 18
+      "count": 34
     },
     {
       "id": "PLO1VSSKnwZUgGaiDZXU-mKuh8CUZx-gAd",
@@ -83,13 +83,7 @@ export const LIVE_STATS: LiveStats = {
       "id": "PLO1VSSKnwZUgbiE0ev1TUr5wPI9kxxbgL",
       "title": "Wazuh.",
       "description": "",
-      "count": 14
-    },
-    {
-      "id": "PLO1VSSKnwZUgdrITjagQD0mikt6Xk64yX",
-      "title": "Wazuh Threat Emulation",
-      "description": "Depi Project & All Proof Of Concept Of Wazuh. and Threat Emulation",
-      "count": 16
+      "count": 30
     }
   ],
   "tryhackme": {
