@@ -41,7 +41,7 @@ import {
 } from "@/data/gallery-photos";
 import { markLoaded, normalizePublicHref } from "@/lib/shared";
 import { CardEffects, TiltCard } from "@/components/ui/Motion";
-import { KanjiWatermark, filterTab } from "@/components/ui/kit";
+import { filterTab } from "@/components/ui/kit";
 import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
 import { preloadable } from "@/lib/perf/lazy";
@@ -146,7 +146,6 @@ export default function ArtGallery({
       aria-labelledby="art-title"
       className="relative pt-8 md:pt-12 pb-24 md:pb-32 px-6 md:px-20 bg-background overflow-hidden"
     >
-      <KanjiWatermark chars="芸術創造" side="left" />
       <Suspense fallback={null}>
         <LegacyCertParam legacy={legacyCerts} />
       </Suspense>

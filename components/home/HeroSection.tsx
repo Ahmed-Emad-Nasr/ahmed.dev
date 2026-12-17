@@ -91,26 +91,6 @@ export default function HeroSection({
       id="home"
       className="relative min-h-screen flex items-center px-6 overflow-hidden pt-28 pb-24 bg-background"
     >
-      {/* ─── Background Japanese watermark ─── */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div
-          className="japanese-bg absolute right-10 top-1/2 -translate-y-1/2 flex gap-12 text-foreground/[0.03] font-black text-[10vw] select-none pointer-events-none z-0 leading-none"
-          role="img"
-        >
-          <div className="vertical-text">
-            <span>ア</span>
-            <span>ナ</span>
-            <span>リ</span>
-            <span>ス</span>
-            <span>ト</span>
-          </div>
-          <div className="vertical-text">
-            <span>村</span>
-            <span>長</span>
-          </div>
-        </div>
-      </div>
-
       {/* ─── Flow ─── */}
       <div className="hero-content relative z-10 w-full max-w-[90rem] mx-auto flex flex-col items-start">
         {/* Badge */}
@@ -132,7 +112,7 @@ export default function HeroSection({
                 (about 8.3 times the font size wide) always fits on ONE line:
                 phones → screen width; md → screen minus portrait, gap and indent;
                 lg → the same inside the 90rem column, capped at the old 8rem (9xl). */}
-            <h1 className="font-display text-[min(3.75rem,calc((100vw-3rem)/8.3))] md:text-[calc((100vw-24.75rem)/8.3)] lg:text-[min(8rem,calc((min(100vw,93rem)-29.5rem)/8.3))] font-black leading-[0.85] tracking-tighter uppercase">
+            <h1 className="neon-title font-display text-[min(3.75rem,calc((100vw-3rem)/8.3))] md:text-[calc((100vw-24.75rem)/8.3)] lg:text-[min(8rem,calc((min(100vw,93rem)-29.5rem)/8.3))] font-black leading-[0.85] tracking-tighter uppercase">
               <span className="block text-foreground">Ahmed</span>
               {/* The space keeps the text "Ahmed Emad Nasr" (not "AhmedEmad")
                   for search engines and screen readers; the lines are blocks */}{" "}

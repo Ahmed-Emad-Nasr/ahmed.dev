@@ -24,7 +24,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import { Youtube } from "@/components/ui/BrandIcons";
 import { formatDate, markLoaded, YOUTUBE_CHANNEL_URL } from "@/lib/shared";
 import type { BlogMedia, LibraryCounts } from "@/lib/library-data";
-import { KanjiWatermark, btnOutline } from "@/components/ui/kit";
+import { btnOutline } from "@/components/ui/kit";
 import CounterChip from "@/components/ui/CounterChip";
 import FadeIn from "@/components/ui/FadeIn";
 
@@ -110,7 +110,6 @@ export default function MediaSections({ counts, media }: { counts: LibraryCounts
 
       {/* YouTube hub */}
       <section id="youtube" className="relative py-24 md:py-32 overflow-hidden" aria-label="YouTube hub">
-        <KanjiWatermark chars="動画" side="right" />
         <div className="relative z-10">
           <SectionHeader
             eyebrow="Videos // Watch & learn"

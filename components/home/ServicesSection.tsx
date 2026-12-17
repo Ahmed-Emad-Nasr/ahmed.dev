@@ -28,6 +28,7 @@
  * sent to the browser.
  */
 
+import CornerMarks from "@/components/ui/CornerMarks";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -45,7 +46,6 @@ import { caseEvidenceLibrary } from "@/data/cases";
 import { CV_PDF_HREF, caseKindOf, normalizePublicHref, sizeFor } from "@/lib/shared";
 import FadeIn from "@/components/ui/FadeIn";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { KanjiWatermark } from "@/components/ui/kit";
 import { SERVICES, type Service } from "@/data/services";
 import { PROFILE } from "@/data/profile";
 
@@ -256,7 +256,6 @@ export function ServicesSection() {
       <span id="roles" className="absolute top-0" aria-hidden="true" />
       {/* … and old links to #process (Risk to Response, removed) */}
       <span id="process" className="absolute top-0" aria-hidden="true" />
-      <KanjiWatermark chars="役務" side="left" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader
@@ -277,6 +276,7 @@ export function ServicesSection() {
             <FadeIn y={36} duration={0.7} delay={idx * 0.1} key={r.id}>
               <TiltCard className="group spotlight spotlight-blue relative h-full flex flex-col bg-surface/60 border border-foreground/5 p-7 hover:border-tertiary/40 transition-colors duration-300 overflow-hidden">
                 <CardEffects index={idx + 1} tone="blue" topLine />
+                <CornerMarks />
                 <div className="flex items-center justify-between mb-4">
                   <div className="p-2.5 bg-tertiary/10 border border-tertiary/30">
                     <Icon

@@ -19,7 +19,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, RotateCcw, Siren, X } from "lucide-react";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { KanjiWatermark } from "@/components/ui/kit";
 
 const ALERT = [
   ["rule", "SOC336 – Windows OLE ZeroClick RCE Exploitation Detected"],
@@ -104,7 +103,6 @@ export default function TriageChallenge() {
 
   return (
     <section id="triage" aria-label="Triage challenge" className="relative py-24 md:py-32 px-6 md:px-20 bg-background overflow-hidden">
-      <KanjiWatermark chars="当番" side="left" />
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader
           eyebrow="Triage // Try a real alert"

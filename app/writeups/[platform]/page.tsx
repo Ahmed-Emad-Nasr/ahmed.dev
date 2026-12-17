@@ -19,7 +19,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
 import FadeIn from "@/components/ui/FadeIn";
 import CaseLinkGrid from "@/components/blog/CaseLinkGrid";
-import { KanjiWatermark, btnOutline, chipNeutral } from "@/components/ui/kit";
+import { btnOutline, chipNeutral } from "@/components/ui/kit";
 import {
   PLATFORM_PAGES,
   casesForPlatform,
@@ -117,7 +117,6 @@ export default async function PlatformWriteupsPage({ params }: { params: Promise
     <PageShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       <section className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
-        <KanjiWatermark chars={page.japanese} side="right" />
         <div className="max-w-7xl mx-auto relative z-10">
           <BackCrumb href="/blog" label="All cases" current="Write-ups" />
           <SectionHeader

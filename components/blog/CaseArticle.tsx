@@ -55,7 +55,7 @@ import {
   ctaPrimary,
   ctaSecondary,
   Chapter,
-  KanjiWatermark,
+  
 } from "@/components/ui/kit";
 import { preloadable } from "@/lib/perf/lazy";
 import FadeIn from "@/components/ui/FadeIn";
@@ -258,7 +258,6 @@ export default function CaseArticle({
       id="case-body"
       className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden"
     >
-      <KanjiWatermark chars="報告書" side="right" />
 
       <div className="max-w-5xl mx-auto relative z-10">
         {/* Breadcrumb */}

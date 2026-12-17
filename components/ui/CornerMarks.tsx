@@ -5,7 +5,7 @@
  */
 
 export default function CornerMarks() {
-  const mark = "pointer-events-none absolute h-3 w-3 border-primary/60";
+  const mark = "pointer-events-none absolute h-3 w-3 border-primary/60 dark:border-[#ff2bd6]";
   return (
     <>
       <span aria-hidden="true" className={`${mark} -left-px -top-px border-l-2 border-t-2`} />

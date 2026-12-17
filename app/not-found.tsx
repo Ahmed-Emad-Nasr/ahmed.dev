@@ -17,7 +17,7 @@ import { CV_PDF_HREF, normalizePublicHref } from "@/lib/shared";
 import { BookOpen, Briefcase, Code2, Crosshair, FileText, FolderSearch, GraduationCap, Handshake, Home, Images, Mail, PlayCircle, Users } from "lucide-react";
 import PageShell from "@/components/layout/StatusShell";
 import {
-  KanjiWatermark, ctaPrimary, ctaSecondary,
+  ctaPrimary, ctaSecondary,
   statusActions, statusCode, statusInner, statusLede, statusPage, statusReport, statusTitle,
 } from "@/components/ui/kit";
 
@@ -57,13 +57,13 @@ export default function NotFound() {
   return (
     <PageShell>
       <section className={statusPage}>
-        <KanjiWatermark chars="迷子" side="right" />
         <div className={statusInner}>
           <div className="flex items-center gap-4 mb-2">
             <div className="w-12 h-[2px] bg-primary" aria-hidden="true" />
             <span className="text-primary-ink text-[0.6875rem] font-mono font-bold tracking-[0.35em] uppercase">Page not found</span>
           </div>
           <p className={statusCode} aria-hidden="true">404</p>
+          <p className="font-mono text-[0.6875rem] font-bold uppercase tracking-[0.3em] text-tertiary" aria-hidden="true">ERR 404 // SIGNAL LOST</p>
 
           <h1 className={statusTitle}>This page doesn&apos;t <span className="text-primary italic">exist.</span></h1>
           <p className={statusLede}>

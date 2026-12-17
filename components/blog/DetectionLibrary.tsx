@@ -15,7 +15,7 @@ import ShowMore from "@/components/ui/ShowMore";
 import Link from "next/link";
 import { ArrowUpRight, Radar } from "lucide-react";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { KanjiWatermark, PlainNotes } from "@/components/ui/kit";
+import { PlainNotes } from "@/components/ui/kit";
 import CounterChip from "@/components/ui/CounterChip";
 import { detectionRules, RULE_GROUP_LABEL } from "@/data/detection-rules";
 import FadeIn from "@/components/ui/FadeIn";
@@ -33,7 +33,6 @@ export default function DetectionLibrary() {
 
   return (
     <section id="detections" aria-label="Detection library" className="relative py-24 md:py-32 px-6 md:px-20 bg-background overflow-hidden">
-      <KanjiWatermark chars="検知" side="right" />
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader
           eyebrow="Detection // My alarm rules"

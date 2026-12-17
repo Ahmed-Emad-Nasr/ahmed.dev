@@ -13,7 +13,6 @@ import FadeIn from "@/components/ui/FadeIn";
 import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
 import ShowMore from "@/components/ui/ShowMore";
-import { KanjiWatermark } from "@/components/ui/kit";
 import QuoteText from "@/components/ui/QuoteText";
 import { STUDENT_FEEDBACK } from "@/data/testimonials";
 
@@ -42,7 +41,6 @@ export default function StudentFeedback({ copy = COPY_EN }: { copy?: FeedbackCop
       aria-labelledby="student-feedback-title"
       className="relative py-24 md:py-32 px-6 md:px-20 bg-background overflow-hidden"
     >
-      <KanjiWatermark chars="受講生" side="right" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader

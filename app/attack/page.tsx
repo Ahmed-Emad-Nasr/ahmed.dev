@@ -15,7 +15,6 @@ import BackCrumb from "@/components/layout/BackCrumb";
 import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
 import FadeIn from "@/components/ui/FadeIn";
-import { KanjiWatermark } from "@/components/ui/kit";
 import { ATTACK_TECHNIQUES } from "@/lib/collections";
 import { caseAttackMapping } from "@/data/attack";
 import { absoluteUrl } from "@/lib/site";
@@ -78,7 +77,6 @@ export default function AttackPage() {
     <PageShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
       <section className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
-        <KanjiWatermark chars="戦術" side="right" />
         <div className="max-w-7xl mx-auto relative z-10">
           <BackCrumb href="/blog" label="All cases" current="MITRE ATT&CK" />
           <SectionHeader

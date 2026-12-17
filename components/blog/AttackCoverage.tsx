@@ -20,7 +20,6 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import FadeIn from "@/components/ui/FadeIn";
 import HeatReveal from "@/components/blog/HeatReveal";
-import { KanjiWatermark } from "@/components/ui/kit";
 import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
 import type { AttackCoverageData } from "@/lib/library-data";
@@ -154,7 +153,6 @@ export default function AttackCoverage({ coverage }: { coverage: AttackCoverageD
     >
       {/* Tiles fill with their heat as they scroll into view (once) */}
       <HeatReveal />
-      <KanjiWatermark chars="網羅" side="left" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* ─── Header: same layout as every other section ─── */}

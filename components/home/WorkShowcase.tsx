@@ -25,6 +25,7 @@
 import { useState } from "react";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ShowMore from "@/components/ui/ShowMore";
+import CornerMarks from "@/components/ui/CornerMarks";
 import type { WorkItem, WorkType } from "@/data/types";
 import {
   ExternalLink,
@@ -42,7 +43,6 @@ import Link from "next/link";
 import { Github } from "@/components/ui/BrandIcons";
 import { CardEffects, TiltCard } from "@/components/ui/Motion";
 import FadeIn from "@/components/ui/FadeIn";
-import { KanjiWatermark } from "@/components/ui/kit";
 import { BrandGlyph } from "@/components/ui/OrgLogo";
 
 /* The filter buttons, in order. id must be a WorkType (or "all"). */
@@ -82,7 +82,6 @@ export default function WorkShowcase({
     >
       {/* Old links to #projects (the Open Source section, now part of these cards) land here */}
       <span id="projects" className="absolute top-0" aria-hidden="true" />
-      <KanjiWatermark chars="仕事" side="right" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader
@@ -124,6 +123,7 @@ export default function WorkShowcase({
               <FadeIn y={32} duration={0.7} delay={(idx % 2) * 0.1} key={w.id}>
                 <TiltCard className="spotlight group relative bg-surface/60 border border-foreground/5 p-8 hover:border-primary/40 transition-colors duration-300 flex flex-col h-full">
                   <CardEffects index={idx + 1} />
+                  <CornerMarks />
                   <div className="flex items-start justify-between gap-4 mb-5">
                     <div className="flex items-center gap-3">
                       <div className="p-2.5 bg-foreground/5 border border-foreground/10">

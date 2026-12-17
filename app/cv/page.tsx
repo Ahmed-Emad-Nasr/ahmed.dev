@@ -15,7 +15,7 @@ import { BriefcaseBusiness, Download, ExternalLink, Mail, Phone } from "lucide-r
 import FadeIn from "@/components/ui/FadeIn";
 import PageShell from "@/components/layout/PageShell";
 import { Github, Linkedin } from "@/components/ui/BrandIcons";
-import { KanjiWatermark, btnOutline, btnPrimary } from "@/components/ui/kit";
+import { btnOutline, btnPrimary } from "@/components/ui/kit";
 import { CV } from "@/data/cv";
 import { normalizePublicHref, X_HANDLE } from "@/lib/shared";
 import { absoluteUrl } from "@/lib/site";
@@ -145,7 +145,6 @@ export default function CvPage() {
     <PageShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
       <article className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
-        <KanjiWatermark chars="履歴" side="right" />
 
         <div className="max-w-4xl mx-auto relative z-10">
           {/* ─── Header ─── */}

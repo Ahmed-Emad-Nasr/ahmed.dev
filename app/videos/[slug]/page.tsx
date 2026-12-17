@@ -19,7 +19,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink, FileText, PlayCircle } from "lucide-react";
 import PageShell from "@/components/layout/PageShell";
 import { Youtube } from "@/components/ui/BrandIcons";
-import { KanjiWatermark, btnOutline, btnPrimary } from "@/components/ui/kit";
+import { btnOutline, btnPrimary } from "@/components/ui/kit";
 import { caseEvidenceLibrary } from "@/data/cases";
 import { SITE_VIDEOS, relatedVideos, uploadDate, videoBySlug, videoPath, videoUrl } from "@/lib/videos";
 import { absoluteUrl, caseUrl, summarize } from "@/lib/site";
@@ -140,7 +140,6 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
     <PageShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       <article className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
-        <KanjiWatermark chars="動画" side="right" />
 
         <div className="max-w-5xl mx-auto relative z-10">
           {/* Breadcrumb */}

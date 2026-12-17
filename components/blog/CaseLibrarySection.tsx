@@ -42,7 +42,6 @@ import type { LibraryData } from "@/lib/library-data";
 import { scrollToHash } from "@/lib/perf/jump";
 import CaseCard from "@/components/blog/CaseCard";
 import CaseList from "@/components/blog/CaseList";
-import { KanjiWatermark } from "@/components/ui/kit";
 import CounterChip from "@/components/ui/CounterChip";
 
 const MediaSections = dynamic(() => import("@/components/blog/MediaSections"));
@@ -258,7 +257,6 @@ export default function CaseLibrarySection({ data }: { data: LibraryData }) {
   return (
     <>
       <section id="cases" className="relative py-24 md:py-32 px-6 md:px-20 bg-background overflow-hidden" aria-label="Case library">
-        <KanjiWatermark chars="事件簿" side="right" />
         <div className="max-w-7xl mx-auto relative z-10">
           <SectionHeader
             eyebrow="Case Library // The evidence"

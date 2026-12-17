@@ -19,7 +19,7 @@ import BackCrumb from "@/components/layout/BackCrumb";
 import SectionHeader from "@/components/ui/SectionHeader";
 import FadeIn from "@/components/ui/FadeIn";
 import { Github } from "@/components/ui/BrandIcons";
-import { KanjiWatermark, btnOutline, cardSurface, chipNeutral, ctaPrimary, ctaSecondary } from "@/components/ui/kit";
+import { btnOutline, cardSurface, chipNeutral, ctaPrimary, ctaSecondary } from "@/components/ui/kit";
 import { PORTFOLIO_DATA } from "@/data/portfolio-data";
 import { TOOL_PAGES, toolPageById } from "@/data/tools";
 import { normalizePublicHref } from "@/lib/shared";
@@ -128,7 +128,6 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
     <PageShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       <article className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
-        <KanjiWatermark chars={tool.japanese} side="right" />
         <div className="max-w-6xl mx-auto relative z-10">
           <BackCrumb href="/#work" label="All projects" current="Tool" />
           <SectionHeader

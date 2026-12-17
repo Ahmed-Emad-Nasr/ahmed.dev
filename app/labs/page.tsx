@@ -19,7 +19,6 @@ import PageShell from "@/components/layout/PageShell";
 import PageEffects from "@/lib/perf/PageEffects";
 import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
-import { KanjiWatermark } from "@/components/ui/kit";
 import LabSection from "@/components/labs/LabSection";
 import { LABS, LAB_TOOL_COUNT } from "@/data/labs";
 import { absoluteUrl } from "@/lib/site";
@@ -82,7 +81,6 @@ export default function LabsPage() {
 
       <section id="labs" aria-labelledby="labs-title" className="relative px-6 md:px-20 pt-36 md:pt-44 pb-4 overflow-hidden">
         {/* 道場 — the training hall */}
-        <KanjiWatermark chars="道場" side="right" />
         <div className="max-w-7xl mx-auto relative z-10">
           <SectionHeader
             id="labs-title"

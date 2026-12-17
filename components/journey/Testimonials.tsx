@@ -21,7 +21,7 @@ import FadeIn from "@/components/ui/FadeIn";
 import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
 import Link from "next/link";
-import { KanjiWatermark, cardSurface } from "@/components/ui/kit";
+import { cardSurface } from "@/components/ui/kit";
 import { Linkedin } from "@/components/ui/BrandIcons";
 import QuoteText from "@/components/ui/QuoteText";
 import { LINKEDIN_RECOMMENDATIONS_URL, RECOMMENDATIONS, STUDENT_FEEDBACK } from "@/data/testimonials";
@@ -39,7 +39,6 @@ export default function Testimonials() {
       aria-labelledby="testimonials-title"
       className="relative py-24 md:py-32 px-6 md:px-20 bg-background overflow-hidden"
     >
-      <KanjiWatermark chars="推薦" side="right" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader

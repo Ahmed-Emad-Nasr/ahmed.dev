@@ -30,7 +30,7 @@ import { CERTS_EN, type CertificatesCopy } from "@/data/certificates-copy";
 import { markLoaded, normalizePublicHref, sizeFor } from "@/lib/shared";
 import { preloadable } from "@/lib/perf/lazy";
 import { CardEffects, TiltCard } from "@/components/ui/Motion";
-import { KanjiWatermark, filterTab } from "@/components/ui/kit";
+import { filterTab } from "@/components/ui/kit";
 import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
 import FadeIn from "@/components/ui/FadeIn";
@@ -84,7 +84,6 @@ export default function CertificateList({ copy = CERTS_EN, sizes = {} }: Props) 
       aria-labelledby="certificates-title"
       className="relative pt-8 md:pt-12 pb-24 md:pb-32 px-6 md:px-20 bg-background overflow-hidden"
     >
-      <KanjiWatermark chars="証明書" side="left" />
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader
           id="certificates-title"

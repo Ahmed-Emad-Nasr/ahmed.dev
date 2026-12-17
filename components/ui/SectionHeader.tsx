@@ -101,7 +101,7 @@ export default function SectionHeader({
           </div>
         ) : null}
 
-        <Heading id={id} className={`font-display font-black tracking-tighter uppercase ${titleSize}`} style={fit}>
+        <Heading id={id} className={`neon-title font-display font-black tracking-tighter uppercase ${titleSize}`} style={fit}>
           <span className="text-foreground">{titleA}</span> <br />
           <span className={`${titleBClassName} italic`}>{titleB}</span>
         </Heading>

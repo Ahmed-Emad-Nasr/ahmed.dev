@@ -25,7 +25,7 @@ import FadeIn from "@/components/ui/FadeIn";
 import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
 import OrgLogo from "@/components/ui/OrgLogo";
-import { KanjiWatermark, btnOutline, cardSurface, chipNeutral, chipTertiary, ctaPrimary } from "@/components/ui/kit";
+import { btnOutline, cardSurface, chipNeutral, chipTertiary, ctaPrimary } from "@/components/ui/kit";
 import { TEACHING_EN, type TeachingContent } from "@/data/teaching";
 import { PROFILE } from "@/data/profile";
 import { sizeFor } from "@/lib/shared";
@@ -45,7 +45,6 @@ export default function TeachingSection({ content = TEACHING_EN }: { content?: T
       aria-labelledby="teaching-title"
       className="relative py-24 md:py-32 px-6 md:px-20 bg-background overflow-hidden"
     >
-      <KanjiWatermark chars="指導" side="left" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader

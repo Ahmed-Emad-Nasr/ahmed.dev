@@ -13,7 +13,6 @@ import OrgLogo from "@/components/ui/OrgLogo";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ExperienceReveal from "@/components/home/ExperienceReveal";
 import ShowMore from "@/components/ui/ShowMore";
-import { KanjiWatermark } from "@/components/ui/kit";
 import { sizeFor } from "@/lib/shared";
 
 /*
@@ -38,7 +37,6 @@ import { sizeFor } from "@/lib/shared";
 export default function ExperienceTimeline() {
   return (
     <section className="relative py-24 md:py-32 px-6 md:px-20 bg-background overflow-hidden">
-      <KanjiWatermark chars="職歴経験" side="right" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader

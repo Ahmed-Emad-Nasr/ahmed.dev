@@ -20,7 +20,7 @@ import BackCrumb from "@/components/layout/BackCrumb";
 import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
 import CaseLinkGrid from "@/components/blog/CaseLinkGrid";
-import { KanjiWatermark, btnOutline, chipNeutral } from "@/components/ui/kit";
+import { btnOutline, chipNeutral } from "@/components/ui/kit";
 import {
   ATTACK_TECHNIQUES,
   casesForTechnique,
@@ -131,7 +131,6 @@ export default async function TechniquePage({ params }: { params: Promise<{ id: 
     <PageShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       <section className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
-        <KanjiWatermark chars="戦術" side="right" />
         <div className="max-w-7xl mx-auto relative z-10">
           <BackCrumb href="/attack" label="All techniques" current={technique.tactic.name} />
           <SectionHeader

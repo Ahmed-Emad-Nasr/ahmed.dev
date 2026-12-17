@@ -11,14 +11,13 @@ import { ArrowRight, Timer, Trophy } from "lucide-react";
 import FadeIn from "@/components/ui/FadeIn";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { CardEffects } from "@/components/ui/Motion";
-import { KanjiWatermark, chipNeutral, chipTertiary } from "@/components/ui/kit";
+import { chipNeutral, chipTertiary } from "@/components/ui/kit";
 import { ATHLETICS } from "@/data/about";
 import { journeyPath, sportSlug } from "@/data/journey-index";
 
 export default function AthleteSection() {
   return (
     <section id="athlete" aria-labelledby="athlete-title" className="relative py-24 md:py-32 px-6 md:px-20 bg-background overflow-hidden">
-      <KanjiWatermark chars="競技" side="right" />
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader
           id="athlete-title"

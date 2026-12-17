@@ -10,7 +10,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import FadeIn from "@/components/ui/FadeIn";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { KanjiWatermark } from "@/components/ui/kit";
 import CounterChip from "@/components/ui/CounterChip";
 import { PATH } from "@/data/about";
 import { journeyPath, pathSlug } from "@/data/journey-index";
@@ -21,7 +20,6 @@ export default function PathSection() {
       {/* Old links to #now (the Right Now section, removed) land here */}
       <span id="now" className="absolute top-0" aria-hidden="true" />
       {/* 道程 — the road travelled */}
-      <KanjiWatermark chars="道程" side="right" />
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader
           id="path-title"

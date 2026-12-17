@@ -32,7 +32,7 @@ import FadeIn from "@/components/ui/FadeIn";
 import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
 import OrgLogo from "@/components/ui/OrgLogo";
-import { KanjiWatermark, btnOutline, cardSurface } from "@/components/ui/kit";
+import { btnOutline, cardSurface } from "@/components/ui/kit";
 import type { Platform, TryHackMeStats } from "@/data/platforms";
 import { PLATFORM_PAGES, casesForPlatform } from "@/lib/collections";
 import { journeyPath } from "@/data/journey-index";
@@ -145,7 +145,6 @@ export default function PlatformsSection({
       aria-labelledby="platforms-title"
       className="relative py-24 md:py-32 px-6 md:px-20 bg-background overflow-hidden"
     >
-      <KanjiWatermark chars="修練" side="right" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader

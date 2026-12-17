@@ -19,7 +19,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
 import ShowMore from "@/components/ui/ShowMore";
 import { Youtube } from "@/components/ui/BrandIcons";
-import { KanjiWatermark, btnOutline } from "@/components/ui/kit";
+import { btnOutline } from "@/components/ui/kit";
 import { blogYoutubePlaylists } from "@/data/youtube";
 import { SITE_VIDEOS, videoPath, videoUrl } from "@/lib/videos";
 import { AUDIENCE_LABEL, YOUTUBE_CHANNEL_URL, formatDate, X_HANDLE } from "@/lib/shared";
@@ -99,7 +99,6 @@ export default function VideosPage() {
     <PageShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
       <section className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
-        <KanjiWatermark chars="動画" side="right" />
         <div className="max-w-7xl mx-auto relative z-10">
           <SectionHeader
             as="h1"

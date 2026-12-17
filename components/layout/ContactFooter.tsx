@@ -34,7 +34,6 @@ import { PROFILE } from "@/data/profile";
 import { AUDIENCE_LABEL } from "@/lib/shared";
 import { useCopyLink } from "@/lib/use-copy-link";
 import FadeIn from "@/components/ui/FadeIn";
-import { KanjiWatermark } from "@/components/ui/kit";
 import CornerMarks from "@/components/ui/CornerMarks";
 import Epigraph from "@/components/ui/Epigraph";
 import IconTile from "@/components/ui/IconTile";
@@ -108,7 +107,6 @@ export default function ContactFooter() {
         </svg>
       </div>
 
-      <KanjiWatermark chars="終わり" side="edge" size="large" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-start">
@@ -124,7 +122,7 @@ export default function ContactFooter() {
 
               {/* Sized to its column: the fixed text-9xl ran past the half-width
                   column into the form on every desktop width */}
-              <h2 className="font-display text-[clamp(2rem,10.5vw,5rem)] lg:text-[clamp(3rem,4.8vw,8rem)] font-black uppercase leading-[0.8] mb-12 tracking-tighter">
+              <h2 className="neon-title font-display text-[clamp(2rem,10.5vw,5rem)] lg:text-[clamp(3rem,4.8vw,8rem)] font-black uppercase leading-[0.8] mb-12 tracking-tighter">
                 Forge <br /> <span className="text-primary italic">Together.</span>
               </h2>
               {/* Between the dates in data/status.ts the reply-time promise gives

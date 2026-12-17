@@ -29,7 +29,7 @@ import BackCrumb from "@/components/layout/BackCrumb";
 import FadeIn from "@/components/ui/FadeIn";
 import OrgLogo from "@/components/ui/OrgLogo";
 import QuoteText from "@/components/ui/QuoteText";
-import { Eyebrow, KanjiWatermark, btnOutline, cardSurface, chipNeutral, ctaPrimary } from "@/components/ui/kit";
+import { Eyebrow, btnOutline, cardSurface, chipNeutral, ctaPrimary } from "@/components/ui/kit";
 import { journeyItem, journeyItems, kindOf, roleMonth, type JourneyItem } from "@/data/journey";
 import { journeyPath } from "@/data/journey-index";
 import { certificateImagePath, certificatePagePath, certificateWhen } from "@/data/certificates";
@@ -198,7 +198,6 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
     <PageShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(i) }} />
       <article className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
-        <KanjiWatermark chars={kind.japanese} side="right" />
         <div className="max-w-7xl mx-auto relative z-10">
           <BackCrumb href={`/journey#${kind.anchor}`} label="The Journey" current={kind.label} />
 

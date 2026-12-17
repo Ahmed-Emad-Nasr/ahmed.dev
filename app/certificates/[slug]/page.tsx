@@ -20,7 +20,7 @@ import PageShell from "@/components/layout/PageShell";
 import BackCrumb from "@/components/layout/BackCrumb";
 import FadeIn from "@/components/ui/FadeIn";
 import OrgLogo from "@/components/ui/OrgLogo";
-import { Eyebrow, KanjiWatermark, btnOutline, cardSurface, chipNeutral, ctaPrimary } from "@/components/ui/kit";
+import { Eyebrow, btnOutline, cardSurface, chipNeutral, ctaPrimary } from "@/components/ui/kit";
 import {
   CERTIFICATES,
   certificateAlt,
@@ -127,7 +127,6 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
     <PageShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       <article className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
-        <KanjiWatermark chars="証明書" side="right" />
         <div className="max-w-7xl mx-auto relative z-10">
           <BackCrumb href="/certificates" label="All certificates" current={c.kind} />
 

@@ -40,7 +40,7 @@ const builtOn = (iso: string): string => {
 export default function FooterBar({ className = "" }: { className?: string }) {
   const currentYear = new Date().getFullYear();
   return (
-    <div className={`pt-8 border-t border-foreground/5 text-on-surface-variant font-mono text-[0.625rem] uppercase ${className}`}>
+    <div className={`hud-line pt-8 border-t border-foreground/5 text-on-surface-variant font-mono text-[0.625rem] uppercase ${className}`}>
       <div className="flex flex-col lg:flex-row justify-between items-center gap-6 lg:gap-4 xl:gap-8 text-on-surface-variant font-mono text-[0.625rem] tracking-[0.3em] lg:tracking-[0.05em] xl:tracking-[0.12em] 2xl:tracking-[0.16em] lg:whitespace-nowrap">
         <div className="flex items-center gap-4 shrink-0">
           <span className="text-primary-ink font-black text-base tracking-normal font-display">

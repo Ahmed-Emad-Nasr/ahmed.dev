@@ -14,7 +14,7 @@ import BackCrumb from "@/components/layout/BackCrumb";
 import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
 import FadeIn from "@/components/ui/FadeIn";
-import { KanjiWatermark, btnOutline, cardSurface, chipNeutral, ctaPrimary } from "@/components/ui/kit";
+import { btnOutline, cardSurface, chipNeutral, ctaPrimary } from "@/components/ui/kit";
 import { STUDENT_FEEDBACK } from "@/data/testimonials";
 import { PROFILE } from "@/data/profile";
 import type { TrainingCopy } from "@/data/training";
@@ -47,7 +47,6 @@ export default function TrainingContent({ copy }: { copy: TrainingCopy }) {
 
   return (
     <section className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
-      <KanjiWatermark chars="研修" side={ar ? "left" : "right"} />
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="flex flex-wrap items-start justify-between gap-x-6">
           <BackCrumb href={copy.back.href} label={copy.back.label} current={copy.back.current} />

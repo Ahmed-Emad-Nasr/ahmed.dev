@@ -24,7 +24,6 @@
  *                                             words, before the technical part
  *   <Chapter n title>                       → a numbered plain-language part of a
  *                                             case page ("02 — What happened?")
- *   <KanjiWatermark>                        → huge faded kanji behind a section
  *
  * Only strings and tiny markup live here — nothing with behaviour — so a
  * section that borrows one class string does not drag a navbar or a footer
@@ -141,32 +140,6 @@ export function Chapter({
         </a>
       </h2>
       <p className="mt-3 max-w-2xl text-base text-foreground/60 font-light leading-relaxed">{children}</p>
-    </div>
-  );
-}
-
-/* Faded vertical kanji behind a section — Sensei-Dev's SectionWatermark:
-   3% foreground, vertical, in one of three corners (left / right top, or
-   "edge" = bottom right, for the footer) */
-export function KanjiWatermark({
-  chars,
-  side = "right",
-  size = "default",
-}: {
-  chars: string;
-  side?: "left" | "right" | "edge";
-  size?: "default" | "large";
-}) {
-  const corner = side === "left" ? "left-0 top-24" : side === "edge" ? "right-0 bottom-10" : "right-0 top-24";
-  return (
-    <div className={`kanji-watermark pointer-events-none absolute z-0 select-none ${corner}`} aria-hidden="true" lang="ja">
-      {/* Drawn by CSS (::before, from data-kanji — globals.css): a glyph
-          this big was picked as the page's "largest paint" (LCP) and held the
-          score back, and it is now one element instead of one per character */}
-      <div
-        data-kanji={chars}
-        className={`font-black text-foreground/[0.03] vertical-text ${size === "large" ? "text-[20vw]" : "text-[13vw]"}`}
-      />
     </div>
   );
 }

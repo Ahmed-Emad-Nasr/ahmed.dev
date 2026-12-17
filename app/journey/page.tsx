@@ -23,7 +23,6 @@ import PageShell from "@/components/layout/PageShell";
 import PageEffects from "@/lib/perf/PageEffects";
 import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
-import { KanjiWatermark } from "@/components/ui/kit";
 import { AthleteSection, PathSection, PlatformsSection, Testimonials } from "@/components/journey/dynamic";
 import { getTryHackMeStats } from "@/lib/api/tryhackme";
 import { STATIC_PLATFORMS, tryHackMePlatform } from "@/data/platforms";
@@ -95,7 +94,6 @@ export default async function JourneyPage() {
 
       <section id="journey" aria-labelledby="journey-title" className="relative px-6 md:px-20 pt-36 md:pt-44 pb-4 overflow-hidden">
         {/* 旅路 — the journey */}
-        <KanjiWatermark chars="旅路" side="right" />
         <div className="max-w-7xl mx-auto relative z-10">
           <SectionHeader
             id="journey-title"

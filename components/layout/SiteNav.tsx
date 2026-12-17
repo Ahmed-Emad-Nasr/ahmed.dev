@@ -242,14 +242,6 @@ export default function SiteNav() {
                 武
               </span>
             </div>
-            <div
-              className="absolute top-20 right-8 pointer-events-none select-none vertical-text text-foreground/[0.04] text-4xl font-black"
-              aria-hidden="true"
-            >
-              <span>侍</span>
-              <span>道</span>
-              <span>魂</span>
-            </div>
 
             {/* Red accent lines */}
             <div className="absolute top-0 left-0 w-full h-[2px] bg-primary" />
