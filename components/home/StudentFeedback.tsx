@@ -8,6 +8,7 @@
  * The quotes stay in the language each student wrote.
  */
 
+import { normalizePublicHref } from "@/lib/shared";
 import { Quote } from "lucide-react";
 import FadeIn from "@/components/ui/FadeIn";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -62,9 +63,9 @@ export default function StudentFeedback({ copy = COPY_EN }: { copy?: FeedbackCop
                   <Quote size={18} className="mb-3 text-primary/40" aria-hidden="true" />
                   <QuoteText t={t} />
                   {t.screenshot && (
-                    <a href={t.screenshot.src} target="_blank" rel="noopener noreferrer" className="mt-4 block border border-foreground/10">
+                    <a href={normalizePublicHref(t.screenshot.src)} target="_blank" rel="noopener noreferrer" className="mt-4 block border border-foreground/10">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={t.screenshot.src} width={t.screenshot.width} height={t.screenshot.height} alt="Screenshot of this student's message" loading="lazy" className="w-full h-auto" />
+                      <img src={normalizePublicHref(t.screenshot.src)} width={t.screenshot.width} height={t.screenshot.height} alt="Screenshot of this student's message" loading="lazy" className="w-full h-auto" />
                     </a>
                   )}
                   <figcaption className="mt-5 font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-foreground/60">
