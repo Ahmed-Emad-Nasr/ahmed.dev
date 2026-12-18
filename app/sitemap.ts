@@ -164,6 +164,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: c.group === "certifications" || c.group === "education" ? 0.6 : 0.4,
       images: [loc(absoluteUrl(certificateImagePath(c.slug)))],
     })),
+    /* The ways to support the work */
+    {
+      url: absoluteUrl("/donate"),
+      lastModified: latestCaseDate,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
     /* Remembrances and duas, in Arabic */
     {
       url: absoluteUrl("/sadaqa"),

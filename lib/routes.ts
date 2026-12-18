@@ -9,6 +9,7 @@
  *   /blog/<id>    one page per case (app/blog/[slug]/page.tsx)
  *   /teaching     the course, where it was taught, student feedback
  *                 (app/teaching/page.tsx)
+ *   /donate       the ways to support the work (app/donate/page.tsx)
  *   /gallery      the personal photos (app/gallery/page.tsx)
  *   /certificates every certificate, one page each (app/certificates)
  *   /journey      the path, the platforms, the recommendations and the
@@ -20,7 +21,7 @@
  */
 
 /** The page each section id is on. Not listed = the home page. */
-const SECTION_PAGE: Readonly<Record<string, "/blog" | "/teaching" | "/gallery" | "/certificates" | "/journey" | "/labs">> = {
+const SECTION_PAGE: Readonly<Record<string, "/blog" | "/teaching" | "/gallery" | "/certificates" | "/journey" | "/labs" | "/donate">> = {
   blog: "/blog",
   cases: "/blog",
   videos: "/blog",
@@ -33,6 +34,7 @@ const SECTION_PAGE: Readonly<Record<string, "/blog" | "/teaching" | "/gallery" |
   lab: "/labs",
   labs: "/labs",
   teaching: "/teaching",
+  donate: "/donate",
   "student-feedback": "/teaching",
   gallery: "/gallery",
   art: "/gallery",
