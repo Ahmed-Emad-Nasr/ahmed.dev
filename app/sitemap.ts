@@ -16,7 +16,7 @@ import { journeyPath } from "@/data/journey-index";
 import { CERTIFICATES, certificateImagePath, certificatePagePath } from "@/data/certificates";
 import { SITE_VIDEOS, uploadDate, videoUrl, type SiteVideo } from "@/lib/videos";
 import { PERSON_IMAGE, SITE_URL, youtubePlayer, youtubeThumb } from "@/lib/seo";
-import { CERTIFICATES_LANGUAGES, GALLERY_LANGUAGES, TEACHING_LANGUAGES, TRAINING_LANGUAGES } from "@/lib/page-ids";
+import { CERTIFICATES_LANGUAGES, DONATE_LANGUAGES, GALLERY_LANGUAGES, TEACHING_LANGUAGES, TRAINING_LANGUAGES } from "@/lib/page-ids";
 import { ATTACK_TECHNIQUES, PLATFORM_PAGES, casesForPlatform } from "@/lib/collections";
 import { TOOL_PAGES } from "@/data/tools";
 
@@ -61,6 +61,8 @@ const teachingLanguages = Object.fromEntries(
 
 const absoluteLanguages = (languages: Record<string, string>) =>
   Object.fromEntries(Object.entries(languages).map(([lang, path]) => [lang, absoluteUrl(path)]));
+
+const donateLanguages = absoluteLanguages(DONATE_LANGUAGES);
 const trainingLanguages = absoluteLanguages(TRAINING_LANGUAGES);
 const galleryLanguages = absoluteLanguages(GALLERY_LANGUAGES);
 const certificatesLanguages = absoluteLanguages(CERTIFICATES_LANGUAGES);
@@ -170,6 +172,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: latestCaseDate,
       changeFrequency: "yearly",
       priority: 0.3,
+      alternates: { languages: donateLanguages },
+    },
+    {
+      url: absoluteUrl("/ar/donate"),
+      lastModified: latestCaseDate,
+      changeFrequency: "yearly",
+      priority: 0.3,
+      alternates: { languages: donateLanguages },
     },
     /* Remembrances and duas, in Arabic */
     {

@@ -15,7 +15,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { OG_IMAGE, absoluteUrl } from "@/lib/site";
 
-type SharePage = "blog" | "teaching" | "gallery" | "certificates" | "cv" | "videos" | "attack" | "writeups" | "tools" | "training" | "journey" | "labs" | `tool-${string}`;
+type SharePage = "donate" | "blog" | "teaching" | "gallery" | "certificates" | "cv" | "videos" | "attack" | "writeups" | "tools" | "training" | "journey" | "labs" | `tool-${string}`;
 
 export type ShareImage = { url: string; width: number; height: number; type: string; alt: string };
 

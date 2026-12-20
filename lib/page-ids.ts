@@ -30,6 +30,10 @@ export const JOURNEY_URL = absoluteUrl("/journey");
 export const JOURNEY_ID = `${JOURNEY_URL}#journey`;
 export const LABS_URL = absoluteUrl("/labs");
 export const LABS_ID = `${LABS_URL}#labs`;
+export const DONATE_URL = absoluteUrl("/donate");
+export const DONATE_AR_URL = absoluteUrl("/ar/donate");
+/* The donate page in both languages (hreflang) */
+export const DONATE_LANGUAGES = { en: "/donate", ar: "/ar/donate", "x-default": "/donate" };
 export const GALLERY_URL = absoluteUrl("/gallery");
 export const GALLERY_AR_URL = absoluteUrl("/ar/gallery");
 /* The gallery in both languages (hreflang): each page lists both */

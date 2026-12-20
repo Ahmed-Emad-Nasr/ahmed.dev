@@ -26,7 +26,8 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { DONATIONS_COPY, DONATION_METHODS, type DonationIcon } from "@/data/donations";
+import { DONATIONS_COPY, DONATIONS_COPY_AR, DONATION_METHODS, type DonationIcon } from "@/data/donations";
+import { normalizePublicHref } from "@/lib/shared";
 import { DONATIONS_EPIGRAPH } from "@/data/epigraphs";
 import { useCopyLink } from "@/lib/use-copy-link";
 import FadeIn from "@/components/ui/FadeIn";
@@ -47,7 +48,9 @@ const ICONS: Record<DonationIcon, LucideIcon> = {
 const rowButton =
   "flex items-center gap-2 px-3.5 py-2.5 border font-mono text-[0.625rem] font-bold uppercase tracking-[0.15em] transition-colors duration-300";
 
-export default function DonationsCard() {
+export default function DonationsCard({ lang = "en" }: { lang?: "en" | "ar" }) {
+  const ar = lang === "ar";
+  const words = ar ? DONATIONS_COPY_AR : { ...DONATIONS_COPY, copy: "Copy", copied: "Copied", failed: "Copy failed", open: "Open", qr: "QR code" };
   const { state, copy } = useCopyLink();
   /* which row the last Copy belongs to (one shared clipboard state) */
   const [copiedId, setCopiedId] = useState("");
@@ -74,10 +77,10 @@ export default function DonationsCard() {
           <div>
             <div className="mb-2 flex items-center gap-3">
               <div className="h-[2px] w-6 bg-primary" aria-hidden="true" />
-              <span className="font-mono text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-primary-ink">{DONATIONS_COPY.eyebrow}</span>
+              <span className="font-mono text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-primary-ink">{words.eyebrow}</span>
             </div>
-            <h3 className="mb-3 font-display text-3xl font-black uppercase tracking-tight text-foreground">{DONATIONS_COPY.title}</h3>
-            <p className="max-w-xl font-mono text-[0.6875rem] leading-relaxed tracking-wider text-foreground/60">{DONATIONS_COPY.text}</p>
+            <h3 className="mb-3 font-display text-3xl font-black uppercase tracking-tight text-foreground">{words.title}</h3>
+            <p className="max-w-xl font-mono text-[0.6875rem] leading-relaxed tracking-wider text-foreground/60">{words.text}</p>
           </div>
         </div>
 
@@ -111,11 +114,11 @@ export default function DonationsCard() {
                         setCopiedId(m.id);
                         void copy(m.value as string);
                       }}
-                      aria-label={`Copy ${m.label}`}
+                      aria-label={`${words.copy} ${m.label}`}
                       className={`${rowButton} flex-1 justify-center border-foreground/10 bg-foreground/5 text-foreground/80 hover:border-primary/40`}
                     >
                       {copied && state === "done" ? <Check size={14} className="text-tertiary" aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                      {copied && state === "done" ? "Copied" : copied && state === "error" ? "Copy failed" : "Copy"}
+                      {copied && state === "done" ? words.copied : copied && state === "error" ? words.failed : words.copy}
                     </button>
                   )}
                   {m.href && (
@@ -123,13 +126,23 @@ export default function DonationsCard() {
                       href={m.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Open ${m.label}`}
+                      aria-label={`${words.open} ${m.label}`}
                       className={`${rowButton} flex-1 justify-center border-primary/40 bg-primary/10 text-foreground hover:bg-primary hover:text-white`}
                     >
-                      Open <ArrowUpRight size={12} aria-hidden="true" />
+                      {words.open} <ArrowUpRight size={12} aria-hidden="true" />
                     </a>
                   )}
                 </div>
+                {m.qr && (
+                  <details className="group/qr">
+                    <summary className="flex min-h-11 cursor-pointer items-center font-mono text-[0.625rem] font-bold uppercase tracking-[0.15em] text-primary-ink">
+                      {words.qr}
+                    </summary>
+                    {/* white card with its own quiet zone: a QR must stay dark on light to scan */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={normalizePublicHref(m.qr)} width={176} height={176} alt={`${words.qr} — ${m.label}`} loading="lazy" className="mx-auto mt-2 h-44 w-44 max-w-full" />
+                  </details>
+                )}
               </li>
             );
           })}
@@ -137,7 +150,7 @@ export default function DonationsCard() {
 
         <p className="mt-6 flex items-center gap-2 font-mono text-[0.625rem] tracking-wider text-foreground/60">
           <Heart size={13} className="shrink-0 text-primary-ink" aria-hidden="true" />
-          {DONATIONS_COPY.thanks}
+          {words.thanks}
         </p>
       </FadeIn>
     </div>

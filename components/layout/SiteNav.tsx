@@ -60,16 +60,16 @@ function NavAnchor({ onHome, href, ...rest }: { onHome: boolean; href: string } 
 
 /* The yellow "Buy me a coffee" button → the donate page (/donate).
    No animations. Icon only where the bar is narrow. */
-function CoffeeButton({ onClick }: { onClick: () => void }) {
+function CoffeeButton({ onClick, ar }: { onClick: () => void; ar: boolean }) {
   return (
     <Link
-      href="/donate"
+      href={ar ? "/ar/donate" : "/donate"}
       onClick={onClick}
-      aria-label="Buy me a coffee"
+      aria-label={ar ? "اشتري لي قهوة" : "Buy me a coffee"}
       className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#FFDD00] px-3 text-[13px] font-bold text-black hover:bg-[#F2D200]"
     >
       <Coffee size={18} strokeWidth={2} aria-hidden="true" />
-      <span className="hidden sm:inline lg:hidden xl:inline">Buy me a coffee</span>
+      <span className="hidden sm:inline lg:hidden xl:inline" lang={ar ? "ar" : undefined}>{ar ? "اشتري لي قهوة" : "Buy me a coffee"}</span>
     </Link>
   );
 }
@@ -191,7 +191,7 @@ export default function SiteNav() {
 
         {/* Mobile Toggle */}
         <div className="flex lg:hidden items-center gap-2">
-          <CoffeeButton onClick={() => setIsOpen(false)} />
+          <CoffeeButton onClick={() => setIsOpen(false)} ar={pathname === "/ar" || pathname.startsWith("/ar/")} />
           <ThemeToggle />
           <button
             type="button"
@@ -207,7 +207,7 @@ export default function SiteNav() {
 
         {/* Desktop theme toggle */}
         <div className="hidden lg:flex items-center gap-2">
-          <CoffeeButton onClick={() => setIsOpen(false)} />
+          <CoffeeButton onClick={() => setIsOpen(false)} ar={pathname === "/ar" || pathname.startsWith("/ar/")} />
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("sensei:palette"))}
