@@ -8,6 +8,20 @@ import type { BlogYoutubeVideo } from "@/lib/shared";
 
 export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
   {
+    "videoId": "DNCdXWCZb94",
+    "title": "Solving Web Guided Pentest Infrastructure | TryHackMe Room Walkthrough",
+    "description": "In this video, we're solving the **Web Guided Pentest Infrastructure** room on TryHackMe. This is a practical walkthrough covering web penetration testing concepts, infrastructure assessment, and hands-on security testing through the TryHackMe environment. 🎯 **What you'll find in this video:** - Practical Web Application Penetration Testing - Understanding…",
+    "publishedAt": "2026-12-21",
+    "tags": [
+      "TryHackMe",
+      "WebPentesting",
+      "CyberSecurity",
+      "PenetrationTesting",
+      "EthicalHacking"
+    ],
+    "auto": true
+  },
+  {
     "videoId": "0_6HYKemza8",
     "title": "Solving Lab User ID controlled by request parameter",
     "description": "Solving Lab User ID controlled by request parameter — a video from the 0x3omda YouTube channel.",
@@ -331,7 +345,7 @@ export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
 /* Counter of the channel's uploads: +1 for every upload the feed shows that
    is not in YOUTUBE_COUNTED_IDS yet. scripts/sync-stats.mjs uses it only when
    it can't read YouTube's own number (data/live-stats.ts). */
-export const YOUTUBE_CHANNEL_VIDEOS = 105;
+export const YOUTUBE_CHANNEL_VIDEOS = 106;
 
 /* The uploads already counted in YOUTUBE_CHANNEL_VIDEOS */
 export const YOUTUBE_COUNTED_IDS: string[] = [
@@ -351,6 +365,7 @@ export const YOUTUBE_COUNTED_IDS: string[] = [
   "BFBUEseCS1s",
   "BV_9GnuWNnM",
   "CTuNtbM7tW8",
+  "DNCdXWCZb94",
   "EF5pQLGsi38",
   "Eq_dYmM9y10",
   "F4REdKpJJ-4",
