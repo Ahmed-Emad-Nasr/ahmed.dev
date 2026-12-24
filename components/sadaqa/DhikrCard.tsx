@@ -33,7 +33,7 @@ export default function DhikrCard({ id, dhikr }: { id: string; dhikr: SadaqaDhik
         <button
           type="button"
           data-count=""
-          aria-label={`العدد: ${timesAr(dhikr.count)}`}
+          aria-label={`${dhikr.count} — العدد: ${timesAr(dhikr.count)}`}
           className="dhikr-count"
         >
           <span data-left="">{dhikr.count}</span>

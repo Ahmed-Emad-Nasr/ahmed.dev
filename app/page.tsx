@@ -63,6 +63,7 @@ import { BackToTop } from "@/components/home/client-only";
 import FooterBar from "@/components/layout/FooterBar";
 import { getContributionStats } from "@/lib/api/contributions";
 import { getMoreRepos, getRepoCards, repoFacts, type RepoCard } from "@/lib/api/github-repos";
+import { CONTRIBUTIONS } from "@/data/contributions";
 import { PROFILE } from "@/data/profile";
 import { LIVE_COPY } from "@/data/live-copy";
 import { PORTFOLIO_DATA } from "@/data/portfolio-data";
@@ -72,6 +73,8 @@ import { OG_IMAGE } from "@/lib/site";
 import { KEYWORDS, PERSON_ID, PERSON_IMAGE, SITE_KEYWORDS, PERSON_REF, SITE_URL, WEBSITE_ID, jsonLd, withAudience } from "@/lib/seo";
 import { certificationsJsonLd } from "@/data/certifications";
 import { AUDIENCE_LINE, X_HANDLE } from "@/lib/shared";
+import { languagesOf } from "@/lib/i18n";
+import { getLang, localized } from "@/lib/lang-server";
 import { BLOG_ID, GALLERY_ID, JOURNEY_ID, TEACHING_ID } from "@/lib/page-ids";
 
 /* <head> tags for the home page only (merged over app/layout.tsx's defaults).
@@ -105,6 +108,7 @@ export const metadata: Metadata = {
   ].filter((k, i, all) => all.indexOf(k) === i),
   alternates: {
     canonical: "/",
+    languages: languagesOf("/"),
     types: { "application/rss+xml": [{ url: "/blog/feed.xml", title: "Ahmed Emad Nasr — Case Library" }] },
   },
   openGraph: {
@@ -231,7 +235,7 @@ function structuredData(repos: RepoCard[]) {
         description: "Governance, risk and compliance assessments, SOC monitoring and triage, incident response and digital forensics, malware analysis, identity and access management, data security, and security training.",
         provider: PERSON_REF,
         areaServed: [{ "@type": "City", name: "Cairo" }, { "@type": "City", name: "Benha" }, { "@type": "Country", name: "Egypt" }, "Worldwide"],
-        availableLanguage: ["en"],
+        availableLanguage: ["ar", "en"],
         serviceType: ["Governance, Risk & Compliance", "SOC Monitoring", "Incident Response", "Digital Forensics", "Malware Analysis", "Identity & Access Management", "Data Security", "Security Training"],
         url: `${SITE_URL}#services`,
         hasOfferCatalog: {
@@ -260,7 +264,8 @@ export default async function Home() {
   return (
     <>
     <main id="main-content" className="relative w-full bg-background text-foreground overflow-x-clip">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(repos) }} />
+      {/* The Arabic home (app/ar/page.tsx) has its own */}
+      {getLang() === "en" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(repos) }} />}
       {/* Intro boot screen (covers the page for ~2s, then slides away) — only
           the first time the site is opened in this tab, when it opens here;
           the script before it hides it otherwise, before the first paint
@@ -277,7 +282,7 @@ export default async function Home() {
       {/* ═══ 01 · The pitch: who → roles → proof → experience ═══ */}
       {/* Hero: name, title, CTA buttons (Sensei-Dev's hero, GSAP entrance). Text comes from data/profile.ts + data/live-copy.ts */}
       <HeroSection
-        description={LIVE_COPY.heroDescription}
+        description={localized(LIVE_COPY.heroDescription)}
         projectCount={PORTFOLIO_DATA.work.length}
         languageCodes={PORTFOLIO_DATA.languages.map((l) => l.code).join(" · ")}
       />
@@ -285,7 +290,7 @@ export default async function Home() {
           the red (app/globals.css). Red and blue sections alternate down the
           page; add or remove the wrapper to switch one. */}
       <div className="tone-blue">
-        <StatsBar stats={LIVE_COPY.stats} />
+        <StatsBar stats={localized(LIVE_COPY.stats)} />
       </div>
       {/* What I do: the roles I fit and the work I can be hired for, in one
           grid (components/home/ServicesSection.tsx, data/services.ts) */}
@@ -293,11 +298,11 @@ export default async function Home() {
 
       {/* Projects grid — the curated list in data/portfolio-data.ts (`work`).
           Passed as a prop so the list travels in the page data, not in JS. */}
-      <WorkShowcase items={PORTFOLIO_DATA.work} repos={repoFacts(repos)} more={moreRepos} />
+      <WorkShowcase items={localized(PORTFOLIO_DATA.work)} repos={repoFacts(repos)} more={localized(moreRepos)} />
 
       {/* Upstream contributions + the GitHub year graph (right after the projects, as in Sensei-Dev) */}
       <div className="tone-blue">
-        <ContributionsGrid stats={contributions} />
+        <ContributionsGrid items={localized(CONTRIBUTIONS)} stats={contributions} />
       </div>
 
       {/* What the work is done with: the skill groups (data/about.ts) */}

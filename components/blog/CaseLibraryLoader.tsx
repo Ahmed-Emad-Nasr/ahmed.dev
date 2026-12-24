@@ -2,7 +2,7 @@
 
 /*
  * The blog's case library, loaded in the browser only: its code and its data
- * (/library.json, built by app/library.json/route.ts) are fetched together,
+ * (/library.json, or /ar/library.json on the Arabic blog) are fetched together,
  * once, right after the page loads. Used by app/blog/page.tsx.
  */
 
@@ -12,13 +12,14 @@ import SectionSkeleton from "@/components/ui/SectionSkeleton";
 import type { LibraryData } from "@/lib/library-data";
 import { normalizePublicHref } from "@/lib/shared";
 import { SECTION_ADDED } from "@/lib/perf/schedule";
+import { useLang } from "@/lib/use-lang";
 
-export const CaseLibrary = dynamic(
+const load = (file: string) => dynamic(
   async () => {
     const [{ default: CaseLibrarySection }, data] = await Promise.all([
       import("@/components/blog/CaseLibrarySection"),
-      fetch(normalizePublicHref("/library.json")).then((response) => {
-        if (!response.ok) throw new Error(`library.json: HTTP ${response.status}`);
+      fetch(normalizePublicHref(file)).then((response) => {
+        if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
         return response.json() as Promise<LibraryData>;
       }),
     ]);
@@ -40,3 +41,11 @@ export const CaseLibrary = dynamic(
     ),
   },
 );
+
+const English = load("/library.json");
+const Arabic = load("/ar/library.json");
+
+export function CaseLibrary() {
+  const { ar } = useLang();
+  return ar ? <Arabic /> : <English />;
+}

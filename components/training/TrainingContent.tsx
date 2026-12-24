@@ -8,7 +8,7 @@
  * (start / end), so it mirrors itself right to left. Server Component.
  */
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight, Building2, GraduationCap, Mail, School, Users } from "lucide-react";
 import BackCrumb from "@/components/layout/BackCrumb";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -50,17 +50,6 @@ export default function TrainingContent({ copy }: { copy: TrainingCopy }) {
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="flex flex-wrap items-start justify-between gap-x-6">
           <BackCrumb href={copy.back.href} label={copy.back.label} current={copy.back.current} />
-          {/* The same page in the other language — no prefetch: it would load the other font */}
-          <Link
-            href={copy.switchLang.href}
-            prefetch={false}
-            hrefLang={copy.switchLang.hrefLang}
-            lang={copy.switchLang.hrefLang}
-            dir={copy.switchLang.hrefLang === "ar" ? "rtl" : "ltr"}
-            className="mb-10 inline-flex min-h-6 items-center gap-2 text-sm text-foreground/70 hover:text-primary-ink transition-colors duration-300"
-          >
-            {copy.switchLang.label}
-          </Link>
         </div>
 
         <SectionHeader
@@ -166,7 +155,7 @@ export default function TrainingContent({ copy }: { copy: TrainingCopy }) {
             </ul>
           </>
         )}
-        <Link prefetch={false} href={copy.reviewsHref} className={`${btnOutline} mb-24`}>
+        <Link href={copy.reviewsHref} className={`${btnOutline} mb-24`}>
           {copy.allReviews(STUDENT_FEEDBACK.length)} <ArrowRight size={13} className="rtl:-scale-x-100" aria-hidden="true" />
         </Link>
 

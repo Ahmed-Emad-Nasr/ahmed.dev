@@ -66,6 +66,10 @@ WHERE EACH THING GOES
 - Wazuh detection rule   → data/detection-rules.ts
 - Training platform      → data/platforms.ts
 - Organisation logo      → data/logos.ts
+- Arabic of anything above → data/ar/*.json, "English sentence": "الترجمة"
+                           (data/ar/README.md). Clear, simple Modern Standard
+                           Arabic; technical terms and tool names in English;
+                           keep {0}, {1} and # exactly as they are
 - CV                     → just replace public/Assets/cv/AhmedEmadNasr_CV.pdf: scripts/sync-cv.mjs reads it into data/cv-from-pdf.ts (data/cv.ts = fallback only)
 
 RULES — follow all of them
@@ -82,7 +86,10 @@ RULES — follow all of them
 6. Do not change components, styles, animations, config or other entries
    unless I ask. No new dependencies.
 7. Keep the files' Windows line endings (CRLF) and formatting.
-8. If the build says "technique Txxxx is not in TECHNIQUES", add the PARENT
+8. Every page also exists in Arabic at /ar/… . When you add or change an
+   English sentence, add its Arabic to data/ar/*.json too (a sentence with no
+   Arabic is shown in English — never a broken page).
+9. If the build says "technique Txxxx is not in TECHNIQUES", add the PARENT
    technique to TECHNIQUES in data/attack.ts as its header explains.
 
 WHAT TO GIVE ME BACK
@@ -92,6 +99,7 @@ WHAT TO GIVE ME BACK
     npm run thumbs        (if there are new images)
     npm run og:cases      (if there is a new case)
     npm run check:data
+    npm run ar:missing    (what still has no Arabic)
     npm run verify
 - Then what to do after deploying (e.g. Search Console → Request indexing
   for the new page's URL: https://ahmed-emad-nasr.github.io/ahmed.dev/<path>).

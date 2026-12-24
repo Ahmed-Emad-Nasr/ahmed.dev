@@ -10,7 +10,7 @@
  */
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import PageShell from "@/components/layout/PageShell";
@@ -34,6 +34,7 @@ import { pageShareImage } from "@/lib/og";
 import { pageMetadata } from "@/lib/page-meta";
 import { KEYWORDS, PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords } from "@/lib/seo";
 import { BLOG_ID, BLOG_URL } from "@/lib/page-ids";
+import { getLang, getT, localized } from "@/lib/lang-server";
 
 export const dynamicParams = false;
 
@@ -76,6 +77,7 @@ export async function generateMetadata({ params }: { params: Promise<{ platform:
 }
 
 export default async function PlatformWriteupsPage({ params }: { params: Promise<{ platform: string }> }) {
+  const tr = getT();
   const found = describe((await params).platform);
   if (!found) notFound();
   const { page, cases, title, description } = found;
@@ -115,30 +117,30 @@ export default async function PlatformWriteupsPage({ params }: { params: Promise
 
   return (
     <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
+      {getLang() === "en" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />}
       <section className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
         <div className="max-w-7xl mx-auto relative z-10">
-          <BackCrumb href="/blog" label="All cases" current="Write-ups" />
+          <BackCrumb href="/blog" label={tr("All cases", "كل القضايا")} current={tr("Write-ups", "التقارير")} />
           <SectionHeader
             as="h1"
-            eyebrow={`Ahmed Emad Nasr // ${page.name}`}
+            eyebrow={tr(`Ahmed Emad Nasr // ${page.name}`, `أحمد عماد نصر // ${page.name}`)}
             japanese={page.japanese}
             titleA={page.platform}
-            titleB="Write-ups."
+            titleB={tr("Write-ups.", "التقارير.")}
             size="lg"
-            description={page.intro}
+            description={localized(page.intro)}
             aside={
               <div className="flex flex-col items-start gap-4">
                 <CounterChip
                   stats={[
-                    { value: String(cases.length), label: "Write-ups" },
-                    { value: String(categories.length), label: categories.length === 1 ? "Topic" : "Topics" },
+                    { value: String(cases.length), label: tr("Write-ups", "تقرير") },
+                    { value: String(categories.length), label: tr(categories.length === 1 ? "Topic" : "Topics", "مجال") },
                   ]}
                 />
                 {profile && (
                   <a href={profile} target="_blank" rel="noopener noreferrer" className={btnOutline}>
-                    <ExternalLink size={13} aria-hidden="true" /> My {page.platform} profile
-                    <span className="sr-only"> (opens {page.platform})</span>
+                    <ExternalLink size={13} aria-hidden="true" /> {tr(`My ${page.platform} profile`, `حسابي على ${page.platform}`)}
+                    <span className="sr-only">{tr(` (opens ${page.platform})`, ` (يفتح ${page.platform})`)}</span>
                   </a>
                 )}
               </div>
@@ -147,23 +149,22 @@ export default async function PlatformWriteupsPage({ params }: { params: Promise
 
           <FadeIn y={24} className="mb-16 grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div>
-              <h2 className="mb-4 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">Topics</h2>
+              <h2 className="mb-4 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">{tr("Topics", "الموضوعات")}</h2>
               <ul className="flex flex-wrap gap-2">
                 {categories.map(([category, n]) => (
                   <li key={category} className={chipNeutral}>
-                    {category} · {n}
+                    {localized(category)} · {n}
                   </li>
                 ))}
               </ul>
             </div>
             {techniques.length > 0 && (
               <div>
-                <h2 className="mb-4 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">ATT&amp;CK techniques</h2>
+                <h2 className="mb-4 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">{tr("ATT&CK techniques", "أساليب ATT&CK")}</h2>
                 <ul className="flex flex-wrap gap-2">
                   {techniques.map((t) => (
                     <li key={t.id}>
                       <Link
-                        prefetch={false}
                         href={`/attack/${t.id}`}
                         title={t.name}
                         className={`${chipNeutral} inline-block hover:border-primary hover:text-primary-ink transition-colors duration-300`}
@@ -177,7 +178,7 @@ export default async function PlatformWriteupsPage({ params }: { params: Promise
             )}
             {tools.length > 0 && (
               <div>
-                <h2 className="mb-4 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">Tools</h2>
+                <h2 className="mb-4 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">{tr("Tools", "الأدوات")}</h2>
                 <ul className="flex flex-wrap gap-2">
                   {tools.map((tool) => (
                     <li key={tool} className={chipNeutral}>
@@ -191,14 +192,14 @@ export default async function PlatformWriteupsPage({ params }: { params: Promise
 
           <h2 className="mb-8 flex items-center gap-4 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.35em] text-primary-ink">
             <span className="w-12 h-[2px] bg-primary" aria-hidden="true" />
-            Every write-up, newest first
+            {tr("Every write-up, newest first", "كل التقارير، الأحدث أولًا")}
           </h2>
-          <CaseLinkGrid cases={cases} label="Show more write-ups" />
+          <CaseLinkGrid cases={cases} label={tr("Show more write-ups", "عرض تقارير أكثر")} />
 
-          <nav className="mt-24 flex flex-wrap items-center gap-4" aria-label="Other platforms">
-            <span className="font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">More write-ups:</span>
+          <nav className="mt-24 flex flex-wrap items-center gap-4" aria-label={tr("Other platforms", "منصات أخرى")}>
+            <span className="font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">{tr("More write-ups:", "تقارير أخرى:")}</span>
             {others.map((p) => (
-              <Link key={p.slug} prefetch={false} href={`/writeups/${p.slug}`} className={btnOutline}>
+              <Link key={p.slug} href={`/writeups/${p.slug}`} className={btnOutline}>
                 {p.name}
               </Link>
             ))}

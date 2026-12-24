@@ -26,7 +26,7 @@
  *   PlatformCard → one small card
  */
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import FadeIn from "@/components/ui/FadeIn";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -36,6 +36,8 @@ import { btnOutline, cardSurface } from "@/components/ui/kit";
 import type { Platform, TryHackMeStats } from "@/data/platforms";
 import { PLATFORM_PAGES, casesForPlatform } from "@/lib/collections";
 import { journeyPath } from "@/data/journey-index";
+import { getT, localized } from "@/lib/lang-server";
+import { formatDate } from "@/lib/shared";
 
 /* The platform's logo; its short monogram (platform.mark) when it has none */
 function Mark({ platform }: { platform: Platform }) {
@@ -45,13 +47,14 @@ function Mark({ platform }: { platform: Platform }) {
 function ProfileLink({ label }: { label: string }) {
   return (
     <span className="flex items-center gap-2 font-mono text-[0.625rem] font-bold uppercase tracking-[0.25em] text-accent">
-      <span aria-hidden="true">→</span> {label}
+      <span aria-hidden="true" className="rtl:-scale-x-100">→</span> {label}
       <ArrowUpRight size={12} className="transition-transform duration-300 group-hover:-translate-y-[1.7px] group-hover:translate-x-[1.7px]" aria-hidden="true" />
     </span>
   );
 }
 
 function FeaturedCard({ platform, stats }: { platform: Platform; stats: TryHackMeStats }) {
+  const tr = getT();
   return (
     <a
       href={platform.url}
@@ -59,7 +62,7 @@ function FeaturedCard({ platform, stats }: { platform: Platform; stats: TryHackM
       rel="noopener noreferrer"
       className={`${cardSurface} flex flex-col xl:flex-row gap-8 xl:gap-12 p-7 md:p-9`}
     >
-      <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-primary via-primary/40 to-transparent" aria-hidden="true" />
+      <div className="absolute top-0 start-0 w-full h-[2px] bg-gradient-to-r from-primary via-primary/40 to-transparent" aria-hidden="true" />
 
       <div className="flex flex-col xl:w-[36%] shrink-0">
         <div className="flex items-start justify-between gap-4">
@@ -68,10 +71,10 @@ function FeaturedCard({ platform, stats }: { platform: Platform; stats: TryHackM
         <h3 className="mt-6 font-display text-3xl md:text-4xl font-black uppercase tracking-tight leading-none">
           {platform.name}
         </h3>
-        <p className="mt-2 font-mono text-[0.6875rem] tracking-[0.15em] text-foreground/60">@{platform.handle}</p>
+        <p className="mt-2 font-mono text-[0.6875rem] tracking-[0.15em] text-foreground/60"><bdi dir="ltr">@{platform.handle}</bdi></p>
         <p className="mt-5 text-sm md:text-base text-foreground/60 font-light leading-relaxed">{platform.focus}</p>
         <div className="mt-auto pt-6">
-          <ProfileLink label="View profile" />
+          <ProfileLink label={tr("View profile", "عرض الملف")} />
         </div>
       </div>
 
@@ -86,7 +89,7 @@ function FeaturedCard({ platform, stats }: { platform: Platform; stats: TryHackM
           ))}
         </dl>
         <p className="mt-4 flex items-center gap-2 font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/60">
-          {stats.live ? "Live from TryHackMe at build" : "Last recorded"} · {stats.asOf}
+          {stats.live ? tr("Live from TryHackMe at build", "مباشرة من TryHackMe") : tr("Last recorded", "آخر قراءة")} · {tr(stats.asOf, /^\d{4}-\d{2}-\d{2}$/.test(stats.asOf) ? formatDate(stats.asOf, "ar") : stats.asOf)}
         </p>
       </div>
     </a>
@@ -94,6 +97,7 @@ function FeaturedCard({ platform, stats }: { platform: Platform; stats: TryHackM
 }
 
 function PlatformCard({ platform }: { platform: Platform }) {
+  const tr = getT();
   return (
     <a
       href={platform.url}
@@ -107,7 +111,7 @@ function PlatformCard({ platform }: { platform: Platform }) {
       <h3 className="mt-6 font-display text-xl sm:text-2xl lg:text-lg xl:text-2xl font-black uppercase tracking-tight leading-none group-hover:text-primary transition-colors duration-300">
         {platform.name}
       </h3>
-      <p className="mt-2 font-mono text-[0.6875rem] tracking-[0.15em] text-foreground/60">@{platform.handle}</p>
+      <p className="mt-2 font-mono text-[0.6875rem] tracking-[0.15em] text-foreground/60"><bdi dir="ltr">@{platform.handle}</bdi></p>
       <p className="mt-4 text-sm text-foreground/60 font-light leading-relaxed">{platform.focus}</p>
 
       {platform.stats.length > 0 && (
@@ -123,7 +127,7 @@ function PlatformCard({ platform }: { platform: Platform }) {
 
       <div className="mt-auto pt-6">
         <div className="pt-5 border-t border-foreground/10">
-          <ProfileLink label="View profile" />
+          <ProfileLink label={tr("View profile", "عرض الملف")} />
         </div>
       </div>
     </a>
@@ -139,6 +143,7 @@ export default function PlatformsSection({
   thm: TryHackMeStats;
   others: Platform[];
 }) {
+  const tr = getT();
   return (
     <section
       id="platforms"
@@ -149,32 +154,32 @@ export default function PlatformsSection({
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader
           id="platforms-title"
-          eyebrow="Platforms // Where I train"
+          eyebrow={tr("Platforms // Where I train", "المنصات // أين أتدرّب")}
           japanese="修練"
-          titleA="Proving"
-          titleB="Grounds."
+          titleA={tr("Proving", "ميادين")}
+          titleB={tr("Grounds.", "التدريب.")}
           size="lg"
-          description="The training platforms where I practise: each one sets hands-on security challenges and scores them. Every profile is public — open it and check the numbers yourself."
-          aside={<CounterChip tone="accent" stats={[{ value: `Top ${thm.topPercentage}%`, label: "TryHackMe worldwide" }]} />}
+          description={tr("The training platforms where I practise: each one sets hands-on security challenges and scores them. Every profile is public — open it and check the numbers yourself.", "المنصات التي أتدرّب عليها: كل منصة تقدّم تحديات أمنية عملية وتقيّمها. كل الملفات عامة، فافتحها وتحقق من الأرقام بنفسك.")}
+          aside={<CounterChip tone="accent" stats={[{ value: tr(`Top ${thm.topPercentage}%`, `أفضل ${thm.topPercentage}%`), label: tr("TryHackMe worldwide", "عالميًا على TryHackMe") }]} />}
         />
 
         <FadeIn className="mb-6">
-          <FeaturedCard platform={featured} stats={thm} />
+          <FeaturedCard platform={localized(featured)} stats={thm} />
         </FadeIn>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {others.map((p, i) => (
             <FadeIn key={p.id} delay={i * 0.08} className="h-full">
-              <PlatformCard platform={p} />
+              <PlatformCard platform={localized(p)} />
             </FadeIn>
           ))}
         </div>
 
         {/* Each platform's own page on /journey: its certificates, roles and write-ups */}
         <FadeIn className="mt-10 flex flex-wrap items-center gap-4">
-          <span className="font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">Each in detail:</span>
+          <span className="font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">{tr("Each in detail:", "كل منصة بالتفصيل:")}</span>
           {[featured, ...others].map((p) => (
-            <Link key={p.id} prefetch={false} href={journeyPath(p.id)} className={btnOutline}>
+            <Link key={p.id} href={journeyPath(p.id)} className={btnOutline}>
               {p.name} <ArrowRight size={13} aria-hidden="true" />
             </Link>
           ))}
@@ -182,9 +187,9 @@ export default function PlatformsSection({
 
         {/* The write-ups from each platform, one page per platform (/writeups/<slug>) */}
         <FadeIn className="mt-4 flex flex-wrap items-center gap-4">
-          <span className="font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">Read the write-ups:</span>
+          <span className="font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">{tr("Read the write-ups:", "اقرأ الحلول المكتوبة:")}</span>
           {PLATFORM_PAGES.map((p) => (
-            <Link key={p.slug} prefetch={false} href={`/writeups/${p.slug}`} className={btnOutline}>
+            <Link key={p.slug} href={`/writeups/${p.slug}`} className={btnOutline}>
               {p.platform} · {casesForPlatform(p.platform).length} <ArrowRight size={13} aria-hidden="true" />
             </Link>
           ))}

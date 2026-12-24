@@ -15,6 +15,8 @@
  */
 
 import { LIVE_STATS } from "@/data/live-stats";
+import { dayMonthYear } from "@/lib/dates";
+import type { Lang } from "@/lib/i18n";
 
 export type PdfResource = {
   id: string;
@@ -25,6 +27,8 @@ export type PdfResource = {
   verdict?: string;
   severity?: string;
   description?: string;
+  /** The short text of its library card (lib/case-summary.ts → blurbOf) */
+  blurb?: string;
   platform: string;
   type: string;
   category?: string;
@@ -165,9 +169,10 @@ export const longestWord = (text: string): number => Math.max(0, ...text.split(/
 export const sizeFor = (text: string, normal: string, long: string, limit = 11): string =>
   longestWord(text) > limit ? long : normal;
 
-export const formatDate = (value: string): string => {
+export const formatDate = (value: string, lang: Lang = "en"): string => {
   const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? value : dateFormatter.format(parsed);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return lang === "ar" ? dayMonthYear(parsed.getUTCFullYear(), parsed.getUTCMonth() + 1, parsed.getUTCDate(), lang) : dateFormatter.format(parsed);
 };
 
 export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@AhmedEmadNasr-0x3omda";
@@ -256,12 +261,15 @@ export const PGP_KEY_FILE = "pgp-key.asc";
 
 export type CaseKind = "investigation" | "project" | "lab" | "note";
 
-export const CASE_KINDS: readonly { id: CaseKind; label: string; short: string }[] = [
-  { id: "investigation", label: "Investigations & reports", short: "Investigation" },
-  { id: "project", label: "Projects & rule packs", short: "Project" },
-  { id: "lab", label: "Labs & write-ups", short: "Lab" },
-  { id: "note", label: "Learning notes", short: "Note" },
+export const CASE_KINDS: readonly { id: CaseKind; label: string; short: string; shortAr: string }[] = [
+  { id: "investigation", label: "Investigations & reports", short: "Investigation", shortAr: "تحقيق" },
+  { id: "project", label: "Projects & rule packs", short: "Project", shortAr: "مشروع" },
+  { id: "lab", label: "Labs & write-ups", short: "Lab", shortAr: "مختبر" },
+  { id: "note", label: "Learning notes", short: "Note", shortAr: "ملاحظات" },
 ];
+
+/** An alert's severity in Arabic (the English word stays the key in the data) */
+export const SEVERITY_AR: Record<string, string> = { Critical: "حرج", High: "عالٍ", Medium: "متوسط", Low: "منخفض" };
 
 const REPORT_TYPES = new Set(["PDF Report", "DOCX & PDF Report", "Report"]);
 const PROJECT_TYPES = new Set(["Project Report", "Team Playbook", "Detection Rules", "Intel Brief"]);

@@ -23,12 +23,13 @@
 
 import { Children, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
+import { useLang } from "@/lib/use-lang";
 
 export default function ShowMore({
   children,
   first,
   step = first,
-  label = "Show more",
+  label,
   as: Tag = "div",
   className,
   buttonClassName = "mt-14",
@@ -41,6 +42,7 @@ export default function ShowMore({
   className?: string;
   buttonClassName?: string;
 }) {
+  const { tr } = useLang();
   const items = Children.toArray(children);
   const [visible, setVisible] = useState(first);
   const listRef = useRef<HTMLDivElement & HTMLUListElement>(null);
@@ -68,10 +70,10 @@ export default function ShowMore({
           <button
             type="button"
             onClick={more}
-            className="group flex items-center gap-3 px-8 py-4 border border-foreground/15 border-l-2 border-l-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition duration-300 hover:border-primary hover:bg-primary/10 hover:-translate-y-[1.7px]"
+            className="group flex items-center gap-3 px-8 py-4 border border-foreground/15 border-s-2 border-s-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition duration-300 hover:border-primary hover:bg-primary/10 hover:-translate-y-[1.7px]"
           >
             <ChevronDown size={14} aria-hidden="true" className="text-primary-ink transition-transform duration-300 group-hover:translate-y-[1.7px]" />
-            {label}
+            {label ?? tr("Show more", "عرض المزيد")}
             <span className="font-mono text-[0.625rem] text-foreground/60 tabular-nums">
               {shown}/{items.length}
             </span>

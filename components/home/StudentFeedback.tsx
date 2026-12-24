@@ -16,6 +16,7 @@ import CounterChip from "@/components/ui/CounterChip";
 import ShowMore from "@/components/ui/ShowMore";
 import QuoteText from "@/components/ui/QuoteText";
 import { STUDENT_FEEDBACK } from "@/data/testimonials";
+import { getT } from "@/lib/lang-server";
 
 type FeedbackCopy = {
   eyebrow: string;
@@ -36,6 +37,7 @@ const COPY_EN: FeedbackCopy = {
 };
 
 export default function StudentFeedback({ copy = COPY_EN }: { copy?: FeedbackCopy }) {
+  const tr = getT();
   return (
     <section
       id="student-feedback"
@@ -64,10 +66,10 @@ export default function StudentFeedback({ copy = COPY_EN }: { copy?: FeedbackCop
                   <QuoteText t={t} />
                   {t.screenshot && (
                     <details className="mt-4">
-                    <summary className="cursor-pointer py-2 font-mono text-xs text-foreground/70">Show screenshot</summary>
+                    <summary className="cursor-pointer py-2 font-mono text-xs text-foreground/70">{tr("Show screenshot", "عرض صورة الرسالة")}</summary>
                     <a href={normalizePublicHref(t.screenshot.src)} target="_blank" rel="noopener noreferrer" className="block border border-foreground/10">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={normalizePublicHref(t.screenshot.src)} width={t.screenshot.width} height={t.screenshot.height} alt="Screenshot of this student's message" loading="lazy" className="w-full h-auto" />
+                      <img src={normalizePublicHref(t.screenshot.src)} width={t.screenshot.width} height={t.screenshot.height} alt={tr("Screenshot of this student's message", "صورة رسالة الطالب")} loading="lazy" className="w-full h-auto" />
                     </a>
                     </details>
                   )}

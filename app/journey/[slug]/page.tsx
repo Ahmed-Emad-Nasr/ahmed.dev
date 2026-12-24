@@ -21,7 +21,7 @@
 
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Briefcase, Camera, FileText, Quote } from "lucide-react";
 import PageShell from "@/components/layout/PageShell";
@@ -32,10 +32,11 @@ import QuoteText from "@/components/ui/QuoteText";
 import { Eyebrow, btnOutline, cardSurface, chipNeutral, ctaPrimary } from "@/components/ui/kit";
 import { journeyItem, journeyItems, kindOf, roleMonth, type JourneyItem } from "@/data/journey";
 import { journeyPath } from "@/data/journey-index";
-import { certificateImagePath, certificatePagePath, certificateWhen } from "@/data/certificates";
+import { certificateBySlug, certificateImagePath, certificatePagePath, certificateWhen } from "@/data/certificates";
 import { formatPhotoDate, photoImagePath, photoThumbPath } from "@/data/gallery-photos";
 import { getTryHackMeStats } from "@/lib/api/tryhackme";
-import { longestWord, normalizePublicHref } from "@/lib/shared";
+import { formatDate, longestWord, normalizePublicHref } from "@/lib/shared";
+import { dateWords } from "@/lib/dates";
 import { absoluteUrl } from "@/lib/site";
 import { pageMetadata } from "@/lib/page-meta";
 import { pageShareImage, type ShareImage } from "@/lib/og";
@@ -43,6 +44,7 @@ import { imageSize } from "@/lib/image-meta";
 import { KEYWORDS, PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords } from "@/lib/seo";
 import { JOURNEY_URL } from "@/lib/page-ids";
 import type { CSSProperties, ReactNode } from "react";
+import { getLang, getT, localized } from "@/lib/lang-server";
 
 export const dynamicParams = false;
 
@@ -120,6 +122,7 @@ function PartTitle({ id, icon, children, count }: { id: string; icon: ReactNode;
 const linkClass = "text-primary-ink hover:text-foreground underline underline-offset-4";
 
 function structuredData(i: JourneyItem) {
+  const tr = getT();
   const url = absoluteUrl(journeyPath(i.slug));
   const mainEntity =
     i.kind === "recommendation" && i.quote
@@ -168,7 +171,7 @@ function structuredData(i: JourneyItem) {
       ...(mainEntity ? [mainEntity] : []),
       breadcrumbs([
         ["Ahmed Emad Nasr", absoluteUrl("/")],
-        ["The Journey", JOURNEY_URL],
+        [tr("The Journey", "المسيرة"), JOURNEY_URL],
         [i.title, url],
       ]),
     ],
@@ -176,14 +179,16 @@ function structuredData(i: JourneyItem) {
 }
 
 export default async function JourneyItemPage({ params }: { params: Promise<{ slug: string }> }) {
+  const tr = getT();
   const { slug } = await params;
   /* A platform page shows today's TryHackMe numbers, like /journey */
   const thm = slug === "tryhackme" ? await getTryHackMeStats() : undefined;
-  const i = journeyItem(slug, thm);
-  if (!i) notFound();
+  const found = journeyItem(slug, thm);
+  if (!found) notFound();
+  const i = localized(found);
 
-  const kind = kindOf(i);
-  const all = journeyItems();
+  const kind = { ...kindOf(found), label: tr(kindOf(found).label, kindOf(found).labelAr), noun: tr(kindOf(found).noun, kindOf(found).nounAr) };
+  const all = localized(journeyItems());
   const position = all.findIndex((x) => x.slug === i.slug);
   const prev = all[position - 1];
   const next = all[position + 1];
@@ -196,14 +201,14 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
 
   return (
     <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(i) }} />
+      {getLang() === "en" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(found) }} />}
       <article className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
         <div className="max-w-7xl mx-auto relative z-10">
-          <BackCrumb href={`/journey#${kind.anchor}`} label="The Journey" current={kind.label} />
+          <BackCrumb href={`/journey#${kind.anchor}`} label={tr("The Journey", "المسيرة")} current={kind.label} />
 
           <header className="mb-12 md:mb-16">
             <Eyebrow>
-              Ahmed Emad Nasr // {kind.noun} · {i.when}
+              {tr("Ahmed Emad Nasr", "أحمد عماد نصر")} {"//"} {kind.noun} · {i.when}
             </Eyebrow>
             <div className="title-box">
               <h1
@@ -214,7 +219,7 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
               </h1>
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              {(i.kind === "platform" || i.kind === "sport") && <OrgLogo name={i.title} size="md" />}
+              {(i.kind === "platform" || i.kind === "sport") && <OrgLogo name={found.title} size="md" />}
               <p className="text-base md:text-lg text-foreground/75">
                 <strong className="font-semibold text-foreground">{i.subtitle}</strong>
                 <span className="text-foreground/60"> · {i.when}</span>
@@ -225,7 +230,7 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
               <a href={primary.href} target="_blank" rel="noopener noreferrer" className={`${ctaPrimary} mt-8`}>
                 {primary.label}
                 <ArrowUpRight size={14} aria-hidden="true" />
-                <span className="sr-only"> (opens another site)</span>
+                <span className="sr-only">{tr(" (opens another site)", " (يفتح موقعًا آخر)")}</span>
               </a>
             )}
           </header>
@@ -235,7 +240,7 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
             <FadeIn className="min-w-0">
               {i.quote ? (
                 <figure className={`${cardSurface} p-7 md:p-9`}>
-                  <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-primary via-primary/40 to-transparent" aria-hidden="true" />
+                  <div className="absolute top-0 start-0 w-full h-[2px] bg-gradient-to-r from-primary via-primary/40 to-transparent" aria-hidden="true" />
                   <Quote size={28} className="mb-5 text-primary/30" aria-hidden="true" />
                   <QuoteText t={i.quote} large />
                   <figcaption className="mt-8 pt-6 border-t border-foreground/10">
@@ -246,7 +251,7 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
               ) : story.length > 0 ? (
                 <>
                   <h2 className="font-display text-2xl md:text-3xl font-black uppercase tracking-tight text-foreground mb-5">
-                    The <span className="text-primary italic">story.</span>
+                    {tr("The", "القصة")} <span className="text-primary italic">{tr("story.", "كاملة.")}</span>
                   </h2>
                   {story.map((p) => (
                     <p key={p} className="mb-4 text-base md:text-[1.0625rem] text-foreground/80 font-light leading-relaxed">
@@ -256,7 +261,7 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
                 </>
               ) : null}
               {i.stats && (
-                <ul className="mt-8 first:mt-0 grid grid-cols-2 sm:grid-cols-3 gap-3" aria-label={`${i.title} numbers`}>
+                <ul className="mt-8 first:mt-0 grid grid-cols-2 sm:grid-cols-3 gap-3" aria-label={tr(`${i.title} numbers`, `أرقام: ${i.title}`)}>
                   {i.stats.map((s) => (
                     <li key={s.label} className={`${cardSurface} p-4`}>
                       <span className="block font-display text-2xl font-black text-foreground tabular-nums">{s.value}</span>
@@ -281,13 +286,13 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
 
             {/* Every fact, one row each */}
             <FadeIn delay={0.08} className={`${cardSurface} p-6 md:p-8 min-w-0`}>
-              <h2 className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink mb-3">The details</h2>
+              <h2 className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink mb-3">{tr("The details", "التفاصيل")}</h2>
               <dl>
                 {i.facts.map((f, n) => (
                   <Row key={`${f.label}-${n}`} label={f.label}>
                     {f.href ? (
                       f.href.startsWith("/") ? (
-                        <Link prefetch={false} href={f.href} className={linkClass}>
+                        <Link href={f.href} className={linkClass}>
                           {f.value}
                         </Link>
                       ) : (
@@ -308,13 +313,13 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
           {i.roles.length > 0 && (
             <section className="mt-20" aria-labelledby="part-roles">
               <PartTitle id="part-roles" icon={<Briefcase size={14} />} count={i.roles.length}>
-                {i.roles.length > 1 ? "The roles behind it" : "The role behind it"}
+                {i.roles.length > 1 ? tr("The roles behind it", "الوظائف وراءها") : tr("The role behind it", "الوظيفة وراءها")}
               </PartTitle>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {i.roles.map((r, n) => (
                   <FadeIn key={`${r.subTag}-${r.tag}`} delay={n * 0.06} className={`${cardSurface} p-6 md:p-8 min-w-0`}>
                     <div className="flex items-start gap-3">
-                      <OrgLogo name={r.subTag} />
+                      <OrgLogo name={found.roles[n]!.subTag} />
                       <div className="min-w-0">
                         <h3 className="font-display text-lg md:text-xl font-black uppercase tracking-tight leading-tight text-foreground">{r.tag}</h3>
                         <p className="mt-1 text-sm text-foreground/75">
@@ -327,7 +332,7 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
                           )}
                         </p>
                         <p className="mt-1 font-mono text-[0.625rem] uppercase tracking-[0.2em] text-foreground/60">
-                          {roleMonth(r.startDate)} – {roleMonth(r.endDate)} · {r.kind === "work" ? "Work" : r.kind === "volunteer" ? "Volunteer" : "Education"}
+                          {localized(roleMonth(r.startDate))} – {localized(roleMonth(r.endDate))} · {r.kind === "work" ? tr("Work", "عمل") : r.kind === "volunteer" ? tr("Volunteer", "تطوع") : tr("Education", "تعليم")}
                           {r.place ? ` · ${r.place}` : ""}
                         </p>
                       </div>
@@ -340,7 +345,7 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
                         </li>
                       ))}
                     </ul>
-                    <ul className="mt-5 flex flex-wrap gap-2" aria-label="Skills">
+                    <ul className="mt-5 flex flex-wrap gap-2" aria-label={tr("Skills", "المهارات")}>
                       {r.skills.map((s) => (
                         <li key={s} className={chipNeutral}>
                           {s}
@@ -357,14 +362,14 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
           {i.writeups && (
             <section className="mt-20" aria-labelledby="part-writeups">
               <PartTitle id="part-writeups" icon={<FileText size={14} />} count={i.writeups.count}>
-                Write-ups from {i.writeups.platform}
+                {tr(`Write-ups from ${i.writeups.platform}`, `تقارير ${i.writeups.platform}`)}
               </PartTitle>
               <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {i.writeups.latest.map((c) => (
                   <li key={c.id}>
-                    <Link prefetch={false} href={`/blog/${c.id}`} className={`${cardSurface} group block h-full p-5 hover:border-primary/40 transition-colors`}>
+                    <Link href={`/blog/${c.id}`} className={`${cardSurface} group block h-full p-5 hover:border-primary/40 transition-colors`}>
                       <span className="font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/60">
-                        {c.category} · {c.date}
+                        {c.category} · {tr(c.date, formatDate(c.date, getLang()))}
                       </span>
                       <span className="mt-2 block text-sm font-semibold text-foreground group-hover:text-primary-ink">{c.title}</span>
                     </Link>
@@ -372,8 +377,8 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
                 ))}
               </ul>
               {i.writeups.href && (
-                <Link prefetch={false} href={i.writeups.href} className={`${btnOutline} mt-6`}>
-                  All {i.writeups.count} {i.writeups.platform} write-ups <ArrowRight size={13} aria-hidden="true" />
+                <Link href={i.writeups.href} className={`${btnOutline} mt-6`}>
+                  {tr(`All ${i.writeups.count} ${i.writeups.platform} write-ups`, `كل تقارير ${i.writeups.platform} (${i.writeups.count})`)} <ArrowRight size={13} aria-hidden="true" />
                 </Link>
               )}
             </section>
@@ -383,22 +388,21 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
           {i.certificates.length > 0 && (
             <section className="mt-20" aria-labelledby="part-certificates">
               <PartTitle id="part-certificates" icon={<FileText size={14} />} count={i.certificates.length}>
-                Certificates
+                {tr("Certificates", "الشهادات")}
               </PartTitle>
               <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {i.certificates.map((c) => (
                   <li key={c.slug}>
                     <Link
-                      prefetch={false}
                       href={certificatePagePath(c.slug)}
                       className={`${cardSurface} group flex h-full items-start gap-3 p-5 hover:border-primary/40 transition-colors`}
                     >
-                      <OrgLogo name={c.issuer} />
+                      <OrgLogo name={certificateBySlug(c.slug)?.issuer ?? c.issuer} />
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold text-foreground group-hover:text-primary-ink">{c.title}</span>
                         <span className="mt-1 block font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-foreground/60">
                           {c.issuer}
-                          {certificateWhen(c) ? ` · ${certificateWhen(c)}` : ""}
+                          {certificateWhen(c) ? ` · ${dateWords(certificateWhen(c), getLang())}` : ""}
                         </span>
                       </span>
                     </Link>
@@ -412,15 +416,15 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
           {photos.length > 0 && (
             <section className="mt-20" aria-labelledby="part-photos">
               <PartTitle id="part-photos" icon={<Camera size={14} />} count={i.photos.length}>
-                {i.photosTitle ?? "Photos"}
+                {i.photosTitle ?? tr("Photos", "الصور")}
               </PartTitle>
               <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {photos.map((p) => {
                   const size = imageSize(photoThumbPath(p.slug));
-                  const when = formatPhotoDate(p.date);
+                  const when = dateWords(formatPhotoDate(p.date), getLang());
                   return (
                     <li key={p.slug}>
-                      <Link prefetch={false} href={`/gallery#${p.slug}`} className={`${cardSurface} group block h-full overflow-hidden hover:border-primary/40 transition-colors`}>
+                      <Link href={`/gallery#${p.slug}`} className={`${cardSurface} group block h-full overflow-hidden hover:border-primary/40 transition-colors`}>
                         <Image
                           src={normalizePublicHref(photoThumbPath(p.slug))}
                           alt={p.title}
@@ -443,8 +447,8 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
                   );
                 })}
               </ul>
-              <Link prefetch={false} href={`/gallery#${i.photos[0]!.slug}`} className={`${btnOutline} mt-6`}>
-                {i.photos.length > PHOTOS_SHOWN ? `All ${i.photos.length} photos in the gallery` : "Open them in the gallery"} <ArrowRight size={13} aria-hidden="true" />
+              <Link href={`/gallery#${i.photos[0]!.slug}`} className={`${btnOutline} mt-6`}>
+                {i.photos.length > PHOTOS_SHOWN ? tr(`All ${i.photos.length} photos in the gallery`, `كل الصور في المعرض (${i.photos.length})`) : tr("Open them in the gallery", "افتحها في المعرض")} <ArrowRight size={13} aria-hidden="true" />
               </Link>
             </section>
           )}
@@ -453,7 +457,7 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
           {i.links.filter((l) => l !== primary).length > 0 && (
             <section className="mt-20" aria-labelledby="part-links">
               <h2 id="part-links" className="mb-5 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-foreground/60">
-                Links
+                {tr("Links", "روابط")}
               </h2>
               <ul className="flex flex-wrap gap-3">
                 {i.links
@@ -465,7 +469,7 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
                           {l.label} <ArrowUpRight size={13} aria-hidden="true" />
                         </a>
                       ) : (
-                        <Link prefetch={false} href={l.href} className={btnOutline}>
+                        <Link href={l.href} className={btnOutline}>
                           {l.label} <ArrowRight size={13} aria-hidden="true" />
                         </Link>
                       )}
@@ -478,12 +482,12 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
           {siblings.length > 0 && (
             <section className="mt-20" aria-labelledby="part-more">
               <h2 id="part-more" className="mb-5 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-foreground/60">
-                More from {kind.label}
+                {tr(`More from ${kind.label}`, `المزيد من «${kind.label}»`)}
               </h2>
               <ul className="flex flex-wrap gap-3">
                 {siblings.map((x) => (
                   <li key={x.slug}>
-                    <Link prefetch={false} href={journeyPath(x.slug)} className={btnOutline}>
+                    <Link href={journeyPath(x.slug)} className={btnOutline}>
                       {x.kind === "path" ? `${x.when} — ${x.title}` : x.title}
                     </Link>
                   </li>
@@ -492,11 +496,11 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
             </section>
           )}
 
-          <nav className="mt-16 grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label="Previous and next">
+          <nav className="mt-16 grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label={tr("Previous and next", "السابق والتالي")}>
             {prev ? (
-              <Link prefetch={false} href={journeyPath(prev.slug)} className={`${cardSurface} group p-5 hover:border-primary/40 transition-colors`}>
+              <Link href={journeyPath(prev.slug)} className={`${cardSurface} group p-5 hover:border-primary/40 transition-colors`}>
                 <span className="flex items-center gap-2 font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/60">
-                  <ArrowLeft size={12} aria-hidden="true" /> Previous · {kindOf(prev).label}
+                  <ArrowLeft size={12} aria-hidden="true" /> {tr(`Previous · ${kindOf(prev).label}`, `السابق · ${kindOf(prev).labelAr}`)}
                 </span>
                 <span className="mt-2 block text-sm font-semibold text-foreground group-hover:text-primary-ink">{prev.title}</span>
               </Link>
@@ -504,9 +508,9 @@ export default async function JourneyItemPage({ params }: { params: Promise<{ sl
               <span />
             )}
             {next && (
-              <Link prefetch={false} href={journeyPath(next.slug)} className={`${cardSurface} group p-5 text-end hover:border-primary/40 transition-colors`}>
+              <Link href={journeyPath(next.slug)} className={`${cardSurface} group p-5 text-end hover:border-primary/40 transition-colors`}>
                 <span className="flex items-center justify-end gap-2 font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/60">
-                  {kindOf(next).label} · Next <ArrowRight size={12} aria-hidden="true" />
+                  {tr(`${kindOf(next).label} · Next`, `${kindOf(next).labelAr} · التالي`)} <ArrowRight size={12} aria-hidden="true" />
                 </span>
                 <span className="mt-2 block text-sm font-semibold text-foreground group-hover:text-primary-ink">{next.title}</span>
               </Link>

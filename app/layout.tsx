@@ -45,6 +45,7 @@ import { knowledgeEducationItems } from "@/data/experience";
 import { skillGroups } from "@/data/skills";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { ThemeFxProvider } from "@/components/layout/ThemeFxProvider";
+import SkipLink from "@/components/layout/SkipLink";
 import PaletteMount from "@/components/layout/PaletteMount";
 import PageGuideMount from "@/components/layout/PageGuideMount";
 import { CONTENT_SECURITY_POLICY } from "@/lib/security";
@@ -295,7 +296,7 @@ const STRUCTURED_DATA_JSON = jsonLd({
       alternateName: ["ahmed.dev", "3omda", "Ahmed Emad Nasr — Information Security"],
       url: SITE_URL,
       description: "The information security portfolio of Ahmed Emad Nasr: GRC, SOC, incident response, DFIR, malware analysis, IAM and data security — with case reports, projects, videos and certifications.",
-      inLanguage: "en",
+      inLanguage: ["en", "ar"],
       author: PERSON_REF,
       publisher: PERSON_REF,
       copyrightHolder: PERSON_REF,
@@ -345,7 +346,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeProvider>
           <ThemeFxProvider>
             {/* Keyboard users: first Tab shows this link, jumps past the navbar */}
-            <a href="#main-content" className="skip-link">Skip to content</a>
+            <SkipLink />
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA_JSON }}

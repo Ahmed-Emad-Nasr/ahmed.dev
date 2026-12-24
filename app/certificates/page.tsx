@@ -13,7 +13,7 @@
  * The personal photos are on /gallery. The same list in Arabic: /ar/certificates.
  */
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import PageShell from "@/components/layout/PageShell";
 import PageEffects from "@/lib/perf/PageEffects";
 import { CertificateList } from "@/components/certificates/dynamic";
@@ -23,8 +23,9 @@ import { absoluteUrl } from "@/lib/site";
 import { pageShareImage } from "@/lib/og";
 import { pageMetadata } from "@/lib/page-meta";
 import { KEYWORDS, PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords, withAudience } from "@/lib/seo";
-import { CERTIFICATES_ID, CERTIFICATES_LANGUAGES, CERTIFICATES_URL } from "@/lib/page-ids";
-import { CERTIFICATE_SIZES, certificatePageUrl } from "@/lib/certificates-ld";
+import { CERTIFICATES_ID, CERTIFICATES_URL } from "@/lib/page-ids";
+import { CERTIFICATE_SIZES, certificateItems, certificatePageUrl } from "@/lib/certificates-ld";
+import { getLang } from "@/lib/lang-server";
 
 const TITLE = "Ahmed Emad Nasr — Certificates & Certifications";
 const DESCRIPTION = withAudience(
@@ -32,15 +33,13 @@ const DESCRIPTION = withAudience(
   300,
 );
 
-const base = pageMetadata({
+export const metadata = pageMetadata({
   title: TITLE,
   description: DESCRIPTION,
   path: "/certificates",
   keywords: pageKeywords(KEYWORDS.certificates, [...new Set(CERTIFICATES.map((c) => c.issuer))]),
   share: pageShareImage("certificates", "Ahmed Emad Nasr — certificates"),
 });
-
-export const metadata = { ...base, alternates: { canonical: "/certificates", languages: CERTIFICATES_LANGUAGES } };
 
 /* The list only: every certificate's full credential + scan data is on its
    own page (app/certificates/[slug]) — repeating all of them here made this
@@ -79,31 +78,21 @@ const STRUCTURED_DATA = jsonLd({
 export default function CertificatesPage() {
   return (
     <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
+      {getLang() === "en" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />}
       <PageEffects />
       <div className="pt-28 md:pt-32">
         <p className="relative z-10 px-6 md:px-20 -mb-2">
           <span className="flex max-w-7xl mx-auto flex-wrap gap-x-6 gap-y-2">
-            {/* The same page in Arabic — no prefetch: it would preload the Arabic font */}
-            <Link
-              href="/ar/certificates"
-              prefetch={false}
-              hrefLang="ar"
-              className="inline-flex min-h-6 items-center gap-2 text-sm text-foreground/70 hover:text-primary-ink transition-colors"
-            >
-              <bdi lang="ar">اقرأ هذه الصفحة بالعربية</bdi>
-              <span aria-hidden="true">→</span>
-            </Link>
             <span className="inline-flex min-h-6 items-center gap-1.5 text-sm text-foreground/60">
               {CERTS_EN.galleryLink}{" "}
-              <Link prefetch={false} href="/gallery" className="text-primary-ink hover:text-foreground underline underline-offset-4">
+              <Link href="/gallery" className="text-primary-ink hover:text-foreground underline underline-offset-4">
                 {CERTS_EN.galleryLinkText}
               </Link>
               .
             </span>
           </span>
         </p>
-        <CertificateList sizes={CERTIFICATE_SIZES} />
+        <CertificateList items={certificateItems("en")} sizes={CERTIFICATE_SIZES} />
       </div>
     </PageShell>
   );

@@ -16,9 +16,10 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight, Check, RotateCcw, Siren, X } from "lucide-react";
 import SectionHeader from "@/components/ui/SectionHeader";
+import { useLang } from "@/lib/use-lang";
 
 const ALERT = [
   ["rule", "SOC336 – Windows OLE ZeroClick RCE Exploitation Detected"],
@@ -60,6 +61,7 @@ const QUESTIONS: Q[] = [
 ];
 
 export default function TriageChallenge() {
+  const { tr } = useLang();
   const [answers, setAnswers] = useState<(number | null)[]>(QUESTIONS.map(() => null));
   /* The alert is in the page's HTML whole (server and first browser render
      agree). In the browser, with motion allowed and the card still below the
@@ -102,26 +104,26 @@ export default function TriageChallenge() {
   const score = answers.filter((a, i) => a !== null && QUESTIONS[i].options[a].correct).length;
 
   return (
-    <section id="triage" aria-label="Triage challenge" className="relative py-24 md:py-32 px-6 md:px-20 bg-background overflow-hidden">
+    <section id="triage" aria-label={tr("Triage challenge", "تحدي فرز التنبيهات")} className="relative py-24 md:py-32 px-6 md:px-20 bg-background overflow-hidden">
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader
-          eyebrow="Triage // Try a real alert"
+          eyebrow={tr("Triage // Try a real alert", "فرز التنبيهات // جرّب تنبيهًا حقيقيًا")}
           japanese="当番"
-          titleA="Triage"
-          titleB="This Alert."
-          description="Try the job yourself. This is a real alarm from one of my cases. A security analyst has to make three decisions in the first minutes — make them, then see what the investigation found. No experience needed: every answer is explained."
+          titleA={tr("Triage", "افرز")}
+          titleB={tr("This Alert.", "هذا التنبيه.")}
+          description={tr("Try the job yourself. This is a real alarm from one of my cases. A security analyst has to make three decisions in the first minutes — make them, then see what the investigation found. No experience needed: every answer is explained.", "جرّب العمل بنفسك. هذا تنبيه حقيقي من إحدى قضاياي، وعلى محلل الأمن أن يتخذ ثلاثة قرارات في الدقائق الأولى. اتخذها ثم انظر ماذا وجد التحقيق. لا تحتاج إلى خبرة: كل إجابة مشروحة.")}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] gap-8 items-start">
           {/* The alert, as a SIEM event drawer */}
           <div ref={cardRef} className="relative border border-primary/30 bg-surface/70 overflow-hidden">
-            <div className="absolute inset-y-0 left-0 w-[3px] bg-primary" aria-hidden="true" />
+            <div className="absolute inset-y-0 start-0 w-[3px] bg-primary" aria-hidden="true" />
             <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-foreground/10">
               <span className="flex items-center gap-3">
                 <Siren size={16} className="text-primary-ink" aria-hidden="true" />
-                <span className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink">New alert · Critical</span>
+                <span className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink">{tr("New alert · Critical", "تنبيه جديد · حرج")}</span>
               </span>
-              <span className="font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/60">Feb 04 2025 · 16:18</span>
+              <span className="font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/60">{tr("Feb 04 2025 · 16:18", "4 فبراير 2025 · 16:18")}</span>
             </div>
             <dl className="px-6 py-5 grid gap-3 font-mono text-xs min-h-[17rem]">
               {ALERT.map(([k, v], i) => (
@@ -163,11 +165,11 @@ export default function TriageChallenge() {
                           type="button"
                           disabled={reveal}
                           onClick={() => setAnswers((a) => a.map((x, i) => (i === qi ? oi : x)))}
-                          className={`flex items-center justify-between gap-3 border px-4 py-2.5 text-left text-sm transition duration-300 disabled:cursor-default ${tone}`}
+                          className={`flex items-center justify-between gap-3 border px-4 py-2.5 text-start text-sm transition duration-300 disabled:cursor-default ${tone}`}
                         >
                           <span>{o.label}</span>
-                          {reveal && o.correct && <Check size={14} className="text-tertiary shrink-0" aria-label="correct" />}
-                          {reveal && chosen && !o.correct && <X size={14} className="text-primary-ink shrink-0" aria-label="incorrect" />}
+                          {reveal && o.correct && <Check size={14} className="text-tertiary shrink-0" aria-label={tr("correct", "صحيح")} />}
+                          {reveal && chosen && !o.correct && <X size={14} className="text-primary-ink shrink-0" aria-label={tr("incorrect", "خطأ")} />}
                         </button>
                       );
                     })}
@@ -182,21 +184,21 @@ export default function TriageChallenge() {
             })}
 
             {done && (
-              <div className="flex flex-wrap items-center justify-between gap-4 border-l-2 border-accent bg-accent/5 px-5 py-4 answer-in" role="status">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-s-2 border-accent bg-accent/5 px-5 py-4 answer-in" role="status">
                 <span className="font-mono text-xs uppercase tracking-[0.2em] text-foreground">
-                  Score <span className="text-accent font-black text-base tabular-nums">{score}/3</span>
-                  {score === 3 ? " — ready for the queue." : " — see how it really went."}
+                  {tr("Score", "النتيجة")} <span className="text-accent font-black text-base tabular-nums">{score}/3</span>
+                  {score === 3 ? tr(" — ready for the queue.", " — أنت جاهز للعمل.") : tr(" — see how it really went.", " — شاهد ما حدث فعلًا.")}
                 </span>
                 <span className="flex flex-wrap gap-3">
-                  <Link prefetch={false} href="/blog/soc336-report" className="group inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white font-mono text-[0.625rem] font-bold uppercase tracking-[0.2em] hover:bg-foreground hover:text-background transition-colors">
-                    The investigation <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-[3.4px]" />
+                  <Link href="/blog/soc336-report" className="group inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white font-mono text-[0.625rem] font-bold uppercase tracking-[0.2em] hover:bg-foreground hover:text-background transition-colors">
+                    {tr("The investigation", "التحقيق كاملًا")} <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-[3.4px]" />
                   </Link>
                   <button
                     type="button"
                     onClick={() => setAnswers(QUESTIONS.map(() => null))}
                     className="inline-flex items-center gap-2 px-4 py-2.5 border border-foreground/15 font-mono text-[0.625rem] font-bold uppercase tracking-[0.2em] text-foreground/70 hover:border-primary transition-colors"
                   >
-                    <RotateCcw size={12} /> Again
+                    <RotateCcw size={12} /> {tr("Again", "أعد المحاولة")}
                   </button>
                 </span>
               </div>

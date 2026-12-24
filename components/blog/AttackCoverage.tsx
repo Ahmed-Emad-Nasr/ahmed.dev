@@ -16,13 +16,14 @@
  *                   cover it (`max` = the highest count)
  */
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import type { CSSProperties } from "react";
 import FadeIn from "@/components/ui/FadeIn";
 import HeatReveal from "@/components/blog/HeatReveal";
 import SectionHeader from "@/components/ui/SectionHeader";
 import CounterChip from "@/components/ui/CounterChip";
 import type { AttackCoverageData } from "@/lib/library-data";
+import { getT } from "@/lib/lang-server";
 
 type CoverageTechnique = {
   id: string;
@@ -61,6 +62,7 @@ const heat = (value: number, max: number): CSSProperties =>
   ({ "--heat": `${Math.round(5 + (value / max) * 20)}%` }) as CSSProperties;
 
 function TechniqueTile({ technique, tactic, max }: { technique: CoverageTechnique; tactic: CoverageTactic; max: number }) {
+  const tr = getT();
   const count = technique.cases.length;
   const id = popId(technique.id);
   return (
@@ -73,8 +75,8 @@ function TechniqueTile({ technique, tactic, max }: { technique: CoverageTechniqu
         </span>
         <span className="attack-name">{technique.name}</span>
         <span className="attack-tile-foot">
-          {count} {count === 1 ? "report" : "reports"}
-          <span aria-hidden="true">→</span>
+          {count} {count === 1 ? tr("report", "تقرير") : tr("reports", "تقارير")}
+          <span aria-hidden="true" className="rtl:-scale-x-100">→</span>
         </span>
       </button>
 
@@ -94,7 +96,7 @@ function TechniqueTile({ technique, tactic, max }: { technique: CoverageTechniqu
             popoverTarget={id}
             popoverTargetAction="hide"
             className="attack-pop-close"
-            aria-label="Close"
+            aria-label={tr("Close", "إغلاق")}
           >
             ✕
           </button>
@@ -106,25 +108,25 @@ function TechniqueTile({ technique, tactic, max }: { technique: CoverageTechniqu
         </h4>
 
         <p className="mt-6 mb-3 font-mono text-[0.625rem] uppercase tracking-[0.25em] text-foreground/60">
-          Evidence // {count} {count === 1 ? "report" : "reports"}
+          {tr("Evidence //", "الأدلة //")} {count} {count === 1 ? tr("report", "تقرير") : tr("reports", "تقارير")}
         </p>
         <ol className="attack-pop-cases">
           {technique.cases.map((c, i) => (
             <li key={c.id}>
-              <Link prefetch={false} href={`/blog/${c.id}`}>
+              <Link href={`/blog/${c.id}`}>
                 <span className="attack-pop-n">{pad(i + 1)}</span>
                 <span className="flex-1">{c.title}</span>
-                <span className="attack-pop-go" aria-hidden="true">→</span>
+                <span className="attack-pop-go rtl:-scale-x-100" aria-hidden="true">→</span>
               </Link>
             </li>
           ))}
         </ol>
 
-        <Link prefetch={false} className="attack-pop-ext" href={`/attack/${technique.id}`}>
-          The {technique.id} page →
+        <Link className="attack-pop-ext" href={`/attack/${technique.id}`}>
+          {tr(`The ${technique.id} page →`, `صفحة ${technique.id} ←`)}
         </Link>
         <a className="attack-pop-ext" href={attackUrl(technique.id)} target="_blank" rel="noopener noreferrer">
-          {technique.id} on attack.mitre.org ↗
+          {technique.id} {tr("on attack.mitre.org ↗", "على attack.mitre.org ↗")}
         </a>
       </div>
     </li>
@@ -135,6 +137,7 @@ function TechniqueTile({ technique, tactic, max }: { technique: CoverageTechniqu
    app/page.tsx and passed in — the case and ATT&CK data files never
    ship with this component's chunk. */
 export default function AttackCoverage({ coverage }: { coverage: AttackCoverageData }) {
+  const tr = getT();
   const { tactics, techniqueCount, mappedCaseCount }: Props = coverage;
   const covered = tactics.filter((t) => t.techniques.length > 0);
   const max = Math.max(1, ...covered.flatMap((t) => t.techniques.map((x) => x.cases.length)));
@@ -158,18 +161,18 @@ export default function AttackCoverage({ coverage }: { coverage: AttackCoverageD
         {/* ─── Header: same layout as every other section ─── */}
         <SectionHeader
           id="attack-title"
-          eyebrow="ATT&CK // Methods handled"
+          eyebrow={tr("ATT&CK // Methods handled", "ATT&CK // أساليب تعاملت معها")}
           japanese="網羅"
-          titleA="Mapped to"
+          titleA={tr("Mapped to", "مربوطة بـ")}
           titleB="ATT&CK."
           size="lg"
-          description="MITRE ATT&CK is the public catalogue of the methods attackers use, grouped by the stage of an attack — from getting in to stealing data. Below: how many methods I have handled at each stage, and the ones with the most cases. Open a tile to read its cases; every method has its own page."
+          description={tr("MITRE ATT&CK is the public catalogue of the methods attackers use, grouped by the stage of an attack — from getting in to stealing data. Below: how many methods I have handled at each stage, and the ones with the most cases. Open a tile to read its cases; every method has its own page.", "MITRE ATT&CK هو الدليل العام لأساليب المهاجمين، مرتّبة حسب مرحلة الهجوم: من الدخول حتى سرقة البيانات. بالأسفل عدد الأساليب التي تعاملت معها في كل مرحلة، والأكثر ظهورًا في القضايا. افتح أي مربع لتقرأ قضاياه، ولكل أسلوب صفحته الخاصة.")}
           aside={
             <CounterChip
               stats={[
-                { value: String(techniqueCount), label: "Techniques mapped" },
-                { value: `${covered.length}/${tactics.length}`, label: "Tactics covered" },
-                { value: String(mappedCaseCount), label: "Reports cited" },
+                { value: String(techniqueCount), label: tr("Techniques mapped", "أسلوبًا موثّقًا") },
+                { value: `${covered.length}/${tactics.length}`, label: tr("Tactics covered", "مرحلة مغطاة") },
+                { value: String(mappedCaseCount), label: tr("Reports cited", "تقريرًا") },
               ]}
             />
           }
@@ -178,8 +181,8 @@ export default function AttackCoverage({ coverage }: { coverage: AttackCoverageD
         {/* ─── Kill-chain strip: the whole matrix at a glance ─── */}
         <FadeIn className="mb-14 md:mb-16">
           <div className="mb-3 flex items-center justify-between gap-4 font-mono text-[0.625rem] uppercase tracking-[0.25em] text-foreground/60">
-            <span>The stages of an attack // in order</span>
-            <span className="hidden sm:inline">Brighter = more methods covered</span>
+            <span>{tr("The stages of an attack // in order", "مراحل الهجوم // بالترتيب")}</span>
+            <span className="hidden sm:inline">{tr("Brighter = more methods covered", "اللون الأوضح = أساليب أكثر")}</span>
           </div>
           <ol className="attack-strip">
             {tactics.map((t) => {
@@ -191,7 +194,7 @@ export default function AttackCoverage({ coverage }: { coverage: AttackCoverageD
                   <span className="attack-seg-label">{t.short}</span>
                 </>
               );
-              const title = `${t.ta} · ${t.name} — ${n} ${n === 1 ? "technique" : "techniques"}`;
+              const title = `${t.ta} · ${t.name} — ${n} ${n === 1 ? tr("technique", "أسلوب") : tr("techniques", "أساليب")}`;
               return (
                 <li key={t.id}>
                   {/* A covered stage opens its list on /attack; an empty one has nothing to open */}
@@ -200,7 +203,7 @@ export default function AttackCoverage({ coverage }: { coverage: AttackCoverageD
                       {inner}
                     </span>
                   ) : (
-                    <Link prefetch={false} href={`/attack#tactic-${t.id}`} className="attack-seg" style={heat(n, maxPerTactic)} title={title}>
+                    <Link href={`/attack#tactic-${t.id}`} className="attack-seg" style={heat(n, maxPerTactic)} title={title}>
                       {inner}
                     </Link>
                   )}
@@ -212,8 +215,8 @@ export default function AttackCoverage({ coverage }: { coverage: AttackCoverageD
 
         {/* ─── The most-covered methods ─── */}
         <div className="mb-3 flex items-center justify-between gap-4 font-mono text-[0.625rem] uppercase tracking-[0.25em] text-foreground/60">
-          <span>Most covered // by number of cases</span>
-          <span className="hidden sm:inline">Click a tile for its cases</span>
+          <span>{tr("Most covered // by number of cases", "الأكثر ظهورًا // حسب عدد القضايا")}</span>
+          <span className="hidden sm:inline">{tr("Click a tile for its cases", "اضغط على المربع لترى قضاياه")}</span>
         </div>
         <FadeIn y={16} duration={0.5}>
           <ul className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -224,20 +227,19 @@ export default function AttackCoverage({ coverage }: { coverage: AttackCoverageD
         </FadeIn>
 
         <Link
-          prefetch={false}
           href="/attack"
           className="mt-8 inline-flex items-center gap-2 px-5 py-3 border border-primary/40 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-foreground hover:bg-primary hover:text-white hover:border-primary transition-colors duration-300"
         >
-          All {techniqueCount} techniques, one page each →
+          {tr(`All ${techniqueCount} techniques, one page each →`, `كل الأساليب (${techniqueCount})، صفحة لكل أسلوب ←`)}
         </Link>
 
         <div className="mt-8 flex flex-col md:flex-row md:items-center justify-between gap-4 font-mono text-[0.625rem] uppercase tracking-[0.2em] text-foreground/60">
           <span className="flex items-center gap-3">
             <span className="attack-pips" style={{ "--n": 1, "--max": 1 } as CSSProperties} aria-hidden="true" />
-            = one report · tint = depth of evidence
+            {tr("= one report · tint = depth of evidence", "= تقرير واحد · شدة اللون = كثرة الأدلة")}
           </span>
           <span>
-            Mapping per report · ATT&amp;CK Enterprise v19 ·{" "}
+            {tr("Mapping per report · ATT&CK Enterprise v19 ·", "الربط من واقع كل تقرير · ATT&CK Enterprise v19 ·")}{" "}
             <a
               href="https://attack.mitre.org/"
               target="_blank"

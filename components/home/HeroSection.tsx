@@ -15,11 +15,12 @@
  */
 
 import { HeroMascots } from "@/components/home/HeroMascot";
-import { PROFILE } from "@/data/profile";
+import { PROFILE as PROFILE_EN, PROFILE_AR } from "@/data/profile";
 import { normalizePublicHref } from "@/lib/shared";
 import { ArrowDown, BriefcaseBusiness, Download, MessageCircle } from "lucide-react";
 import { Github, Linkedin, Youtube } from "@/components/ui/BrandIcons";
 import { preload } from "react-dom";
+import { useLang } from "@/lib/use-lang";
 
 /* The portrait at four widths (public/Assets/art-gallery/Images/logo) */
 const PHOTO = (w: number) => normalizePublicHref(`Assets/art-gallery/Images/logo/3omda-${w}.webp`);
@@ -33,7 +34,7 @@ function FieldRow({ label, value, hot = false }: { label: string; value: string;
       <dt className="font-mono text-[0.625rem] uppercase tracking-[0.25em] text-foreground/60 shrink-0">
         {label}
       </dt>
-      <dd className={`max-w-[72%] font-mono text-xs text-right leading-relaxed break-words ${hot ? "text-accent font-bold" : "text-foreground/80"}`}>
+      <dd className={`max-w-[72%] font-mono text-xs text-end leading-relaxed break-words ${hot ? "text-accent font-bold" : "text-foreground/80"}`}>
         {value}
       </dd>
     </div>
@@ -52,6 +53,8 @@ export default function HeroSection({
   projectCount: number;
   languageCodes: string;
 }) {
+  const { tr, ar } = useLang();
+  const PROFILE = ar ? PROFILE_AR : PROFILE_EN;
   /* The portrait is the page's largest picture: ask for it first, at the
      width this screen needs (next/image's `priority` did this before) */
   preload(PHOTO_SRC, { as: "image", imageSrcSet: PHOTO_SRCSET, imageSizes: PHOTO_SIZES, fetchPriority: "high" });
@@ -84,7 +87,7 @@ export default function HeroSection({
   ];
 
   const focusLabel = PROFILE.focus.join(" · ");
-  const shippedLabel = `${projectCount} open-source projects`;
+  const shippedLabel = tr(`${projectCount} open-source projects`, `${projectCount} مشروعًا مفتوح المصدر`);
 
   return (
     <section
@@ -104,24 +107,26 @@ export default function HeroSection({
         {/* ─── Masthead: name first, portrait second  one row ─── */}
         <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12 lg:gap-16 w-full">
           {/* Name */}
-          <div className="text-center md:text-left order-2 md:order-1 w-full md:w-auto md:flex-1 min-w-0">
+          <div className="text-center md:text-start order-2 md:order-1 w-full md:w-auto md:flex-1 min-w-0">
             <p className="font-mono text-[0.6875rem] md:text-xs font-bold uppercase tracking-[0.16em] text-primary-ink mb-3">
-              Portfolio
+              {tr("Portfolio", "البورتفوليو")}
             </p>
             {/* The size follows the room left beside the portrait, so "EMAD NASR"
                 (about 8.3 times the font size wide) always fits on ONE line:
                 phones → screen width; md → screen minus portrait, gap and indent;
                 lg → the same inside the 90rem column, capped at the old 8rem (9xl). */}
             <h1 className="neon-title font-display text-[min(3.75rem,calc((100vw-3rem)/8.3))] md:text-[calc((100vw-24.75rem)/8.3)] lg:text-[min(8rem,calc((min(100vw,93rem)-29.5rem)/8.3))] font-black leading-[0.85] tracking-tighter uppercase">
-              <span className="block text-foreground">Ahmed</span>
+              <span className="block text-foreground">{tr("Ahmed", "أحمد")}</span>
               {/* The space keeps the text "Ahmed Emad Nasr" (not "AhmedEmad")
                   for search engines and screen readers; the lines are blocks */}{" "}
               {/* Side by side on one line, at every width */}
               <span
-                className="block md:ml-10 text-transparent whitespace-pre"
-                style={{ WebkitTextStroke: "2px var(--primary)" }}
+                /* Arabic letters overlap where they join, so an outline would
+                   show every joint: solid colour there */
+                className={`block md:ms-10 whitespace-pre ${tr("text-transparent", "text-primary")}`}
+                style={tr({ WebkitTextStroke: "2px var(--primary)" }, undefined)}
               >
-                Emad Nasr
+                {tr("Emad Nasr", "عماد نصر")}
               </span>
             </h1>
             <p
@@ -133,7 +138,7 @@ export default function HeroSection({
           </div>
 
           {/* Portrait */}
-          <div className="hero-image relative max-w-[78vw] w-[13.75rem] sm:w-[16.25rem] lg:w-[20rem] aspect-square shrink-0 order-1 md:order-2 md:ml-auto">
+          <div className="hero-image relative max-w-[78vw] w-[13.75rem] sm:w-[16.25rem] lg:w-[20rem] aspect-square shrink-0 order-1 md:order-2 md:ms-auto">
             {/* Hinomaru sun */}
             <div
               className="pointer-events-none absolute inset-0"
@@ -155,7 +160,7 @@ export default function HeroSection({
               className="hero-orbit absolute -inset-3 motion-reduce:animate-none pointer-events-none"
               aria-hidden="true"
             >
-              <svg viewBox="0 0 200 200" className="w-full h-full">
+              <svg viewBox="0 0 200 200" className="w-full h-full" direction="ltr">
                 <defs>
                   <path
                     id="hero-orbit"
@@ -176,7 +181,7 @@ export default function HeroSection({
               target="_blank"
               rel="noopener noreferrer"
               className="group/photo absolute inset-5 block rounded-full"
-              aria-label="Watch the YouTube channel"
+              aria-label={tr("Watch the YouTube channel", "شاهد قناة اليوتيوب")}
             >
               <div className="absolute inset-0 rounded-full overflow-hidden border-2 border-foreground/10 group-hover/photo:border-primary/40 transition-colors duration-300">
                 {/* A plain <img> with srcset: the site's images are unoptimized
@@ -222,7 +227,7 @@ export default function HeroSection({
               <div className="border-b border-foreground/5 px-4 py-2 flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-primary" />
                 <span className="font-mono text-[0.625rem] text-foreground/60 uppercase tracking-[0.16em]">
-                  Technical Specifications
+                  {tr("Technical Specifications", "المواصفات التقنية")}
                 </span>
               </div>
               <div className="px-4 py-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -263,20 +268,20 @@ export default function HeroSection({
                   }}
                 >
                   <Download size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-y-0.5" />
-                  Download CV
-                  <span className="sr-only"> (download)</span>
+                  {tr("Download CV", "حمّل السيرة الذاتية")}
+                  <span className="sr-only">{tr(" (download)", " (تحميل)")}</span>
                 </a>
                 <a
                   href="#work"
-                  className="group flex items-center gap-3 px-8 md:px-10 py-4 md:py-5 border border-foreground/15 border-l-2 border-l-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition-colors duration-200 hover:border-primary hover:bg-primary/10"
+                  className="group flex items-center gap-3 px-8 md:px-10 py-4 md:py-5 border border-foreground/15 border-s-2 border-s-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition-colors duration-200 hover:border-primary hover:bg-primary/10"
                 >
                   <ArrowDown size={14} className="text-primary-ink transition-transform duration-300 group-hover:translate-y-0.5" />
-                  View Work
+                  {tr("View Work", "شاهد الأعمال")}
                 </a>
               </div>
 
               {/* Social Links */}
-              <div className="flex flex-wrap items-center gap-4 mt-4 lg:mt-0 lg:ml-4">
+              <div className="flex flex-wrap items-center gap-4 mt-4 lg:mt-0 lg:ms-4">
                 {socials.map((s) => (
                   <a
                     key={s.name}
@@ -302,21 +307,21 @@ export default function HeroSection({
           {/* Field record  live portfolio data, zero hardcodes */}
           <aside
             className="relative border border-foreground/10 bg-foreground/[0.02] p-6 md:p-7"
-            aria-label="Field record"
+            aria-label={tr("Field record", "البطاقة التعريفية")}
           >
             <div className="flex items-center gap-3 mb-5">
               <div className="w-8 h-[2px] bg-primary" />
               <span className="font-mono text-[0.625rem] font-bold tracking-[0.16em] uppercase text-primary-ink">
-                Field Record
+                {tr("Field Record", "البطاقة التعريفية")}
               </span>
             </div>
             <dl className="flex flex-col">
-              <FieldRow label="Status" value={PROFILE.availability} hot />
-              <FieldRow label="Role" value={PROFILE.title} />
-              <FieldRow label="Base" value={PROFILE.contact.location} />
-              <FieldRow label="Focus" value={focusLabel} />
-              <FieldRow label="Shipped" value={shippedLabel} />
-              <FieldRow label="Languages" value={languageCodes} />
+              <FieldRow label={tr("Status", "الحالة")} value={PROFILE.availability} hot />
+              <FieldRow label={tr("Role", "الدور")} value={PROFILE.title} />
+              <FieldRow label={tr("Base", "الموقع")} value={PROFILE.contact.location} />
+              <FieldRow label={tr("Focus", "التركيز")} value={focusLabel} />
+              <FieldRow label={tr("Shipped", "المنجز")} value={shippedLabel} />
+              <FieldRow label={tr("Languages", "اللغات")} value={languageCodes} />
             </dl>
           </aside>
         </div>
@@ -324,13 +329,13 @@ export default function HeroSection({
 
       {/* ─── Bottom Japanese Quote ─── */}
       <div
-        className="absolute bottom-10 left-10 hidden md:flex items-center gap-4"
+        className="absolute bottom-10 start-10 hidden md:flex items-center gap-4"
         aria-hidden="true"
         role="img"
       >
         <div className="w-8 h-[1px] bg-primary/40" />
         <p className="text-[0.625rem] text-foreground/60 font-mono font-bold uppercase tracking-[0.16em]">
-          継続は力なり · PERSEVERANCE IS POWER
+          {tr("継続は力なり · PERSEVERANCE IS POWER", "継続は力なり · الاستمرار قوة")}
         </p>
       </div>
     </section>

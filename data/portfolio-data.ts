@@ -157,7 +157,7 @@ const work: WorkItem[] = [
     status: "live",
     year: "2026",
     links: { github: repo("cyber-defense-academy-framework"), live: "https://ahmed-emad-nasr.github.io/cyber-defense-academy-framework/", docs: "/projects/cyber-defense-academy" },
-    metrics: ["843 alerts · 54 shifts", "13,000+ questions", "234 training files"],
+    metrics: ["944 alerts · 60 shifts", "16,000+ questions", "234 training files"],
     featured: true,
   },
   {

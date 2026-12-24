@@ -60,6 +60,8 @@ export type Lab = {
   eyebrow: string;
   titleA: string;
   titleB: string;
+  /** The two lines of the title on the Arabic page */
+  titleAr?: readonly [string, string];
   /** One plain paragraph anyone can follow */
   summary: string;
   /** The numbers beside the title (left out when there are none to show) */
@@ -89,6 +91,7 @@ export const LABS: readonly Lab[] = [
     eyebrow: "Lab 01 // SOC · detection engineering",
     titleA: "Wazuh",
     titleB: "SOC Lab.",
+    titleAr: ["مختبر SOC", "على Wazuh."],
     summary:
       "A small company network I built to attack myself. Kali Linux attacks Windows and Linux machines behind a firewall; sensors on every machine and on the network record it; Wazuh raises the alarm, checks the file with VirusTotal, scans and locks it away, and opens a case. Most of the projects on this site were tested here.",
     stats: [
@@ -160,6 +163,7 @@ export const LABS: readonly Lab[] = [
     eyebrow: "Lab 02 // Deception · insider threat",
     titleA: "Insider Threat",
     titleB: "Deception.",
+    titleAr: ["كشف التهديد الداخلي", "بالخداع."],
     summary:
       "An insider already has a password, so the warning has to come from what they touch. I planted decoy files and fake credentials that no honest employee has a reason to open. The moment someone opens, copies or sends one out, Wazuh knows who did it, and a script checks the file and locks it away.",
     stats: [
@@ -218,6 +222,7 @@ export const LABS: readonly Lab[] = [
     eyebrow: "Lab 03 // Identity · Active Directory",
     titleA: "Active Directory",
     titleB: "Attack Lab.",
+    titleAr: ["مختبر هجمات", "Active Directory."],
     summary:
       "Most company networks run on Active Directory, so most real attacks go through it. I built a Windows domain on VMware — a domain controller on Windows Server 2019 and domain-joined Windows clients — attacked it the way real intruders do, and wrote the Wazuh rules that catch each attack from the Windows event logs and Sysmon.",
     stats: [
@@ -280,6 +285,7 @@ export const LABS: readonly Lab[] = [
     eyebrow: "Lab 04 // Network security monitoring",
     titleA: "Security Onion",
     titleB: "NSM Lab.",
+    titleAr: ["مختبر NSM", "على Security Onion."],
     summary:
       "Logs tell you what a machine says happened; the network shows what really crossed the wire. pfSense copies every packet to a Security Onion sensor, which raises signature alerts, writes a log of every connection, keeps the full traffic and pulls files out of it. I hunt there on live attacks from Kali and on recorded traffic from real malware.",
     stats: [
@@ -344,6 +350,7 @@ export const LABS: readonly Lab[] = [
     eyebrow: "Lab 05 // Malware analysis",
     titleA: "Malware Analysis",
     titleB: "Isolated Lab.",
+    titleAr: ["مختبر معزول", "لتحليل البرمجيات الخبيثة."],
     summary:
       "A Windows virtual machine cut off from the internet and from my real network, reset to a clean snapshot after every sample. Each sample is read first without running it (static analysis), then run and watched — processes, registry, files and the network it tries to call (dynamic analysis). What comes out is a list of indicators other defenders can block.",
     stats: [
@@ -416,6 +423,7 @@ export const LABS: readonly Lab[] = [
     eyebrow: "Lab 06 // Vulnerability assessment",
     titleA: "Attack",
     titleB: "Simulation.",
+    titleAr: ["محاكاة", "الهجمات."],
     summary:
       "A scanner finding is only a guess until someone proves it. Nessus scans two deliberately vulnerable targets; I then prove each finding with a real exploit from Kali, map every attack to the Cyber Kill Chain and MITRE ATT&CK, and turn the results into a ranked list of fixes.",
     stats: [

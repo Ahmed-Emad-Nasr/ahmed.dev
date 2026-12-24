@@ -393,6 +393,14 @@ html[data-lite] .enter-first {
 .btn-sheen:hover::after {
   transform: translateX(455%) skewX(-20deg);
 }
+/* Right to left: the same run, from the other side */
+[dir="rtl"] .btn-sheen::after {
+  left: auto;
+  right: -70%;
+}
+[dir="rtl"] .btn-sheen:hover::after {
+  transform: translateX(-455%) skewX(20deg);
+}
 
 /* ─── Samurai Theme Discipline ───
    Red = action/structure, Gold = metrics/proof, Sky = stack/systems.
@@ -1487,6 +1495,13 @@ html[data-intro-seen] [data-app-loader] {
 }
 .lang-ar .italic {
   font-style: normal;
+}
+/* "Next" and "back" point the other way in Arabic: every left/right arrow
+   icon is mirrored, and its small hover step goes with it (Tailwind keeps the
+   step in --tw-translate-x). An icon with its own rtl: class is left alone. */
+[dir="rtl"] :is(.lucide-arrow-left, .lucide-arrow-right, .lucide-chevron-left, .lucide-chevron-right, .lucide-arrow-up-right, .lucide-move-right):not([class*="rtl:"], [dir="rtl"] [dir="ltr"] *) {
+  scale: -1 1;
+  translate: calc(var(--tw-translate-x, 0px) * -1) var(--tw-translate-y, 0px);
 }
 
 /* ─── Home: sections below the hero are drawn only when near the screen ───

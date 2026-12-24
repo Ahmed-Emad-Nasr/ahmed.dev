@@ -16,7 +16,7 @@
 
 import { memo, useCallback, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { Play, ExternalLink, ListVideo, FileText, ArrowRight } from "lucide-react";
 import { CardEffects, TiltCard } from "@/components/ui/Motion";
 import { CountUp } from "@/components/ui/CountUp";
@@ -27,13 +27,15 @@ import type { BlogMedia, LibraryCounts } from "@/lib/library-data";
 import { btnOutline } from "@/components/ui/kit";
 import CounterChip from "@/components/ui/CounterChip";
 import FadeIn from "@/components/ui/FadeIn";
+import { useLang } from "@/lib/use-lang";
+import type { Tr } from "@/lib/i18n";
 
 
 /* The library's numbers strip (counts computed at build time, passed in) */
-const statsOf = (counts: LibraryCounts) => [
-  { value: counts.total, label: "Total cases" },
-  { value: counts.withScreenshots, label: "With screenshots" },
-  { value: counts.screenshots, label: "Screenshot assets" },
+const statsOf = (counts: LibraryCounts, tr: Tr) => [
+  { value: counts.total, label: tr("Total cases", "قضية") },
+  { value: counts.withScreenshots, label: tr("With screenshots", "قضية بصورها") },
+  { value: counts.screenshots, label: tr("Screenshot assets", "صورة دليل") },
 ];
 
 const Embed = memo(function Embed({
@@ -83,9 +85,10 @@ const Embed = memo(function Embed({
 });
 
 export default function MediaSections({ counts, media }: { counts: LibraryCounts; media: BlogMedia }) {
+  const { tr, lang } = useLang();
   /* The featured video first, then the newest (the rest are on /videos) */
   const { videos, playlists, total } = media;
-  const stats = statsOf(counts);
+  const stats = statsOf(counts, tr);
   /* Which embeds were clicked (the iframe replaces the thumbnail) */
   const [activeEmbeds, setActiveEmbeds] = useState<Record<string, boolean>>({});
   const onActivateEmbed = useCallback((key: string) => {
@@ -95,7 +98,7 @@ export default function MediaSections({ counts, media }: { counts: LibraryCounts
   return (
     <>
       {/* Numbers strip */}
-      <section aria-label="Library in numbers" className="relative">
+      <section aria-label={tr("Library in numbers", "المكتبة بالأرقام")} className="relative">
         <div className="grid grid-cols-1 sm:grid-cols-3 border border-foreground/10 bg-surface/50 divide-y sm:divide-y-0 sm:divide-x divide-foreground/5">
           {stats.map((s, i) => (
             <FadeIn y={16} duration={0.55} delay={i * 0.07} key={s.label} className="px-6 py-5 flex items-center gap-4">
@@ -109,24 +112,24 @@ export default function MediaSections({ counts, media }: { counts: LibraryCounts
       </section>
 
       {/* YouTube hub */}
-      <section id="youtube" className="relative py-24 md:py-32 overflow-hidden" aria-label="YouTube hub">
+      <section id="youtube" className="relative py-24 md:py-32 overflow-hidden" aria-label={tr("YouTube hub", "قسم اليوتيوب")}>
         <div className="relative z-10">
           <SectionHeader
-            eyebrow="Videos // Watch & learn"
+            eyebrow={tr("Videos // Watch & learn", "فيديوهات // شاهد وتعلّم")}
             japanese="動画"
-            titleA="Watch &"
-            titleB="Learn."
-            description="Prefer watching to reading? The same topics explained on video, step by step: monitoring systems, malware analysis, web security and security-management basics."
+            titleA={tr("Watch &", "شاهد")}
+            titleB={tr("Learn.", "وتعلّم.")}
+            description={tr("Prefer watching to reading? The same topics explained on video, step by step: monitoring systems, malware analysis, web security and security-management basics.", "تفضّل المشاهدة على القراءة؟ الموضوعات نفسها مشروحة بالفيديو خطوة بخطوة: أنظمة المراقبة، وتحليل البرمجيات الخبيثة، وأمن الويب، وأساسيات إدارة الأمن.")}
             aside={
               <div className="flex flex-col items-start gap-4">
-                <CounterChip stats={[{ value: String(total), label: "Videos indexed" }]} />
+                <CounterChip stats={[{ value: String(total), label: tr("Videos indexed", "فيديو") }]} />
                 <div className="flex flex-wrap gap-3">
                   {/* Every video on one page (app/videos/page.tsx) */}
-                  <Link prefetch={false} href="/videos" className={btnOutline}>
-                    <Play size={13} /> All videos
+                  <Link href="/videos" className={btnOutline}>
+                    <Play size={13} /> {tr("All videos", "كل الفيديوهات")}
                   </Link>
                   <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className={btnOutline}>
-                    <Youtube size={13} /> Open the channel
+                    <Youtube size={13} /> {tr("Open the channel", "افتح القناة")}
                   </a>
                 </div>
               </div>
@@ -143,7 +146,7 @@ export default function MediaSections({ counts, media }: { counts: LibraryCounts
                       src={`https://www.youtube-nocookie.com/embed/${video.videoId}`}
                       thumb={`https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`}
                       title={video.title}
-                      label="Play"
+                      label={tr("Play", "تشغيل")}
                       active={Boolean(activeEmbeds[`video-${video.videoId}`])}
                       onActivate={onActivateEmbed}
                     />
@@ -151,13 +154,13 @@ export default function MediaSections({ counts, media }: { counts: LibraryCounts
                       <span className="flex items-center gap-3 mb-2">
                         {video.publishedAt && (
                           <span className="font-mono text-[0.5625rem] uppercase tracking-[0.3em] text-tertiary">
-                            {formatDate(video.publishedAt)}
+                            {formatDate(video.publishedAt, lang)}
                           </span>
                         )}
                       </span>
                       <h3 className="font-display text-lg font-black uppercase tracking-tight text-foreground leading-tight mb-5">
                         {/* The video's own page (app/videos/[slug]) */}
-                        <Link prefetch={false} href={video.href ?? "/videos"} className="hover:text-primary-ink transition-colors duration-300">
+                        <Link href={video.href ?? "/videos"} className="hover:text-primary-ink transition-colors duration-300">
                           {video.title}
                         </Link>
                       </h3>
@@ -165,7 +168,7 @@ export default function MediaSections({ counts, media }: { counts: LibraryCounts
                         <p className="mb-5 text-sm text-foreground/60 font-light leading-relaxed">{video.description}</p>
                       )}
                       {video.tags && video.tags.length > 0 && (
-                        <ul className="mb-6 flex flex-wrap gap-2" aria-label={`${video.title} topics`}>
+                        <ul className="mb-6 flex flex-wrap gap-2" aria-label={tr(`${video.title} topics`, `موضوعات الفيديو: ${video.title}`)}>
                           {video.tags.slice(0, 6).map((tag) => (
                             <li key={tag} className="px-2 py-1 font-mono text-[0.5625rem] uppercase tracking-[0.12em] text-tertiary bg-tertiary/10 border border-tertiary/20">
                               {tag}
@@ -174,15 +177,15 @@ export default function MediaSections({ counts, media }: { counts: LibraryCounts
                         </ul>
                       )}
                       <div className="mt-auto flex flex-wrap gap-3">
-                        <Link prefetch={false} href={video.href ?? "/videos"} className={`${btnOutline} w-fit`}>
-                          <Play size={13} /> Video page
+                        <Link href={video.href ?? "/videos"} className={`${btnOutline} w-fit`}>
+                          <Play size={13} /> {tr("Video page", "صفحة الفيديو")}
                         </Link>
                         <a href={`https://youtu.be/${video.videoId}`} target="_blank" rel="noopener noreferrer" className={`${btnOutline} w-fit`}>
-                          <ExternalLink size={13} /> Watch on YouTube
+                          <ExternalLink size={13} /> {tr("Watch on YouTube", "شاهد على YouTube")}
                         </a>
                         {video.caseId && (
-                          <Link prefetch={false} href={`/blog/${video.caseId}`} className={`${btnOutline} w-fit`}>
-                            <FileText size={13} /> The case
+                          <Link href={`/blog/${video.caseId}`} className={`${btnOutline} w-fit`}>
+                            <FileText size={13} /> {tr("The case", "القضية")}
                           </Link>
                         )}
                       </div>
@@ -195,11 +198,10 @@ export default function MediaSections({ counts, media }: { counts: LibraryCounts
           {total > videos.length && (
             <div className="mt-14 flex justify-center">
               <Link
-                prefetch={false}
                 href="/videos"
-                className="group flex items-center gap-3 px-8 py-4 border border-foreground/15 border-l-2 border-l-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition duration-300 hover:border-primary hover:bg-primary/10"
+                className="group flex items-center gap-3 px-8 py-4 border border-foreground/15 border-s-2 border-s-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition duration-300 hover:border-primary hover:bg-primary/10"
               >
-                All {total} videos
+                {tr(`All ${total} videos`, `كل الفيديوهات (${total})`)}
                 <ArrowRight size={14} className="text-primary-ink transition-transform duration-300 group-hover:translate-x-[1.7px]" aria-hidden="true" />
               </Link>
             </div>
@@ -210,7 +212,7 @@ export default function MediaSections({ counts, media }: { counts: LibraryCounts
               <div className="mb-10 flex flex-wrap items-center gap-4">
                 <div className="w-12 h-[2px] bg-primary" aria-hidden="true" />
                 <h3 id="blog-playlists-title" className="text-primary-ink text-[0.6875rem] font-mono font-bold tracking-[0.35em] uppercase">
-                  Playlists
+                  {tr("Playlists", "قوائم التشغيل")}
                 </h3>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -227,7 +229,7 @@ export default function MediaSections({ counts, media }: { counts: LibraryCounts
                       src={`https://www.youtube-nocookie.com/embed/videoseries?list=${playlist.playlistId}`}
                       thumb={`https://i.ytimg.com/vi/${playlist.thumbnailVideoId}/hqdefault.jpg`}
                       title={playlist.title}
-                      label="Play playlist"
+                      label={tr("Play playlist", "تشغيل القائمة")}
                       active={Boolean(activeEmbeds[`playlist-${playlist.playlistId}`])}
                       onActivate={onActivateEmbed}
                     />
@@ -244,7 +246,7 @@ export default function MediaSections({ counts, media }: { counts: LibraryCounts
                       <div className="mb-5 flex flex-wrap items-center gap-2">
                         {playlist.videoCount && (
                           <span className="px-2 py-1 font-mono text-[0.5625rem] uppercase tracking-[0.15em] text-accent bg-accent/10 border border-accent/20">
-                            {playlist.videoCount} {playlist.videoCount === 1 ? "video" : "videos"}
+                            {tr(`${playlist.videoCount} ${playlist.videoCount === 1 ? "video" : "videos"}`, `${playlist.videoCount} فيديو`)}
                           </span>
                         )}
                         {playlist.tags?.slice(0, 4).map((tag) => (
@@ -254,7 +256,7 @@ export default function MediaSections({ counts, media }: { counts: LibraryCounts
                         ))}
                       </div>
                       <a href={playlist.sourceUrl} target="_blank" rel="noopener noreferrer" className={`${btnOutline} mt-auto w-fit`}>
-                        <ExternalLink size={13} /> Open playlist
+                        <ExternalLink size={13} /> {tr("Open playlist", "افتح القائمة")}
                       </a>
                     </div>
                   </FadeIn>

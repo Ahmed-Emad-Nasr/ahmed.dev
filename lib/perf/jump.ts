@@ -11,6 +11,7 @@
  */
 
 import { scrollTargetOf, scrollToElement } from "@/lib/scroll";
+import { langOf, localPath } from "@/lib/i18n";
 import { sectionHref } from "@/lib/routes";
 import { SECTION_ADDED } from "@/lib/perf/schedule";
 
@@ -64,7 +65,8 @@ export async function scrollToHash(hash: string): Promise<void> {
  * `pathname` = usePathname(); `push` = router.push.
  */
 export function goToSection(target: string, pathname: string, push: (href: string) => void): void {
-  const href = sectionHref(target);
+  /* On an Arabic page: the Arabic page that holds it */
+  const href = localPath(langOf(pathname), sectionHref(target));
   const cut = href.search(/[?#]/);
   const page = cut >= 0 ? href.slice(0, cut) : href;
   const rest = href.slice(page.length);

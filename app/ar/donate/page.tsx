@@ -7,7 +7,6 @@
  * (hreflang), so Google shows each one to its language.
  */
 
-import Link from "next/link";
 import { Bug, BookOpen, GraduationCap, HandHeart, Mail, Play, Share2, Star } from "lucide-react";
 import PageShell from "@/components/layout/PageShell";
 import PageEffects from "@/lib/perf/PageEffects";
@@ -16,30 +15,24 @@ import FreeWays, { type FreeWay } from "@/components/donate/FreeWays";
 import CopyPageLink from "@/components/donate/CopyPageLink";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { DONATE_AR } from "@/data/donate-copy";
-import { pageShareImage } from "@/lib/og";
+import { arabicShareImage } from "@/lib/og";
 import { pageMetadata } from "@/lib/page-meta";
 import { PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
-import { DONATE_AR_URL, DONATE_LANGUAGES, DONATE_URL } from "@/lib/page-ids";
+import { DONATE_AR_URL, DONATE_URL } from "@/lib/page-ids";
 import { GITHUB_USERNAME, YOUTUBE_CHANNEL_URL } from "@/lib/shared";
 import { shareLinks } from "@/lib/share-links";
-import { arabicFont } from "@/app/ar/fonts";
+import ArabicFrame from "@/components/layout/ArabicFrame";
 
 const C = DONATE_AR;
 
-const base = pageMetadata({
+export const metadata = pageMetadata({
   title: C.title,
   description: C.description,
   path: "/ar/donate",
   keywords: ["التبرع", "ادعم أحمد عماد نصر", "اشتري لي قهوة", "إنستا باي", "فودافون كاش", "Ko-fi", "PayPal"],
-  share: pageShareImage("donate", "اشتري لي قهوة — أحمد عماد نصر"),
+  share: arabicShareImage("donate", "اشتري لي قهوة — أحمد عماد نصر"),
 });
-
-export const metadata = {
-  ...base,
-  alternates: { canonical: "/ar/donate", languages: DONATE_LANGUAGES },
-  openGraph: { ...base.openGraph, locale: "ar_EG", alternateLocale: ["en_US"] },
-};
 
 const STRUCTURED_DATA = jsonLd({
   "@context": "https://schema.org",
@@ -56,7 +49,7 @@ const STRUCTURED_DATA = jsonLd({
       translationOfWork: { "@id": `${DONATE_URL}#donate` },
     },
     breadcrumbs([
-      [C.home, absoluteUrl("/")],
+      [C.home, absoluteUrl("/ar")],
       [C.breadcrumb, DONATE_AR_URL],
     ]),
   ],
@@ -77,43 +70,34 @@ const FREE_WAYS: readonly FreeWay[] = [
 
 export default function ArabicDonatePage() {
   return (
-    <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
-      {/* No UI: #anchor jumps (lib/perf/PageEffects.tsx) */}
-      <PageEffects />
-      {/* lang + dir: Arabic, right to left; the Cairo font (app/ar/fonts.ts) and .lang-ar in globals.css */}
-      <div id="donate" lang="ar" dir="rtl" className={`lang-ar ${arabicFont.variable} pt-12 md:pt-16`}>
-        <section className="px-6 md:px-20 pt-10 md:pt-12" aria-labelledby="donate-title">
-          <div className="max-w-7xl mx-auto">
-            <SectionHeader as="h1" id="donate-title" eyebrow={C.eyebrow} titleA={C.titleA} titleB={C.titleB} size="lg" description={C.intro} />
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <CopyPageLink url={DONATE_AR_URL} labels={C.copyLink} />
-              <Link
-                href="/donate"
-                prefetch={false}
-                hrefLang="en"
-                lang="en"
-                dir="ltr"
-                className="inline-flex min-h-11 items-center text-sm text-foreground/70 transition-colors hover:text-primary-ink"
-              >
-                {C.readEnglish} →
-              </Link>
+    <ArabicFrame>
+      <PageShell>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
+        {/* No UI: #anchor jumps (lib/perf/PageEffects.tsx) */}
+        <PageEffects />
+        <div id="donate" className="pt-12 md:pt-16">
+          <section className="px-6 md:px-20 pt-10 md:pt-12" aria-labelledby="donate-title">
+            <div className="max-w-7xl mx-auto">
+              <SectionHeader as="h1" id="donate-title" eyebrow={C.eyebrow} titleA={C.titleA} titleB={C.titleB} size="lg" description={C.intro} />
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <CopyPageLink url={DONATE_AR_URL} labels={C.copyLink} />
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section className="px-6 md:px-20 pb-8" aria-label="طرق التبرع">
-          <div className="max-w-7xl mx-auto">
-            <DonationsCard lang="ar" />
-          </div>
-        </section>
+          <section className="px-6 md:px-20 pb-8" aria-label="طرق التبرع">
+            <div className="max-w-7xl mx-auto">
+              <DonationsCard lang="ar" />
+            </div>
+          </section>
 
-        <section className="px-6 md:px-20 pt-8 pb-24" aria-labelledby="free-ways-title">
-          <div className="max-w-7xl mx-auto">
-            <FreeWays heading={C.freeHeading} items={FREE_WAYS} />
-          </div>
-        </section>
-      </div>
-    </PageShell>
+          <section className="px-6 md:px-20 pt-8 pb-24" aria-labelledby="free-ways-title">
+            <div className="max-w-7xl mx-auto">
+              <FreeWays heading={C.freeHeading} items={FREE_WAYS} />
+            </div>
+          </section>
+        </div>
+      </PageShell>
+    </ArabicFrame>
   );
 }

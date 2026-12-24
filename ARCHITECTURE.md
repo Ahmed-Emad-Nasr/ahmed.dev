@@ -3,8 +3,9 @@
 A static Next.js 16 export (`output: "export"`) served by GitHub Pages under
 `/ahmed.dev` (the deploy workflow sets the base path from the repository:
 `/ahmed.dev` here, `""` if it is ever deployed from `Ahmed-Emad-Nasr.github.io`). Pages: the portfolio (`/`), the blog (`/blog`), teaching
-(`/teaching`, and in Arabic `/ar/teaching` — data/teaching-ar.ts), the certificates (`/certificates`, one page each at `/certificates/<slug>`, and `/ar/certificates`), the photo gallery (`/gallery`), the journey (`/journey` — the path, the platforms, the recommendations and the sport, one page each at `/journey/<slug>`, data/journey.ts), plus one static page per case
-(`/blog/<id>`). Which section lives on which page is `SECTION_PAGE` in
+(`/teaching`), the certificates (`/certificates`, one page each at `/certificates/<slug>`), the photo gallery (`/gallery`), the journey (`/journey` — the path, the platforms, the recommendations and the sport, one page each at `/journey/<slug>`, data/journey.ts), plus one static page per case
+(`/blog/<id>`). Every one of them also exists in Arabic at the same address
+with `/ar` in front (see [Two languages](#two-languages)). Which section lives on which page is `SECTION_PAGE` in
 `lib/routes.ts` — the navbar, the command palette, the `g` shortcuts and old
 `/#cases`-style links all follow it.
 Everything is built at build time; there is no server.
@@ -17,9 +18,55 @@ Everything is built at build time; there is no server.
 | `components/layout/` | Mounted on every page (from `app/layout.tsx` or `PageShell.tsx`, the frame of every page except home). |
 | `components/ui/` | Small shared building blocks; `kit.tsx` holds the shared class strings (strings and tiny markup only — nothing with behaviour, so borrowing a class never drags a navbar into a section's chunk). |
 | `components/home/`, `components/blog/`, `components/gallery/` | One file per section. Each folder has a `dynamic.tsx` (the code-splitting list); all of them are arranged by `app/page.tsx`. |
+| `app/ar/` | The Arabic twin of each route: metadata + `<ArabicPage>` around the English page. No layout or content of its own. |
 | `data/` | Content only. `cases.ts`, `case-details.ts` and `attack.ts` are large — keep them out of client components (see below). |
 | `lib/` | Helpers with no UI: URLs (`site.ts`), JSON-LD (`seo.ts`), paths and case kinds (`shared.ts`), the old-page forwarding (`routes.ts`), scrolling (`scroll.ts`). |
 | `lib/perf/` | Everything that decides *when* work happens. |
+
+## Two languages
+
+`/blog` and `/ar/blog` are two routes that draw **the same components**.
+Nothing is copied: only the words differ.
+
+```mermaid
+flowchart LR
+  E["app/blog/page.tsx"] --> C["components/blog/*"]
+  A["app/ar/blog/page.tsx<br/>metadata + &lt;ArabicPage&gt;"] --> E
+  D["data/*.ts<br/>English content"] --> L["localized()"]
+  J["data/ar/*.json<br/>sentence → الترجمة"] --> L
+  L --> C
+  T["tr('English', 'العربية')"] --> C
+```
+
+| Piece | What it does |
+|---|---|
+| `lib/i18n.ts` | the language of an address, the same page in the other language, `hreflang`, Arabic plurals |
+| `lib/lang-server.ts` / `lib/use-lang.ts` | `getT()` / `useLang()` → `tr("English", "العربية")` in server / client components |
+| `localized(DATA)` → `lib/arabic.ts` | a copy of any data object with its sentences looked up in `data/ar/*.json` (server only — the lists never reach the browser) |
+| `components/layout/ArabicPage.tsx` | sets the page's language, `dir="rtl"`, the Cairo font and the metadata |
+| `components/ui/SiteLink.tsx` | the `<Link>` to use everywhere: it keeps the reader in their language |
+| `lib/dates.ts` | dates as words, in both languages |
+| `AR_PAGES` in `scripts/og/generate-case-og.mjs` + `arabicShareImage()` in `lib/og.ts` | the Arabic share cards (what WhatsApp and LinkedIn show for an `/ar` link) |
+| `lib/search.ts` | how searches compare words (any order; one spelling for أ/إ/ا, ة/ه, ى/ي) |
+
+Rules that keep it working:
+
+- **No translation = English**, drawn left to right (`stillEnglish()` in
+  `lib/i18n.ts`). A new case, video or badge added by the daily job shows up
+  on the Arabic pages at once.
+- **Left and right come from the direction:** `ms-` / `me-` / `ps-` / `start-`
+  / `end-` / `text-start`, never `ml-` / `left-` / `text-left`. Arrow icons
+  mirror by themselves (`.lang-ar` block in `app/globals.css`).
+- **Diagrams, code, indicators and tag chips stay left to right.**
+- `data/training.ts`, `data/gallery-copy.ts`, `data/certificates-copy.ts`,
+  `data/donate-copy.ts` and `data/teaching-ar.ts` hold both languages
+  themselves (written before the lists): change both there.
+- A browser set to Arabic is offered the Arabic page once
+  (`components/layout/PageGuide.tsx`); nobody is redirected.
+- `scripts/csp-hashes.mjs` writes `<html lang="ar">` into the files of `out/ar/`.
+
+`npm run ar:missing` lists what is still English; `data/ar/README.md` says how
+to write a translation.
 
 ## Server and client
 
@@ -71,7 +118,7 @@ lightbox, the command palette and the terminal.
    shortcuts help and lightboxes are `preloadable()` (`lib/perf/lazy.tsx`):
    their code downloads in idle time so they open at once. A case page is
    fetched only when the visitor reaches for its card (mouse over, touch,
-   keyboard focus — `components/blog/CaseCard.tsx`), not all 82 on every
+   keyboard focus — `components/blog/CaseCard.tsx`), not all of them on every
    visit.
 4. **Idle queue:** all background work goes through `whenIdle()` in
    `lib/perf/schedule.ts` — one task at a time, only after load, in idle time,
@@ -201,6 +248,7 @@ The common edits:
 
 | I want to change… | Edit |
 |---|---|
+| A translation, or a wrong one | `data/ar/*.json` (`data/ar/README.md`); words inside a component: its `tr("…", "…")` |
 | Name, title, roles (typing line), contact links, hero tagline/specs | `data/profile.ts` → `PROFILE` |
 | Footer links | `components/layout/FooterBar.tsx` |
 | Security contact / PGP key | `SECURITY.md` (steps), `data/profile.ts` → `contact.pgpFingerprint`, `app/.well-known/security.txt/route.ts` |

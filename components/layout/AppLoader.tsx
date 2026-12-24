@@ -5,6 +5,7 @@ import { usePresence } from "@/lib/use-presence";
 import { prefersReducedMotion } from "@/lib/fx";
 import { introSeen, introStarting, markIntroDone } from "@/lib/intro";
 import Ayah from "@/components/ui/Ayah";
+import { useLang } from "@/lib/use-lang";
 
 /*
  * ═══ components/layout/AppLoader.tsx — the INTRO BOOT SCREEN ═══
@@ -183,6 +184,7 @@ function pageReady(max: number): Promise<void> {
 }
 
 export default function AppLoader() {
+  const { tr } = useLang();
   /* Played earlier in this tab and we came Back to it: the inline script
      already hid it with CSS; drop it right after hydration */
   const [loading, setLoading] = useState(true);
@@ -298,9 +300,9 @@ export default function AppLoader() {
           data-app-loader
           className="fixed inset-0 z-[9999] flex cursor-pointer flex-col items-center justify-center bg-background"
           onClick={() => setLoading(false)}
-          title="Skip intro"
+          title={tr("Skip intro", "تخطَّ المقدمة")}
           role="status"
-          aria-label="Loading portfolio"
+          aria-label={tr("Loading portfolio", "جارٍ تحميل البورتفوليو")}
         >
           {/* key: each new word is a new element, so its rise plays again */}
           <span key={word} className="ui-rise-in brush-jp text-5xl text-foreground/80" lang="ja">
@@ -310,19 +312,19 @@ export default function AppLoader() {
           {/* Not an <h1>: the loader is in the server HTML, and "Ahmed." was
               the page's first heading for crawlers and screen readers. */}
           <p className="mt-4 font-display text-xl font-black uppercase tracking-tighter text-foreground">
-            Ahmed<span className="text-primary-ink">.</span>
+            {tr("Ahmed", "أحمد")}<span className="text-primary-ink">.</span>
           </p>
           <p className="mt-1 font-mono text-[0.625rem] uppercase tracking-[0.45em] text-foreground/60">
-            Portfolio
+            {tr("Portfolio", "البورتفوليو")}
           </p>
 
           <div className="mt-10 w-56 md:w-72">
             <div className="h-px w-full overflow-hidden bg-foreground/10" aria-hidden="true">
               {/* transform (not the `scale` utility): it is the property the bar animates */}
-              <div ref={barRef} className="h-px w-full origin-left bg-primary" style={{ transform: "scaleX(0)" }} />
+              <div ref={barRef} className="h-px w-full origin-left rtl:origin-right bg-primary" style={{ transform: "scaleX(0)" }} />
             </div>
             <div className="mt-3 flex items-center justify-between font-mono text-[0.625rem] tracking-[0.3em] text-foreground/60">
-              <span>LOADING</span>
+              <span>{tr("LOADING", "جارٍ التحميل")}</span>
               <span ref={countRef} aria-hidden="true" className="tabular-nums">
                 000%
               </span>
@@ -335,7 +337,7 @@ export default function AppLoader() {
           </Ayah>
 
           <span className="absolute bottom-6 font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">
-            tap anywhere to skip
+            {tr("tap anywhere to skip", "اضغط في أي مكان للتخطي")}
           </span>
         </div>
       )}

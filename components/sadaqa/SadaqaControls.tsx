@@ -49,7 +49,7 @@ function buildCard(id: string, d: SadaqaDhikr): HTMLElement {
   const count = el("button", "dhikr-count");
   count.type = "button";
   count.dataset.count = "";
-  count.setAttribute("aria-label", `العدد: ${timesAr(d.count)}`);
+  count.setAttribute("aria-label", `${d.count} — العدد: ${timesAr(d.count)}`);
   const left = el("span", "", String(d.count));
   left.dataset.left = "";
   count.append(left);

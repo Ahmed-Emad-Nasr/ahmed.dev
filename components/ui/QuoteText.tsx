@@ -14,7 +14,7 @@ export default function QuoteText({ t, large = false }: { t: Testimonial; large?
     <blockquote
       lang={t.lang ?? "en"}
       dir={rtl ? "rtl" : "ltr"}
-      className={`${large ? "text-base md:text-lg" : "text-sm md:text-[0.9375rem]"} text-foreground/80 font-light leading-relaxed ${rtl ? "text-right" : ""}`}
+      className={`${large ? "text-base md:text-lg" : "text-sm md:text-[0.9375rem]"} text-foreground/80 font-light leading-relaxed ${rtl ? "text-end" : ""}`}
     >
       {/* "\n" in the data = a new paragraph, as the writer broke it */}
       {t.quote.split("\n").map((line, i) => (

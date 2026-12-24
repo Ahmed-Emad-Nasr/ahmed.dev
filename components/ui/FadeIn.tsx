@@ -36,6 +36,7 @@ import { alreadyPlayed, markPlayed } from "@/lib/played";
 import { whenIntroDone } from "@/lib/intro";
 import { isLiteDevice, prefersReducedMotion } from "@/lib/fx";
 import { onceInView } from "@/lib/in-view";
+import { useLang } from "@/lib/use-lang";
 import { MOTION_EASE, MOTION_ENTER_DURATION, MOTION_STAGGER_STEP } from "@/lib/motion";
 
 type Tag =
@@ -105,7 +106,7 @@ function enqueue(el: Element, play: (order: number) => void) {
 
 export default function FadeIn({
   as = "div",
-  x = 0,
+  x: fromX = 0,
   y = 24,
   scale = 1,
   duration = 0.65,
@@ -114,6 +115,9 @@ export default function FadeIn({
   ...rest
 }: FadeInProps) {
   const Element = as as ElementType;
+  /* The Arabic pages mirror the sides: "from the left" becomes "from the right" */
+  const { ar } = useLang();
+  const x = ar && fromX ? -fromX : fromX;
   const ref = useRef<HTMLElement>(null);
   const startTransform = `translate(${x}px, ${y}px) scale(${scale})`;
   const skip = useRef(false);

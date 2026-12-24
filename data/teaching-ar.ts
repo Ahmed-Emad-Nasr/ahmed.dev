@@ -136,6 +136,4 @@ export const TEACHING_AR_PAGE = {
     showMore: "عرض المزيد من الآراء",
   },
   /* The link on the English page that leads here, and back */
-  switchToArabic: "اقرأ هذه الصفحة بالعربية",
-  switchToEnglish: "Read this page in English",
 };

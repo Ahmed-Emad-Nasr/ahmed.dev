@@ -35,11 +35,11 @@ import type { ReactNode } from "react";
 
 /* Chips — WorkShowcase / CaseCard */
 export const chipTertiary =
-  "px-2.5 py-1 font-mono text-[0.5625rem] uppercase tracking-[0.15em] text-tertiary bg-tertiary/10 border border-tertiary/25";
+  "px-2.5 py-1 rtl:[unicode-bidi:plaintext] font-mono text-[0.5625rem] uppercase tracking-[0.15em] text-tertiary bg-tertiary/10 border border-tertiary/25";
 export const chipAccent =
-  "px-2.5 py-1 font-mono text-[0.5625rem] uppercase tracking-[0.15em] text-accent bg-accent/10 border border-accent/25";
+  "px-2.5 py-1 rtl:[unicode-bidi:plaintext] font-mono text-[0.5625rem] uppercase tracking-[0.15em] text-accent bg-accent/10 border border-accent/25";
 export const chipNeutral =
-  "px-2.5 py-1 font-mono text-[0.5625rem] uppercase tracking-[0.15em] text-foreground/60 bg-foreground/[0.04] border border-foreground/10";
+  "px-2.5 py-1 rtl:[unicode-bidi:plaintext] font-mono text-[0.5625rem] uppercase tracking-[0.15em] text-foreground/60 bg-foreground/[0.04] border border-foreground/10";
 
 /* Buttons — WorkShowcase card actions, HeroSection CTAs */
 export const btnPrimary =
@@ -49,7 +49,7 @@ export const btnOutline =
 export const ctaPrimary =
   "btn-sheen group flex items-center gap-3 px-6 min-[360px]:px-8 md:px-10 py-4 md:py-5 bg-primary text-white font-mono font-black uppercase tracking-widest text-sm transition duration-300 hover:bg-[var(--primary-hover)] hover:-translate-y-[1.7px]";
 export const ctaSecondary =
-  "group flex items-center gap-3 px-6 min-[360px]:px-8 md:px-10 py-4 md:py-5 border border-foreground/15 border-l-2 border-l-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition duration-300 hover:border-primary hover:bg-primary/10 hover:-translate-y-[1.7px]";
+  "group flex items-center gap-3 px-6 min-[360px]:px-8 md:px-10 py-4 md:py-5 border border-foreground/15 border-s-2 border-s-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition duration-300 hover:border-primary hover:bg-primary/10 hover:-translate-y-[1.7px]";
 
 /* Filter tabs — WorkShowcase */
 export const filterTab = (active: boolean) =>
@@ -134,7 +134,7 @@ export function Chapter({
         <a
           href={`#${id}`}
           aria-label={`Link to this section: ${title}`}
-          className="ml-3 align-middle font-mono text-base font-normal text-foreground/0 group-hover/chapter:text-foreground/40 focus-visible:text-foreground/70 hover:!text-primary-ink transition-colors duration-200"
+          className="ms-3 align-middle font-mono text-base font-normal text-foreground/0 group-hover/chapter:text-foreground/40 focus-visible:text-foreground/70 hover:!text-primary-ink transition-colors duration-200"
         >
           #
         </a>

@@ -21,7 +21,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { BellOff, Moon, X } from "lucide-react";
 import { ADHKAR } from "@/data/adhkar";
 import { whenIntroDone } from "@/lib/intro";
@@ -177,7 +177,7 @@ export default function DhikrToast() {
         <p className="mt-0.5 text-xs text-foreground/70">{dhikr.source}</p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
           {/* All the remembrances, with counters (app/sadaqa/page.tsx) */}
-          <Link prefetch={false} href="/sadaqa" onClick={close} className="inline-flex min-h-6 items-center text-xs font-bold text-primary-ink hover:underline">
+          <Link href="/sadaqa" onClick={close} className="inline-flex min-h-6 items-center text-xs font-bold text-primary-ink hover:underline">
             كل الأذكار ←
           </Link>
           <button

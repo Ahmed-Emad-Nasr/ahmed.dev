@@ -68,7 +68,7 @@ export default function DonationsCard({ lang = "en" }: { lang?: "en" | "ar" }) {
         <CornerMarks />
 
         {/* Background icon */}
-        <div className="absolute top-4 right-4 opacity-[0.04] group-hover:opacity-[0.08] transition-opacity pointer-events-none" aria-hidden="true">
+        <div className="absolute top-4 end-4 opacity-[0.04] group-hover:opacity-[0.08] transition-opacity pointer-events-none" aria-hidden="true">
           <HandHeart size={110} className="text-primary-ink" />
         </div>
 
@@ -84,7 +84,7 @@ export default function DonationsCard({ lang = "en" }: { lang?: "en" | "ar" }) {
           </div>
         </div>
 
-        <ul className="grid grid-cols-[repeat(auto-fit,minmax(18rem,1fr))] gap-4">
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(18rem,100%),1fr))] gap-4">
           {methods.map((m) => {
             const copied = copiedId === m.id;
             return (
@@ -93,7 +93,7 @@ export default function DonationsCard({ lang = "en" }: { lang?: "en" | "ar" }) {
                 className="group/row relative flex flex-col gap-4 overflow-hidden border border-foreground/10 bg-foreground/[0.03] p-5 transition-colors duration-300 hover:border-primary/40"
               >
                 {/* a thin red bar that grows on hover */}
-                <span className="absolute inset-y-0 left-0 w-[2px] origin-center scale-y-0 bg-primary transition-transform duration-300 group-hover/row:scale-y-100" aria-hidden="true" />
+                <span className="absolute inset-y-0 start-0 w-[2px] origin-center scale-y-0 bg-primary transition-transform duration-300 group-hover/row:scale-y-100" aria-hidden="true" />
                 <div className="flex items-center gap-4">
                   <IconTile icon={ICONS[m.icon]} />
                   <div className="min-w-0">

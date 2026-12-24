@@ -14,6 +14,7 @@
  */
 
 import type { Metadata } from "next";
+import { languagesOf } from "@/lib/i18n";
 import PageShell from "@/components/layout/PageShell";
 import PageEffects from "@/lib/perf/PageEffects";
 import { StudentFeedback, TeachingSection } from "@/components/home/teaching-dynamic";
@@ -21,9 +22,7 @@ import { DIPLOMA } from "@/data/teaching";
 import { absoluteUrl } from "@/lib/site";
 import { pageShareImage } from "@/lib/og";
 import { KEYWORDS, PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords, withAudience } from "@/lib/seo";
-import { TEACHING_ID, TEACHING_LANGUAGES, TEACHING_URL } from "@/lib/page-ids";
-import { TEACHING_AR_PAGE } from "@/data/teaching-ar";
-import Link from "next/link";
+import { TEACHING_ID, TEACHING_URL } from "@/lib/page-ids";
 import { X_HANDLE } from "@/lib/shared";
 
 /* What a search result shows: the name first, so "Ahmed Emad Nasr
@@ -43,7 +42,7 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   keywords: pageKeywords(KEYWORDS.teaching, KEYWORDS.audience),
-  alternates: { canonical: "/teaching", languages: TEACHING_LANGUAGES },
+  alternates: { canonical: "/teaching", languages: languagesOf("/teaching") },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
@@ -108,22 +107,6 @@ export default function TeachingPage() {
 
       {/* pt: room for the fixed navbar */}
       <div className="pt-12 md:pt-16">
-        {/* The same page in Arabic (app/ar/teaching/page.tsx) */}
-        {/* Same frame as the sections below: padding outside, max width inside */}
-        <div className="relative z-10 px-6 md:px-20 pt-10 md:pt-12 -mb-10 md:-mb-14">
-          <p className="max-w-7xl mx-auto">
-            <Link
-              href="/ar/teaching"
-              /* No prefetch: it would preload the Arabic font on this page */
-              prefetch={false}
-              hrefLang="ar"
-              className="inline-flex min-h-6 items-center gap-2 text-sm text-foreground/70 hover:text-primary-ink transition-colors"
-            >
-              <bdi lang="ar">{TEACHING_AR_PAGE.switchToArabic}</bdi>
-              <span aria-hidden="true">→</span>
-            </Link>
-          </p>
-        </div>
         <TeachingSection />
       </div>
 

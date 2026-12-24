@@ -27,6 +27,8 @@ import { CERTIFICATES } from "@/data/certificates";
 import { PORTFOLIO_DATA } from "@/data/portfolio-data";
 import { STATIC_PLATFORMS, THM_SNAPSHOT, tryHackMePlatform } from "@/data/platforms";
 import { videoById, videoPath } from "@/lib/videos";
+import { arabic } from "@/lib/arabic";
+import { blurbOf, parseCaseSummary, summaryText } from "@/lib/case-summary";
 
 type Facet = { value: string; count: number };
 
@@ -54,6 +56,12 @@ export const paletteIndex = {
   thm: { topPercentage: THM_SNAPSHOT.topPercentage, rooms: THM_SNAPSHOT.completedRoomsNumber },
 };
 export type PaletteIndex = typeof paletteIndex;
+/** The palette on the Arabic pages: the English title is kept beside the
+    Arabic one, so a search in either language finds the case */
+export const paletteIndexAr: PaletteIndex = {
+  ...arabic(paletteIndex),
+  cases: paletteIndex.cases.map((c) => ({ ...arabic(c), tags: [...c.tags, c.title] })),
+};
 
 const FEATURED_ID = "malware-analysis-wannacry";
 
@@ -69,6 +77,7 @@ const toCard = ({
   id, title, description, platform, type, category, difficulty, href, tags, tools, skillsGained, readTime, date,
 }: PdfResource): PdfResource => ({
   id, title, description, platform, type, category, difficulty, href, tags, tools, skillsGained, readTime, date,
+  blurb: blurbOf(parseCaseSummary(description ?? "")),
   kind: caseKindOf({ id, type }),
   ...(caseDetails[id]?.verdict ? { verdict: caseDetails[id].verdict } : {}),
   ...(caseDetails[id]?.severity ? { severity: caseDetails[id].severity } : {}),
@@ -171,6 +180,16 @@ export const libraryData = {
   media: blogMedia,
 };
 export type LibraryData = typeof libraryData;
+
+/** The same for the Arabic blog (/ar/library.json). The filters work on the
+    translated words; the English title stays searchable. */
+export const libraryDataAr: LibraryData = {
+  ...arabic({ ...libraryData, cases: [] }),
+  cases: sortedCases.map((c) => {
+    const summary = arabic(parseCaseSummary(c.description ?? ""));
+    return { ...arabic({ ...c, description: "", blurb: "" }), blurb: blurbOf(summary), description: `${c.title} ${summaryText(summary)}` };
+  }),
+};
 export type LibraryCounts = typeof libraryCounts;
 
 /*

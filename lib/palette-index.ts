@@ -8,19 +8,20 @@
  */
 
 import type { PaletteIndex } from "@/lib/library-data";
+import type { Lang } from "@/lib/i18n";
 import { normalizePublicHref } from "@/lib/shared";
 
 const EMPTY: PaletteIndex = { cases: [], certs: [], work: [], platforms: [], thm: { topPercentage: 0, rooms: 0 } };
-let request: Promise<PaletteIndex> | null = null;
+const requests: Partial<Record<Lang, Promise<PaletteIndex>>> = {};
 
-export function loadPaletteIndex(): Promise<PaletteIndex> {
-  request ??= fetch(normalizePublicHref("/palette-index.json"))
+export function loadPaletteIndex(lang: Lang = "en"): Promise<PaletteIndex> {
+  requests[lang] ??= fetch(normalizePublicHref(lang === "ar" ? "/ar/palette-index.json" : "/palette-index.json"))
     .then((r) => (r.ok ? r.json() : EMPTY))
     /* An older copy (cached by the service worker) was the case list alone */
     .then((data: PaletteIndex | PaletteIndex["cases"]) => (Array.isArray(data) ? { ...EMPTY, cases: data } : { ...EMPTY, ...data }))
     .catch(() => {
-      request = null; // try again next time
+      delete requests[lang]; // try again next time
       return EMPTY;
     });
-  return request;
+  return requests[lang];
 }

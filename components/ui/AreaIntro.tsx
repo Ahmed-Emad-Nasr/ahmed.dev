@@ -12,6 +12,7 @@
 
 import SectionHeader from "@/components/ui/SectionHeader";
 import FadeIn from "@/components/ui/FadeIn";
+import { getT } from "@/lib/lang-server";
 
 type AreaLink = { href: string; label: string; n?: number };
 
@@ -36,11 +37,12 @@ export default function AreaIntro({
   description: string;
   links: AreaLink[];
 }) {
+  const tr = getT();
   return (
     <header id={id} className="relative pt-16 md:pt-24 pb-4 px-6 md:px-20 bg-background scroll-mt-24">
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader as={as} eyebrow={eyebrow} japanese={japanese} titleA={titleA} titleB={titleB} size="lg" description={description} />
-        <FadeIn as="nav" y={16} duration={0.6} delay={0.1} firstScreen={as === "h1"} aria-label={`${titleA} ${titleB}`.replace(/\.$/, "") + " — sections"} className="-mt-8 md:-mt-10 flex flex-wrap items-center gap-2">
+        <FadeIn as="nav" y={16} duration={0.6} delay={0.1} firstScreen={as === "h1"} aria-label={`${titleA} ${titleB}`.replace(/\.$/, "") + tr(" — sections", " — أقسام الصفحة")} className="-mt-8 md:-mt-10 flex flex-wrap items-center gap-2">
           {links.map((j) => (
             <a
               key={j.href}

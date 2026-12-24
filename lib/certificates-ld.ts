@@ -22,6 +22,10 @@ import {
 import { imageObject, imageSize } from "@/lib/image-meta";
 import { absoluteUrl } from "@/lib/site";
 import { PERSON_REF } from "@/lib/seo";
+import type { CertificateItem } from "@/components/certificates/CertificateList";
+import { arabic } from "@/lib/arabic";
+import { dateWords } from "@/lib/dates";
+import type { Lang } from "@/lib/i18n";
 
 const CATEGORY: Record<Certificate["group"], string> = {
   certifications: "certification",
@@ -54,6 +58,20 @@ export const certificateImageLd = (c: Certificate) =>
     creatorName: c.issuer,
     date: c.date,
     copyrightNotice: `Certificate issued by ${c.issuer} to Ahmed Emad Nasr.`,
+  });
+
+/** The certificates as /certificates lists them, in one language */
+export const certificateItems = (lang: Lang): CertificateItem[] =>
+  CERTIFICATES.map((en) => {
+    const { slug, group, title, kind, issuer, hours, score, credentialId, summary, verifyUrl } = lang === "ar" ? arabic(en) : en;
+    const when = dateWords(certificateWhen(en), lang);
+    return {
+      slug, group, title, kind, issuer, hours, score, credentialId, summary, verifyUrl, when,
+      logo: en.issuer,
+      alt: lang === "ar" ? `${title}: ${kind} من ${issuer} باسم أحمد عماد نصر${when ? `، ${when}` : ""}.` : certificateAlt(en),
+      image: certificateImagePath(slug),
+      thumb: certificateThumbPath(slug),
+    };
   });
 
 export const certificateCredentialLd = (c: Certificate) => ({

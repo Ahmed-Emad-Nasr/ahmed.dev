@@ -13,7 +13,7 @@
  */
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink, FileText, PlayCircle } from "lucide-react";
@@ -33,6 +33,9 @@ import FadeIn from "@/components/ui/FadeIn";
 import VideoPlayer from "@/components/videos/VideoPlayer";
 import CaseLinkGrid from "@/components/blog/CaseLinkGrid";
 import type { CSSProperties } from "react";
+import { languagesOf } from "@/lib/i18n";
+import { blurbOf, parseCaseSummary } from "@/lib/case-summary";
+import { getLang, getT, localized } from "@/lib/lang-server";
 
 export function generateStaticParams() {
   return SITE_VIDEOS.map((v) => ({ slug: v.slug }));
@@ -50,7 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description,
     keywords: [...new Set([...(video.tags ?? []), "Ahmed Emad Nasr", "cybersecurity video", "cybersecurity tutorial"])],
     authors: [{ name: PERSON_NAME }],
-    alternates: { canonical: videoPath(video) },
+    alternates: { canonical: videoPath(video), languages: languagesOf(videoPath(video)) },
     openGraph: {
       title: shareTitle,
       description: summarize(video.description ?? video.title, 200),
@@ -73,15 +76,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function VideoPage({ params }: { params: Promise<{ slug: string }> }) {
+  const tr = getT();
   const { slug } = await params;
-  const video = videoBySlug(slug);
-  if (!video) notFound();
+  const found = videoBySlug(slug);
+  if (!found) notFound();
+  const video = localized(found);
 
   const url = videoUrl(video);
   const theCase = video.caseId ? caseEvidenceLibrary.find((c) => c.id === video.caseId) : undefined;
-  const more = relatedVideos(video, 3);
+  const more = localized(relatedVideos(video, 3));
   /* The written part of the page (data/video-notes.ts) */
-  const notes = VIDEO_NOTES[video.videoId] ?? [];
+  const notes = localized(VIDEO_NOTES[video.videoId] ?? []);
   const glossaryKey = new Map(Object.keys(GLOSSARY).map((k) => [k.toLowerCase(), k]));
   const terms = [...new Set((video.tags ?? []).flatMap((t) => glossaryKey.get(t.toLowerCase()) ?? []))];
   /* Cases on the same topics: a video tag that is a case's tag, tool or category */
@@ -138,25 +143,24 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
 
   return (
     <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
+      {getLang() === "en" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />}
       <article className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
 
         <div className="max-w-5xl mx-auto relative z-10">
           {/* Breadcrumb */}
           <nav
             className="mb-10 flex flex-wrap items-center gap-3 font-mono text-[0.625rem] uppercase tracking-[0.3em]"
-            aria-label="Breadcrumb"
+            aria-label={tr("Breadcrumb", "مسار الصفحة")}
           >
             <Link
-              prefetch={false}
               href="/videos"
               className="group flex items-center gap-2 text-primary-ink hover:text-foreground transition-colors"
             >
-              <ArrowLeft size={12} className="transition-transform duration-300 group-hover:-translate-x-[3.4px]" aria-hidden="true" />
-              All videos
+              <ArrowLeft size={12} className="transition-transform duration-300 group-hover:-translate-x-[3.4px] rtl:-scale-x-100 rtl:group-hover:translate-x-[3.4px]" aria-hidden="true" />
+              {tr("All videos", "كل الفيديوهات")}
             </Link>
             <span className="text-foreground/20" aria-hidden="true">/</span>
-            <span className="text-foreground/60">Video</span>
+            <span className="text-foreground/60">{tr("Video", "فيديو")}</span>
           </nav>
 
           <div className="title-box">
@@ -176,7 +180,7 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
           </div>
           {video.publishedAt && (
             <p className="mt-5 font-mono text-xs uppercase tracking-[0.25em] text-tertiary">
-              <time dateTime={video.publishedAt}>{formatDate(video.publishedAt)}</time> · YouTube · @AhmedEmadNasr-0x3omda
+              <time dateTime={video.publishedAt}>{formatDate(video.publishedAt, getLang())}</time> · YouTube · <bdi dir="ltr">@AhmedEmadNasr-0x3omda</bdi>
             </p>
           )}
 
@@ -192,7 +196,7 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
                 <p className="text-base md:text-lg text-foreground/75 font-light leading-relaxed">{video.description}</p>
               )}
               {video.tags && video.tags.length > 0 && (
-                <ul className="mt-6 flex flex-wrap gap-2" aria-label="Topics">
+                <ul className="mt-6 flex flex-wrap gap-2" aria-label={tr("Topics", "الموضوعات")}>
                   {video.tags.map((tag) => (
                     <li key={tag} className="px-2.5 py-1 font-mono text-[0.5625rem] uppercase tracking-[0.15em] text-tertiary bg-tertiary/10 border border-tertiary/25">
                       {tag}
@@ -203,15 +207,15 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
             </div>
             <div className="flex flex-col gap-3">
               <a href={youtubeWatch(video.videoId)} target="_blank" rel="noopener noreferrer" className={`${btnPrimary} w-fit`}>
-                <ExternalLink size={13} aria-hidden="true" /> Watch on YouTube
+                <ExternalLink size={13} aria-hidden="true" /> {tr("Watch on YouTube", "شاهد على YouTube")}
               </a>
               {theCase && (
-                <Link prefetch={false} href={`/blog/${theCase.id}`} className={`${btnOutline} w-fit`}>
-                  <FileText size={13} aria-hidden="true" /> Read the case
+                <Link href={`/blog/${theCase.id}`} className={`${btnOutline} w-fit`}>
+                  <FileText size={13} aria-hidden="true" /> {tr("Read the case", "اقرأ القضية")}
                 </Link>
               )}
               <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className={`${btnOutline} w-fit`}>
-                <Youtube size={13} /> The channel
+                <Youtube size={13} /> {tr("The channel", "القناة")}
               </a>
             </div>
           </div>
@@ -221,7 +225,7 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
               {notes.length > 0 && (
                 <section className="border border-foreground/10 bg-surface/50 p-6 md:p-8" aria-labelledby="video-notes-title">
                   <h2 id="video-notes-title" className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink">
-                    What the video covers
+                    {tr("What the video covers", "محتوى الفيديو")}
                   </h2>
                   <ol className="mt-5 space-y-3">
                     {notes.map((n, i) => (
@@ -236,13 +240,13 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
               {terms.length > 0 && (
                 <section className="border border-foreground/10 bg-surface/50 p-6 md:p-8" aria-labelledby="video-terms-title">
                   <h2 id="video-terms-title" className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">
-                    Key terms
+                    {tr("Key terms", "مصطلحات مهمة")}
                   </h2>
                   <dl className="mt-5 space-y-4">
                     {terms.map((t) => (
                       <div key={t}>
                         <dt className="font-mono text-xs font-black uppercase tracking-[0.15em] text-foreground">{t}</dt>
-                        <dd className="mt-1 text-sm text-foreground/60 font-light leading-relaxed">{GLOSSARY[t]}</dd>
+                        <dd className="mt-1 text-sm text-foreground/60 font-light leading-relaxed">{localized(GLOSSARY[t])}</dd>
                       </div>
                     ))}
                   </dl>
@@ -253,14 +257,14 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
 
           {theCase && (
             <section className="mt-14 border border-foreground/10 bg-surface/50 p-6 md:p-8" aria-labelledby="video-case-title">
-              <p className="font-mono text-[0.625rem] uppercase tracking-[0.3em] text-primary-ink">The written case</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-[0.3em] text-primary-ink">{tr("The written case", "القضية المكتوبة")}</p>
               <h2 id="video-case-title" className="mt-3 font-display text-xl md:text-2xl font-black uppercase tracking-tight leading-tight">
-                <Link prefetch={false} href={`/blog/${theCase.id}`} className="hover:text-primary-ink transition-colors">
-                  {theCase.title}
+                <Link href={`/blog/${theCase.id}`} className="hover:text-primary-ink transition-colors">
+                  {localized(theCase.title)}
                 </Link>
               </h2>
               {theCase.description && (
-                <p className="mt-3 text-sm text-foreground/60 font-light leading-relaxed line-clamp-3">{theCase.description}</p>
+                <p className="mt-3 text-sm text-foreground/60 font-light leading-relaxed line-clamp-3">{getLang() === "ar" ? blurbOf(localized(parseCaseSummary(theCase.description))) : theCase.description}</p>
               )}
             </section>
           )}
@@ -269,7 +273,7 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
             <section className="mt-20" aria-labelledby="video-cases-title">
               <h2 id="video-cases-title" className="mb-8 flex items-center gap-4 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.35em] text-primary-ink">
                 <span className="w-12 h-[2px] bg-primary" aria-hidden="true" />
-                Cases on the same topic
+                {tr("Cases on the same topic", "قضايا عن الموضوع نفسه")}
               </h2>
               <CaseLinkGrid cases={onTopic} />
             </section>
@@ -279,13 +283,12 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
             <section className="mt-20" aria-labelledby="video-more-title">
               <h2 id="video-more-title" className="mb-8 flex items-center gap-4 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.35em] text-primary-ink">
                 <span className="w-12 h-[2px] bg-primary" aria-hidden="true" />
-                More videos
+                {tr("More videos", "فيديوهات أخرى")}
               </h2>
               <ul className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {more.map((v) => (
                   <li key={v.videoId}>
                     <Link
-                      prefetch={false}
                       href={videoPath(v)}
                       className="group spotlight relative flex h-full flex-col bg-surface/60 border border-foreground/5 hover:border-primary/40 transition-colors duration-300 overflow-hidden"
                     >

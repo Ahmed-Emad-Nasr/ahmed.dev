@@ -61,6 +61,7 @@ import { PROFILE } from "@/data/profile";
 import { certificatePagePath } from "@/data/certificate-paths";
 import { loadPaletteIndex } from "@/lib/palette-index";
 import type { PaletteIndex } from "@/lib/library-data";
+import { matches, searchKey } from "@/lib/search";
 import { normalizePublicHref } from "@/lib/shared";
 import { goToSection } from "@/lib/perf/jump";
 import { lockScroll } from "@/lib/scroll";
@@ -68,6 +69,8 @@ import { useFocusTrap } from "@/lib/use-focus-trap";
 import { useThemeFx } from "@/components/layout/ThemeFxProvider";
 import { FX_DURATIONS, getFxDuration, setFxDuration } from "@/lib/fx";
 import { SHORTCUTS_EVENT, setSingleKeyShortcuts, singleKeyShortcutsOn } from "@/lib/shortcut-prefs";
+import { localPath } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 
 /* One row in the palette */
 interface Command {
@@ -75,6 +78,8 @@ interface Command {
   group: string;
   label: string;
   hint?: string;
+  /** More words the search box finds it by, not shown */
+  words?: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
   run: () => void | Promise<void>;
 }
@@ -86,25 +91,26 @@ type JourneyIndexEntry = { slug: string; title: string; kind: string };
 
 /* Loaded on demand by PaletteMount, so it starts open */
 export default function CommandPalette() {
+  const { tr, lang, ar } = useLang();
   const [open, setOpen] = useState(true);
   const [cases, setCases] = useState<PaletteIndex["cases"]>([]);
   const [certs, setCerts] = useState<PaletteIndex["certs"]>([]);
   const [journey, setJourney] = useState<readonly JourneyIndexEntry[]>([]);
   useEffect(() => {
     let alive = true;
-    void loadPaletteIndex().then((index) => {
+    void loadPaletteIndex(lang).then((index) => {
       if (!alive) return;
       setCases(index.cases);
       setCerts(index.certs);
     });
-    fetch(normalizePublicHref("/journey-index.json"))
+    fetch(normalizePublicHref(lang === "ar" ? "/ar/journey-index.json" : "/journey-index.json"))
       .then((r) => (r.ok ? r.json() : []))
       .then((list: JourneyIndexEntry[]) => alive && setJourney(list))
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, []);
+  }, [lang]);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -185,9 +191,9 @@ export default function CommandPalette() {
   const visit = useCallback(
     (path: string) => {
       setOpen(false);
-      router.push(path);
+      router.push(localPath(lang, path));
     },
-    [router]
+    [router, lang]
   );
 
   /* ═══ The fixed commands — add / edit / remove entries here ═══ */
@@ -195,34 +201,34 @@ export default function CommandPalette() {
     const c = PROFILE.contact;
     const isDark = resolvedTheme === "dark";
     return [
-      { id: "home", group: "Go to", label: "Home", icon: Home, run: () => go("#home") },
-      { id: "services", group: "Go to", label: "Services — what I do", icon: Briefcase, run: () => go("#services") },
-      { id: "work", group: "Go to", label: "Selected work", icon: Code2, run: () => go("#work") },
-      { id: "lab", group: "Go to", label: "Home labs — SOC, Active Directory, Security Onion, malware", icon: Code2, run: () => visit("/labs") },
-      { id: "tools", group: "Go to", label: "Tools of the trade", icon: Wrench, run: () => go("#tools") },
-      { id: "experience", group: "Go to", label: "Experience", icon: Briefcase, run: () => go("#experience") },
-      { id: "journey", group: "Go to", label: "The journey — path, platforms, recommendations, the track", icon: Route, run: () => visit("/journey") },
-      { id: "path", group: "Go to", label: "The path — year by year", icon: Route, run: () => go("#path") },
-      { id: "teaching", group: "Go to", label: "Teaching — the course & student feedback", icon: GraduationCap, run: () => visit("/teaching") },
-      { id: "testimonials", group: "Go to", label: "Recommendations", icon: MessageSquareQuote, run: () => go("#testimonials") },
-      { id: "student-feedback", group: "Go to", label: "Student feedback", icon: MessageSquareQuote, run: () => go("#student-feedback") },
-      { id: "platforms", group: "Go to", label: "Practice platforms (THM, HTB …)", icon: Trophy, run: () => go("#platforms") },
-      { id: "athlete", group: "Go to", label: "Off the clock — the athlete (Al Ahly SC)", icon: Trophy, run: () => go("#athlete") },
-      { id: "gallery", group: "Go to", label: "Photo gallery — classes, events, races", icon: Palette, run: () => visit("/gallery") },
-      { id: "all-certs", group: "Go to", label: certs.length ? `Certificates — all ${certs.length}` : "Certificates", icon: Award, run: () => visit("/certificates") },
-      { id: "attack", group: "Go to", label: "MITRE ATT&CK coverage", icon: Crosshair, run: () => go("#attack") },
-      { id: "detections", group: "Go to", label: "Detection library (Wazuh rules)", icon: Crosshair, run: () => go("#detections") },
-      { id: "attack-pages", group: "Go to", label: "ATT&CK techniques — one page each", icon: Crosshair, run: () => visit("/attack") },
-      { id: "training", group: "Go to", label: "Training for teams", icon: GraduationCap, run: () => visit("/training") },
-      { id: "triage", group: "Go to", label: "Triage challenge", icon: Crosshair, run: () => go("#triage") },
-      { id: "wsa", group: "Go to", label: "PortSwigger Web Security Academy labs (29)", icon: FolderSearch, run: () => go("?q=PortSwigger#cases") },
-      { id: "contact", group: "Go to", label: "Contact", icon: Mail, run: () => go("#contact") },
-      { id: "donations", group: "Go to", label: "Donate — buy me a coffee", icon: Coffee, run: () => go("#donate") },
-      { id: "blog-page", group: "Go to", label: "Blog — cases, ATT&CK, videos", icon: FileText, run: () => visit("/blog") },
-      { id: "blog", group: "Go to", label: "Case library", icon: FolderSearch, run: () => go("#cases") },
-      { id: "videos", group: "Go to", label: "Videos", icon: PlayCircle, run: () => go("#videos") },
+      { id: "home", group: tr("Go to", "انتقل إلى"), label: tr("Home", "الرئيسية"), icon: Home, run: () => go("#home") },
+      { id: "services", group: tr("Go to", "انتقل إلى"), label: tr("Services — what I do", "الخدمات: ماذا أقدّم"), icon: Briefcase, run: () => go("#services") },
+      { id: "work", group: tr("Go to", "انتقل إلى"), label: tr("Selected work", "أعمال مختارة"), icon: Code2, run: () => go("#work") },
+      { id: "lab", group: tr("Go to", "انتقل إلى"), label: tr("Home labs — SOC, Active Directory, Security Onion, malware", "المختبرات المنزلية: SOC و Active Directory و Security Onion والبرمجيات الخبيثة"), icon: Code2, run: () => visit("/labs") },
+      { id: "tools", group: tr("Go to", "انتقل إلى"), label: tr("Tools of the trade", "أدوات العمل"), icon: Wrench, run: () => go("#tools") },
+      { id: "experience", group: tr("Go to", "انتقل إلى"), label: tr("Experience", "الخبرات"), icon: Briefcase, run: () => go("#experience") },
+      { id: "journey", group: tr("Go to", "انتقل إلى"), label: tr("The journey — path, platforms, recommendations, the track", "المسيرة: الطريق والمنصات والتوصيات والمضمار"), icon: Route, run: () => visit("/journey") },
+      { id: "path", group: tr("Go to", "انتقل إلى"), label: tr("The path — year by year", "الطريق سنة بسنة"), icon: Route, run: () => go("#path") },
+      { id: "teaching", group: tr("Go to", "انتقل إلى"), label: tr("Teaching — the course & student feedback", "التدريس: الدورة وآراء الطلاب"), icon: GraduationCap, run: () => visit("/teaching") },
+      { id: "testimonials", group: tr("Go to", "انتقل إلى"), label: tr("Recommendations", "التوصيات"), icon: MessageSquareQuote, run: () => go("#testimonials") },
+      { id: "student-feedback", group: tr("Go to", "انتقل إلى"), label: tr("Student feedback", "آراء الطلاب"), icon: MessageSquareQuote, run: () => go("#student-feedback") },
+      { id: "platforms", group: tr("Go to", "انتقل إلى"), label: tr("Practice platforms (THM, HTB …)", "منصات التدريب (THM و HTB …)"), icon: Trophy, run: () => go("#platforms") },
+      { id: "athlete", group: tr("Go to", "انتقل إلى"), label: tr("Off the clock — the athlete (Al Ahly SC)", "خارج العمل: الرياضة (النادي الأهلي)"), icon: Trophy, run: () => go("#athlete") },
+      { id: "gallery", group: tr("Go to", "انتقل إلى"), label: tr("Photo gallery — classes, events, races", "معرض الصور: المحاضرات والفعاليات والسباقات"), icon: Palette, run: () => visit("/gallery") },
+      { id: "all-certs", group: tr("Go to", "انتقل إلى"), label: certs.length ? tr(`Certificates — all ${certs.length}`, `الشهادات: كل الـ ${certs.length}`) : tr("Certificates", "الشهادات"), icon: Award, run: () => visit("/certificates") },
+      { id: "attack", group: tr("Go to", "انتقل إلى"), label: tr("MITRE ATT&CK coverage", "تغطية MITRE ATT&CK"), icon: Crosshair, run: () => go("#attack") },
+      { id: "detections", group: tr("Go to", "انتقل إلى"), label: tr("Detection library (Wazuh rules)", "مكتبة قواعد الكشف (Wazuh)"), icon: Crosshair, run: () => go("#detections") },
+      { id: "attack-pages", group: tr("Go to", "انتقل إلى"), label: tr("ATT&CK techniques — one page each", "أساليب ATT&CK: صفحة لكل أسلوب"), icon: Crosshair, run: () => visit("/attack") },
+      { id: "training", group: tr("Go to", "انتقل إلى"), label: tr("Training for teams", "تدريب الفرق"), icon: GraduationCap, run: () => visit("/training") },
+      { id: "triage", group: tr("Go to", "انتقل إلى"), label: tr("Triage challenge", "تحدي فرز التنبيهات"), icon: Crosshair, run: () => go("#triage") },
+      { id: "wsa", group: tr("Go to", "انتقل إلى"), label: tr("PortSwigger Web Security Academy labs (29)", "مختبرات PortSwigger Web Security Academy (29)"), icon: FolderSearch, run: () => go("?q=PortSwigger#cases") },
+      { id: "contact", group: tr("Go to", "انتقل إلى"), label: tr("Contact", "التواصل"), icon: Mail, run: () => go("#contact") },
+      { id: "donations", group: tr("Go to", "انتقل إلى"), label: tr("Donate — buy me a coffee", "ادعمني: اشترِ لي قهوة"), icon: Coffee, run: () => go("#donate") },
+      { id: "blog-page", group: tr("Go to", "انتقل إلى"), label: tr("Blog — cases, ATT&CK, videos", "المدونة: القضايا و ATT&CK والفيديوهات"), icon: FileText, run: () => visit("/blog") },
+      { id: "blog", group: tr("Go to", "انتقل إلى"), label: tr("Case library", "مكتبة القضايا"), icon: FolderSearch, run: () => go("#cases") },
+      { id: "videos", group: tr("Go to", "انتقل إلى"), label: tr("Videos", "الفيديوهات"), icon: PlayCircle, run: () => go("#videos") },
       {
-        id: "theme", group: "Appearance", label: isDark ? "Switch to light mode" : "Switch to dark mode",
+        id: "theme", group: tr("Appearance", "المظهر"), label: isDark ? tr("Switch to light mode", "التبديل إلى الوضع الفاتح") : tr("Switch to dark mode", "التبديل إلى الوضع الداكن"),
         icon: isDark ? Sun : Moon,
         run: () => {
           setOpen(false);
@@ -234,8 +240,8 @@ export default function CommandPalette() {
       },
       ...FX_DURATIONS.map((ms) => ({
         id: `fx-${ms}`,
-        group: "Appearance",
-        label: `Transition speed ${ms}ms${fxDuration === ms ? " (current)" : ""}`,
+        group: tr("Appearance", "المظهر"),
+        label: tr(`Transition speed ${ms}ms${fxDuration === ms ? " (current)" : ""}`, `سرعة الانتقال ${ms}ms${fxDuration === ms ? " (الحالية)" : ""}`),
         hint: `${ms}ms`,
         icon: Gauge,
         run: () => {
@@ -245,14 +251,14 @@ export default function CommandPalette() {
       })),
       {
         /* WCAG 2.1.4 — lib/shortcut-prefs.ts */
-        id: "single-keys", group: "Accessibility",
-        label: singleKeys ? "Turn single-key shortcuts off (/, ?, g + key)" : "Turn single-key shortcuts back on",
-        hint: singleKeys ? "on" : "off",
+        id: "single-keys", group: tr("Accessibility", "سهولة الاستخدام"),
+        label: singleKeys ? tr("Turn single-key shortcuts off (/, ?, g + key)", "إيقاف اختصارات الزر الواحد (/ و ? و g + زر)") : tr("Turn single-key shortcuts back on", "تشغيل اختصارات الزر الواحد"),
+        hint: singleKeys ? tr("on", "تعمل") : tr("off", "متوقفة"),
         icon: singleKeys ? KeyboardOff : Keyboard,
         run: () => setSingleKeyShortcuts(!singleKeys),
       },
       {
-        id: "copy-email", group: "Actions", label: copied ? "Email copied!" : "Copy email address",
+        id: "copy-email", group: tr("Actions", "إجراءات"), label: copied ? tr("Email copied!", "تم نسخ البريد!") : tr("Copy email address", "انسخ البريد الإلكتروني"),
         hint: c.email, icon: copied ? Check : Copy,
         run: async () => {
           try {
@@ -265,76 +271,73 @@ export default function CommandPalette() {
         },
       },
       {
-        id: "cv", group: "Actions", label: "Download CV (PDF)", icon: Download,
+        id: "cv", group: tr("Actions", "إجراءات"), label: tr("Download CV (PDF)", "حمّل السيرة الذاتية (PDF)"), icon: Download,
         run: () => {
           window.open(PROFILE.hero.cvUrl, "_blank", "noopener,noreferrer");
           setOpen(false);
         },
       },
-      { id: "gh", group: "Social", label: "Open GitHub", hint: c.github, icon: Github, run: () => { window.open(`https://github.com/${c.github}`, "_blank", "noopener,noreferrer"); setOpen(false); } },
-      { id: "li", group: "Social", label: "Open LinkedIn", icon: Linkedin, run: () => { window.open(c.linkedin, "_blank", "noopener,noreferrer"); setOpen(false); } },
-      { id: "wuzzuf", group: "Social", label: "Open Wuzzuf", hint: "jobs profile", icon: BriefcaseBusiness, run: () => { window.open(c.wuzzuf, "_blank", "noopener,noreferrer"); setOpen(false); } },
-      { id: "wa", group: "Social", label: "Open WhatsApp", icon: MessageCircle, run: () => { window.open(`https://wa.me/${c.whatsapp}`, "_blank", "noopener,noreferrer"); setOpen(false); } },
+      { id: "gh", group: tr("Social", "الحسابات"), label: tr("Open GitHub", "افتح GitHub"), hint: c.github, icon: Github, run: () => { window.open(`https://github.com/${c.github}`, "_blank", "noopener,noreferrer"); setOpen(false); } },
+      { id: "li", group: tr("Social", "الحسابات"), label: tr("Open LinkedIn", "افتح LinkedIn"), icon: Linkedin, run: () => { window.open(c.linkedin, "_blank", "noopener,noreferrer"); setOpen(false); } },
+      { id: "wuzzuf", group: tr("Social", "الحسابات"), label: tr("Open Wuzzuf", "افتح وظّف"), hint: tr("jobs profile", "ملف الوظائف"), icon: BriefcaseBusiness, run: () => { window.open(c.wuzzuf, "_blank", "noopener,noreferrer"); setOpen(false); } },
+      { id: "wa", group: tr("Social", "الحسابات"), label: tr("Open WhatsApp", "افتح WhatsApp"), icon: MessageCircle, run: () => { window.open(`https://wa.me/${c.whatsapp}`, "_blank", "noopener,noreferrer"); setOpen(false); } },
       {
-        id: "terminal", group: "Extras", label: "Open the terminal", hint: "3omda", icon: SquareTerminal,
+        id: "terminal", group: tr("Extras", "أشياء أخرى"), label: tr("Open the terminal", "افتح الـ terminal"), hint: "3omda", icon: SquareTerminal,
         run: () => { setOpen(false); window.dispatchEvent(new Event("sensei:open-terminal")); },
       },
       {
-        id: "shortcuts", group: "Extras", label: "Keyboard shortcuts", hint: "?", icon: Keyboard,
+        id: "shortcuts", group: tr("Extras", "أشياء أخرى"), label: tr("Keyboard shortcuts", "اختصارات لوحة المفاتيح"), hint: "?", icon: Keyboard,
         run: () => { setOpen(false); window.dispatchEvent(new Event("sensei:open-shortcuts")); },
       },
     ];
-  }, [go, visit, resolvedTheme, transitionTo, copied, fxDuration, singleKeys, certs.length]);
+  }, [go, visit, resolvedTheme, transitionTo, copied, fxDuration, singleKeys, certs.length, tr]);
 
   /* Cases, certificates and the journey pages join the list once you type */
   const caseCommands: Command[] = useMemo(
     () =>
       cases.map((item) => ({
         id: `case-${item.id}`,
-        group: "Cases",
+        group: tr("Cases", "القضايا"),
         label: item.title,
         hint: item.category,
+        words: [...(item.tags ?? []), ...(item.tools ?? [])].join(" "),
         icon: FolderSearch,
         run: () => visit(`/blog/${item.id}`),
       })),
-    [visit, cases]
+    [visit, cases, tr]
   );
 
   const certCommands: Command[] = useMemo(
     () =>
       certs.map((cert) => ({
         id: `cert-${cert.slug}`,
-        group: "Certificates",
+        group: tr("Certificates", "الشهادات"),
         label: cert.title,
         hint: `${cert.issuer} · ${cert.kind}`,
         icon: Award,
         run: () => visit(certificatePagePath(cert.slug)),
       })),
-    [visit, certs]
+    [visit, certs, tr]
   );
 
   const journeyCommands: Command[] = useMemo(
     () =>
       journey.map((item) => ({
         id: `journey-${item.slug}`,
-        group: "Journey",
+        group: tr("Journey", "المسيرة"),
         label: item.title,
         hint: item.kind,
         icon: Route,
         run: () => visit(`/journey/${item.slug}`),
       })),
-    [visit, journey]
+    [visit, journey, tr]
   );
 
   /* What the search box matches → the visible list */
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return commands;
-    return [...commands, ...caseCommands, ...certCommands, ...journeyCommands].filter(
-      (c) =>
-        c.label.toLowerCase().includes(q) ||
-        c.group.toLowerCase().includes(q) ||
-        (c.hint ?? "").toLowerCase().includes(q)
+    if (!query.trim()) return commands;
+    return [...commands, ...caseCommands, ...certCommands, ...journeyCommands].filter((c) =>
+      matches(searchKey([c.label, c.group, c.hint, c.words].filter(Boolean).join(" ")), query)
     );
   }, [commands, caseCommands, certCommands, journeyCommands, query]);
 
@@ -356,12 +359,13 @@ export default function CommandPalette() {
     <>
       {mounted && (
         <div
-          className={`${leaving ? "ui-fade-out" : "ui-fade-in"} fixed inset-0 z-[300] flex items-start justify-center bg-background/85 px-4 pt-[14vh]`}
+          {...(ar ? { lang: "ar", dir: "rtl" } : {})}
+          className={`${ar ? "lang-ar " : ""}${leaving ? "ui-fade-out" : "ui-fade-in"} fixed inset-0 z-[300] flex items-start justify-center bg-background/85 px-4 pt-[14vh]`}
           onClick={() => setOpen(false)}
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
-          aria-label="Command palette"
+          aria-label={tr("Command palette", "البحث والأوامر")}
         >
           <div
             className={`${leaving ? "ui-pop-out" : "ui-pop-in"} w-full max-w-xl overflow-hidden border border-foreground/10 bg-surface`}
@@ -377,9 +381,9 @@ export default function CommandPalette() {
                   setIndex(0);
                 }}
                 onKeyDown={onKeyDown}
-                placeholder="Search the site — a page, a case, a certificate…"
+                placeholder={tr("Search the site — a page, a case, a certificate…", "ابحث في الموقع: صفحة أو قضية أو شهادة…")}
                 className="w-full bg-transparent py-4 text-sm text-foreground outline-none placeholder:text-foreground/60"
-                aria-label="Search commands"
+                aria-label={tr("Search commands", "البحث في الأوامر")}
               />
               <kbd className="shrink-0 border border-foreground/15 px-1.5 py-0.5 font-mono text-[0.625rem] text-foreground/60">
                 ESC
@@ -389,7 +393,7 @@ export default function CommandPalette() {
             <div className="max-h-[46vh] overflow-y-auto p-2" role="listbox">
               {filtered.length === 0 && (
                 <p className="px-3 py-6 text-center font-mono text-xs text-foreground/60">
-                  Nothing matches “{query}”. Try a shorter or simpler word.
+                  {tr(`Nothing matches “${query}”. Try a shorter or simpler word.`, `لا توجد نتائج لكلمة «${query}». جرّب كلمة أقصر أو أبسط.`)}
                 </p>
               )}
               {filtered.map((cmd, i) => (
@@ -399,7 +403,7 @@ export default function CommandPalette() {
                   aria-selected={i === index}
                   onMouseEnter={() => setIndex(i)}
                   onClick={() => cmd.run()}
-                  className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors ${
+                  className={`flex w-full items-center gap-3 px-3 py-2.5 text-start transition-colors ${
                     i === index ? "bg-primary/10 text-foreground" : "text-foreground/70"
                   }`}
                 >
@@ -417,7 +421,7 @@ export default function CommandPalette() {
                     </span>
                   )}
                   {i === index && (
-                    <ChevronRight size={14} className="text-primary-ink" />
+                    <ChevronRight size={14} className="text-primary-ink rtl:-scale-x-100" />
                   )}
                 </button>
               ))}
@@ -425,13 +429,13 @@ export default function CommandPalette() {
 
             <div className="flex items-center gap-4 border-t border-foreground/10 px-4 py-2.5 font-mono text-[0.625rem] text-foreground/60">
               <span className="flex items-center gap-1.5">
-                <kbd className="border border-foreground/15 px-1">↑↓</kbd> navigate
+                <kbd className="border border-foreground/15 px-1">↑↓</kbd> {tr("navigate", "تنقّل")}
               </span>
               <span className="flex items-center gap-1.5">
-                <kbd className="border border-foreground/15 px-1">↵</kbd> run
+                <kbd className="border border-foreground/15 px-1">↵</kbd> {tr("run", "افتح")}
               </span>
-              <span className="ml-auto flex items-center gap-1.5">
-                <kbd className="border border-foreground/15 px-1">Ctrl K</kbd> toggle
+              <span className="ms-auto flex items-center gap-1.5">
+                <kbd className="border border-foreground/15 px-1">Ctrl K</kbd> {tr("toggle", "إظهار/إخفاء")}
               </span>
             </div>
           </div>

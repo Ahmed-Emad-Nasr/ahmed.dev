@@ -13,30 +13,24 @@ import PageShell from "@/components/layout/PageShell";
 import TrainingContent from "@/components/training/TrainingContent";
 import { TRAINING_AR } from "@/data/training";
 import { absoluteUrl } from "@/lib/site";
-import { pageShareImage } from "@/lib/og";
+import { arabicShareImage } from "@/lib/og";
 import { pageMetadata } from "@/lib/page-meta";
 import { KEYWORDS, PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords, withAudience } from "@/lib/seo";
 import { AUDIENCE_LINE_AR } from "@/lib/shared";
-import { TEACHING_AR_URL, TRAINING_AR_ID, TRAINING_AR_URL, TRAINING_LANGUAGES, TRAINING_URL } from "@/lib/page-ids";
-import { arabicFont } from "@/app/ar/fonts";
+import { TEACHING_AR_URL, TRAINING_AR_ID, TRAINING_AR_URL, TRAINING_URL } from "@/lib/page-ids";
+import ArabicFrame from "@/components/layout/ArabicFrame";
 
 const { title: TITLE } = TRAINING_AR;
 /* The audience line (AUDIENCE in lib/shared.ts) is added to the description */
 const DESCRIPTION = withAudience(TRAINING_AR.description, 400, AUDIENCE_LINE_AR);
 
-const base = pageMetadata({
+export const metadata = pageMetadata({
   title: TITLE,
   description: DESCRIPTION,
   path: "/ar/training",
   keywords: pageKeywords(KEYWORDS.trainingAr, KEYWORDS.teachingAr),
-  share: pageShareImage("training", "أحمد عماد نصر — تدريب أمن سيبراني للفرق"),
+  share: arabicShareImage("training", "أحمد عماد نصر — تدريب أمن سيبراني للفرق"),
 });
-
-export const metadata = {
-  ...base,
-  alternates: { canonical: "/ar/training", languages: TRAINING_LANGUAGES },
-  openGraph: { ...base.openGraph, locale: "ar_EG", alternateLocale: ["en_US"] },
-};
 
 function structuredData() {
   return jsonLd({
@@ -56,7 +50,7 @@ function structuredData() {
         translationOfWork: { "@id": `${TRAINING_URL}#training` },
       },
       breadcrumbs([
-        ["أحمد عماد نصر", absoluteUrl("/")],
+        ["أحمد عماد نصر", absoluteUrl("/ar")],
         ["التدريس", TEACHING_AR_URL],
         ["تدريب الفرق", TRAINING_AR_URL],
       ]),
@@ -66,12 +60,11 @@ function structuredData() {
 
 export default function ArabicTrainingPage() {
   return (
-    <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
-      {/* lang + dir: Arabic, right to left; the Cairo font (app/ar/fonts.ts) and .lang-ar in globals.css */}
-      <div lang="ar" dir="rtl" className={`lang-ar ${arabicFont.variable}`}>
+    <ArabicFrame>
+      <PageShell>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
         <TrainingContent copy={TRAINING_AR} />
-      </div>
-    </PageShell>
+      </PageShell>
+    </ArabicFrame>
   );
 }

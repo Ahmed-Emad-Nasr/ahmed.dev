@@ -26,6 +26,8 @@ import { pageShareImage } from "@/lib/og";
 import { pageMetadata } from "@/lib/page-meta";
 import { KEYWORDS, PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords, withAudience } from "@/lib/seo";
 import { LABS_ID, LABS_URL } from "@/lib/page-ids";
+import { labInLang } from "@/lib/labs";
+import { getLang, getT } from "@/lib/lang-server";
 
 const TITLE = "Ahmed Emad Nasr — Home Labs: SOC, Active Directory, Security Onion, malware analysis";
 const DESCRIPTION = withAudience(
@@ -74,9 +76,10 @@ const STRUCTURED_DATA = jsonLd({
 });
 
 export default function LabsPage() {
+  const tr = getT();
   return (
     <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
+      {getLang() === "en" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />}
       <PageEffects />
 
       <section id="labs" aria-labelledby="labs-title" className="relative px-6 md:px-20 pt-36 md:pt-44 pb-4 overflow-hidden">
@@ -85,23 +88,23 @@ export default function LabsPage() {
           <SectionHeader
             id="labs-title"
             as="h1"
-            eyebrow="Ahmed Emad Nasr // Where it is tested"
+            eyebrow={tr("Ahmed Emad Nasr // Where it is tested", "أحمد عماد نصر // حيث أختبر كل شيء")}
             japanese="道場"
-            titleA="The Home"
-            titleB="Labs."
+            titleA={tr("The Home", "المختبرات")}
+            titleB={tr("Labs.", "المنزلية.")}
             size="lg"
-            description="Private networks I built at home to practise on safely: I attack my own machines the way real attackers do, then make sure my defences see it, stop it and write it up. Every lab is drawn below — the arrows move the way the data flows."
+            description={tr("Private networks I built at home to practise on safely: I attack my own machines the way real attackers do, then make sure my defences see it, stop it and write it up. Every lab is drawn below — the arrows move the way the data flows.", "شبكات خاصة بنيتها في المنزل للتدرب بأمان: أهاجم أجهزتي كما يفعل المهاجمون الحقيقيون، ثم أتأكد أن دفاعاتي ترى الهجوم وتوقفه وتوثقه. كل مختبر مرسوم بالأسفل، والأسهم تتحرك في اتجاه البيانات.")}
             aside={
               <CounterChip
                 stats={[
-                  { value: String(LABS.length).padStart(2, "0"), label: "Labs" },
-                  { value: String(LAB_TOOL_COUNT), label: "Tools" },
+                  { value: String(LABS.length).padStart(2, "0"), label: tr("Labs", "مختبرات") },
+                  { value: String(LAB_TOOL_COUNT), label: tr("Tools", "أداة") },
                 ]}
               />
             }
           />
-          <nav aria-label="On this page" className="-mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-foreground/10 border border-foreground/10">
-            {LABS.map((lab, i) => (
+          <nav aria-label={tr("On this page", "في هذه الصفحة")} className="-mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-foreground/10 border border-foreground/10">
+            {LABS.map(labInLang).map((lab, i) => (
               <a
                 key={lab.id}
                 href={`#lab-${lab.id}`}

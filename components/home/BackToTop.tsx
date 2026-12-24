@@ -11,8 +11,10 @@
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { scrollToTop } from "@/lib/scroll";
+import { useLang } from "@/lib/use-lang";
 
 export default function BackToTop() {
+  const { tr } = useLang();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -39,10 +41,10 @@ export default function BackToTop() {
     <button
       type="button"
       onClick={() => scrollToTop()}
-      aria-label="Back to top"
+      aria-label={tr("Back to top", "العودة إلى الأعلى")}
       tabIndex={show ? 0 : -1}
       aria-hidden={!show}
-      className={`fixed bottom-4 right-4 z-[85] grid h-11 w-11 place-items-center border border-foreground/15 bg-background/80 text-foreground/80 transition-[opacity,transform,border-color,color] duration-300 hover:border-primary hover:text-primary-ink md:bottom-6 md:right-6 ${
+      className={`fixed bottom-4 end-4 z-[85] grid h-11 w-11 place-items-center border border-foreground/15 bg-background/80 text-foreground/80 transition-[opacity,transform,border-color,color] duration-300 hover:border-primary hover:text-primary-ink md:bottom-6 md:end-6 ${
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
       }`}
     >

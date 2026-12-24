@@ -5,18 +5,19 @@
    Generated at build time into out/sitemap.xml. Case pages, their
    screenshots, videos and PDFs are added automatically from the data files.
    HOW TO EDIT: only when you add a NEW PAGE (a new folder with page.tsx under
-   app/) — add an entry to the array returned below. */
+   app/) — add its English address to the list below; the Arabic one is added
+   by itself (bothLanguages). */
 
 import type { MetadataRoute } from "next";
 import { caseEvidenceLibrary, caseScreenshotsByEvidenceId } from "@/data/cases";
-import { absoluteUrl, caseUrl, OG_IMAGE } from "@/lib/site";
+import { SITE_BASE_URL, absoluteUrl, caseUrl, OG_IMAGE } from "@/lib/site";
 import { GALLERY_PHOTOS, photoImagePath } from "@/data/gallery-photos";
 import { journeyItems } from "@/data/journey";
 import { journeyPath } from "@/data/journey-index";
 import { CERTIFICATES, certificateImagePath, certificatePagePath } from "@/data/certificates";
 import { SITE_VIDEOS, uploadDate, videoUrl, type SiteVideo } from "@/lib/videos";
 import { PERSON_IMAGE, SITE_URL, youtubePlayer, youtubeThumb } from "@/lib/seo";
-import { CERTIFICATES_LANGUAGES, DONATE_LANGUAGES, GALLERY_LANGUAGES, TEACHING_LANGUAGES, TRAINING_LANGUAGES } from "@/lib/page-ids";
+import { languagesOf, twinPath } from "@/lib/i18n";
 import { ATTACK_TECHNIQUES, PLATFORM_PAGES, casesForPlatform } from "@/lib/collections";
 import { TOOL_PAGES } from "@/data/tools";
 
@@ -55,17 +56,19 @@ const videoEntry = (video: SiteVideo) => ({
   ...(video.tags?.[0] ? { tag: xml(video.tags[0]) } : {}),
 });
 
-const teachingLanguages = Object.fromEntries(
-  Object.entries(TEACHING_LANGUAGES).map(([lang, path]) => [lang, absoluteUrl(path)]),
-);
-
-const absoluteLanguages = (languages: Record<string, string>) =>
-  Object.fromEntries(Object.entries(languages).map(([lang, path]) => [lang, absoluteUrl(path)]));
-
-const donateLanguages = absoluteLanguages(DONATE_LANGUAGES);
-const trainingLanguages = absoluteLanguages(TRAINING_LANGUAGES);
-const galleryLanguages = absoluteLanguages(GALLERY_LANGUAGES);
-const certificatesLanguages = absoluteLanguages(CERTIFICATES_LANGUAGES);
+/* Every page exists in English and in Arabic (/ar/…): its entry names both
+   addresses (hreflang), and the Arabic one gets an entry of its own. The
+   pictures and videos are listed once, on the English page. */
+const bothLanguages = (entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap =>
+  entries.flatMap((entry) => {
+    const path = entry.url.slice(SITE_BASE_URL.length) || "/";
+    const twin = /\.pdf$/i.test(path) ? null : twinPath(path);
+    if (!twin) return [entry];
+    const alternates = { languages: Object.fromEntries(Object.entries(languagesOf(path)).map(([lang, p]) => [lang, loc(absoluteUrl(p))])) };
+    const { url, lastModified, changeFrequency, priority } = entry;
+    void url;
+    return [{ ...entry, alternates }, { url: loc(absoluteUrl(twin)), lastModified, changeFrequency, priority: Math.max(0.2, Math.round(((priority ?? 0.5) - 0.1) * 10) / 10), alternates }];
+  });
 
 /* Required by the static export (see the same line in app/manifest.ts) */
 export const dynamic = "force-static";
@@ -85,7 +88,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }, new Date(0));
 
   /* One entry per URL. priority (0–1) and changeFrequency are hints only. */
-  return [
+  return bothLanguages([
     {
       url: absoluteUrl("/"),
       lastModified: latestCaseDate,
@@ -99,20 +102,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
-    /* The teaching page in English and Arabic: each names the other (hreflang) */
     {
       url: absoluteUrl("/teaching"),
       lastModified: latestCaseDate,
       changeFrequency: "monthly",
       priority: 0.8,
-      alternates: { languages: teachingLanguages },
-    },
-    {
-      url: absoluteUrl("/ar/teaching"),
-      lastModified: latestCaseDate,
-      changeFrequency: "monthly",
-      priority: 0.8,
-      alternates: { languages: teachingLanguages },
     },
     {
       url: absoluteUrl("/gallery"),
@@ -120,7 +114,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
       images: galleryImages,
-      alternates: { languages: galleryLanguages },
     },
     /* The CV page and the videos page */
     {
@@ -135,29 +128,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     },
-    /* The gallery in Arabic (its images are listed on /gallery) */
-    {
-      url: absoluteUrl("/ar/gallery"),
-      lastModified: latestCaseDate,
-      changeFrequency: "monthly",
-      priority: 0.6,
-      alternates: { languages: galleryLanguages },
-    },
-    /* Every certificate: the list in English and Arabic, then one page each */
+    /* Every certificate: the list, then one page each */
     {
       url: absoluteUrl("/certificates"),
       lastModified: latestCaseDate,
       changeFrequency: "monthly",
       priority: 0.8,
       images: certificateImages,
-      alternates: { languages: certificatesLanguages },
-    },
-    {
-      url: absoluteUrl("/ar/certificates"),
-      lastModified: latestCaseDate,
-      changeFrequency: "monthly",
-      priority: 0.6,
-      alternates: { languages: certificatesLanguages },
     },
     ...CERTIFICATES.map((c) => ({
       url: absoluteUrl(certificatePagePath(c.slug)),
@@ -172,14 +149,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: latestCaseDate,
       changeFrequency: "yearly",
       priority: 0.3,
-      alternates: { languages: donateLanguages },
-    },
-    {
-      url: absoluteUrl("/ar/donate"),
-      lastModified: latestCaseDate,
-      changeFrequency: "yearly",
-      priority: 0.3,
-      alternates: { languages: donateLanguages },
     },
     /* Remembrances and duas, in Arabic */
     {
@@ -209,20 +178,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.5,
       ...(i.photos.length ? { images: i.photos.slice(0, 12).map((p) => loc(absoluteUrl(photoImagePath(p.slug)))) } : {}),
     })),
-    /* Training for teams, in English and Arabic: each names the other (hreflang) */
+    /* Training for teams */
     {
       url: absoluteUrl("/training"),
       lastModified: latestCaseDate,
       changeFrequency: "monthly",
       priority: 0.8,
-      alternates: { languages: trainingLanguages },
-    },
-    {
-      url: absoluteUrl("/ar/training"),
-      lastModified: latestCaseDate,
-      changeFrequency: "monthly",
-      priority: 0.8,
-      alternates: { languages: trainingLanguages },
     },
     /* ATT&CK: the hub and one page per technique (lib/collections.ts) */
     {
@@ -284,5 +245,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "yearly" as const,
         priority: 0.6,
       })),
-  ];
+  ]);
 }

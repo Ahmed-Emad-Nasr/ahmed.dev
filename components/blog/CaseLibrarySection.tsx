@@ -38,11 +38,13 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { normalizePublicHref, type CaseKind } from "@/lib/shared";
 import type { GalleryState } from "@/lib/shared";
 import CaseFilters from "@/components/blog/CaseFilters";
+import { matches, searchKey } from "@/lib/search";
 import type { LibraryData } from "@/lib/library-data";
 import { scrollToHash } from "@/lib/perf/jump";
 import CaseCard from "@/components/blog/CaseCard";
 import CaseList from "@/components/blog/CaseList";
 import CounterChip from "@/components/ui/CounterChip";
+import { useLang } from "@/lib/use-lang";
 
 const MediaSections = dynamic(() => import("@/components/blog/MediaSections"));
 /* preloadable = fetched in idle time and then rendered without a suspended
@@ -64,19 +66,21 @@ const loadScreenshots = () => {
   return screenshotsRequest;
 };
 
-/* Everything a case can be searched by, as one lowercase string */
+/* Everything a case can be searched by, as one string (lib/search.ts) */
 const buildSearchIndex = (cases: LibraryData["cases"]): Record<string, string> =>
   Object.fromEntries(
     cases.map((item) => [
       item.id,
-      [item.title, item.description, item.platform, item.type, item.category, item.difficulty, ...(item.tags ?? []), ...(item.tools ?? []), ...(item.skillsGained ?? [])]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase(),
+      searchKey(
+        [item.title, item.description, item.platform, item.type, item.category, item.difficulty, ...(item.tags ?? []), ...(item.tools ?? []), ...(item.skillsGained ?? [])]
+          .filter(Boolean)
+          .join(" "),
+      ),
     ]),
   );
 
 export default function CaseLibrarySection({ data }: { data: LibraryData }) {
+  const { tr } = useLang();
   const { cases: sortedCases, kindFacets, categoryFacets, toolFacets, counts: libraryCounts, mediaById } = data;
   const searchIndex = useMemo(() => buildSearchIndex(sortedCases), [sortedCases]);
   const WSA_LAB_COUNT = useMemo(() => sortedCases.filter((c) => c.platform === "PortSwigger").length, [sortedCases]);
@@ -113,11 +117,9 @@ export default function CaseLibrarySection({ data }: { data: LibraryData }) {
   const visiblePdfs = useMemo(() => {
     if (!isFiltering) return orderedPdfs;
 
-    const needle = deferredQuery.trim().toLowerCase();
-
     return orderedPdfs.filter((item) => {
       if (activeKind && item.kind !== activeKind) return false;
-      if (needle && !(searchIndex[item.id] ?? "").includes(needle)) return false;
+      if (!matches(searchIndex[item.id] ?? "", deferredQuery)) return false;
       if (activeCategory && item.category !== activeCategory) return false;
       if (activeTools.length > 0) {
         const tools = item.tools ?? [];
@@ -249,29 +251,29 @@ export default function CaseLibrarySection({ data }: { data: LibraryData }) {
       (gallery?.screenshots ?? []).map((shot, i) => ({
         src: normalizePublicHref(shot),
         title: gallery?.title ?? "",
-        description: `Screenshot ${i + 1} of ${gallery?.screenshots.length ?? 0}`,
+        description: tr(`Screenshot ${i + 1} of ${gallery?.screenshots.length ?? 0}`, `صورة ${i + 1} من ${gallery?.screenshots.length ?? 0}`),
       })),
-    [gallery],
+    [gallery, tr],
   );
 
   return (
     <>
-      <section id="cases" className="relative py-24 md:py-32 px-6 md:px-20 bg-background overflow-hidden" aria-label="Case library">
+      <section id="cases" className="relative py-24 md:py-32 px-6 md:px-20 bg-background overflow-hidden" aria-label={tr("Case library", "مكتبة القضايا")}>
         <div className="max-w-7xl mx-auto relative z-10">
           <SectionHeader
-            eyebrow="Case Library // The evidence"
+            eyebrow={tr("Case Library // The evidence", "مكتبة القضايا // الأدلة")}
             japanese="事件簿"
-            titleA="Case"
-            titleB="Library."
+            titleA={tr("Case", "مكتبة")}
+            titleB={tr("Library.", "القضايا.")}
             size="lg"
-            description={`${libraryCounts.total} pieces of security work, each written as a story: the goal, what happened, what I did and how to prevent it. ${libraryCounts.reports} are full investigations of real-style incidents; the rest are projects, practice labs and study notes. Search by a word, or pick a kind of work below.`}
-            aside={<CounterChip tone="accent" stats={[{ value: String(libraryCounts.total), label: "Cases indexed" }]} />}
+            description={tr(`${libraryCounts.total} pieces of security work, each written as a story: the goal, what happened, what I did and how to prevent it. ${libraryCounts.reports} are full investigations of real-style incidents; the rest are projects, practice labs and study notes. Search by a word, or pick a kind of work below.`, `${libraryCounts.total} عملًا أمنيًا، كل واحد مكتوب كقصة: الهدف، وما حدث، وما فعلته، وكيف نمنع تكراره. منها ${libraryCounts.reports} تحقيقًا كاملًا في حوادث تحاكي الواقع، والباقي مشاريع ومختبرات تدريب وملاحظات دراسة. ابحث بكلمة أو اختر نوع العمل من الأسفل.`)}
+            aside={<CounterChip tone="accent" stats={[{ value: String(libraryCounts.total), label: tr("Cases indexed", "قضية في المكتبة") }]} />}
           />
 
           <div className="flex items-center gap-4 mb-10">
             <div className="w-12 h-[2px] bg-primary" aria-hidden="true" />
             <h2 className="text-primary-ink text-[0.6875rem] font-mono font-bold tracking-[0.35em] uppercase">
-              All cases
+              {tr("All cases", "كل القضايا")}
             </h2>
           </div>
 
@@ -305,18 +307,18 @@ export default function CaseLibrarySection({ data }: { data: LibraryData }) {
                   setQuery("PortSwigger");
                   setActiveKind(null);
                 }}
-                className="group relative w-full text-left flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-tertiary/25 bg-tertiary/5 px-6 py-5 overflow-hidden hover:border-tertiary/60 transition-colors duration-300 cursor-pointer"
+                className="group relative w-full text-start flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-tertiary/25 bg-tertiary/5 px-6 py-5 overflow-hidden hover:border-tertiary/60 transition-colors duration-300 cursor-pointer"
               >
-                <span className="absolute inset-y-0 left-0 w-[3px] bg-tertiary" aria-hidden="true" />
+                <span className="absolute inset-y-0 start-0 w-[3px] bg-tertiary" aria-hidden="true" />
                 <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-tertiary/10 to-transparent transition-transform duration-600 group-hover:translate-x-full" aria-hidden="true" />
                 <span>
-                  <span className="block font-mono text-[0.5625rem] font-bold uppercase tracking-[0.3em] text-tertiary">Collection · PortSwigger</span>
+                  <span className="block font-mono text-[0.5625rem] font-bold uppercase tracking-[0.3em] text-tertiary">{tr("Collection · PortSwigger", "مجموعة · PortSwigger")}</span>
                   <span className="block mt-1 font-display text-lg md:text-xl font-black uppercase tracking-tight text-foreground">
-                    Web Security Academy Track — {WSA_LAB_COUNT} labs by vulnerability class
+                    {tr("Web Security Academy Track —", "مسار Web Security Academy —")} {WSA_LAB_COUNT} {tr("labs by vulnerability class", "مختبرًا حسب نوع الثغرة")}
                   </span>
                 </span>
                 <span className="flex items-center gap-2 font-mono text-[0.625rem] font-bold uppercase tracking-[0.25em] text-tertiary">
-                  Filter {WSA_LAB_COUNT} labs <ArrowUpRight size={14} className="transition-transform duration-300 group-hover:translate-x-[1.7px] group-hover:-translate-y-[1.7px]" />
+                  {tr("Filter", "اعرض")} {WSA_LAB_COUNT} {tr("labs", "مختبرًا")} <ArrowUpRight size={14} className="transition-transform duration-300 group-hover:translate-x-[1.7px] group-hover:-translate-y-[1.7px]" />
                 </span>
               </button>
             </FadeIn>
@@ -344,10 +346,10 @@ export default function CaseLibrarySection({ data }: { data: LibraryData }) {
               <button
                 type="button"
                 onClick={() => setVisible((n) => Math.min(visiblePdfs.length, (view === "list" ? Math.max(n, 24) : n) + (view === "list" ? 24 : PAGE)))}
-                className="group flex items-center gap-3 px-8 py-4 border border-foreground/15 border-l-2 border-l-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition duration-300 hover:border-primary hover:bg-primary/10 hover:-translate-y-[1.7px]"
+                className="group flex items-center gap-3 px-8 py-4 border border-foreground/15 border-s-2 border-s-primary bg-foreground/[0.02] text-foreground font-mono font-bold uppercase tracking-widest text-sm transition duration-300 hover:border-primary hover:bg-primary/10 hover:-translate-y-[1.7px]"
               >
                 <ChevronDown size={14} className="text-primary-ink transition-transform duration-300 group-hover:translate-y-[1.7px]" />
-                Show more cases
+                {tr("Show more cases", "عرض قضايا أكثر")}
                 <span className="font-mono text-[0.625rem] text-foreground/60 tabular-nums">
                   {Math.min(view === "list" ? Math.max(visible, 24) : visible, visiblePdfs.length)}/{visiblePdfs.length}
                 </span>
@@ -357,14 +359,14 @@ export default function CaseLibrarySection({ data }: { data: LibraryData }) {
 
           {visiblePdfs.length === 0 && (
             <div className="relative bg-surface/60 border border-foreground/10 p-10 md:p-14 text-center">
-              <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-accent to-transparent" aria-hidden="true" />
-              <p className="font-mono text-sm text-foreground/60 tracking-wider mb-4">Nothing matches these filters. Try a shorter word, or clear them to see every case.</p>
+              <div className="absolute top-0 start-0 w-full h-[2px] bg-gradient-to-r from-transparent via-accent to-transparent" aria-hidden="true" />
+              <p className="font-mono text-sm text-foreground/60 tracking-wider mb-4">{tr("Nothing matches these filters. Try a shorter word, or clear them to see every case.", "لا توجد نتائج لهذا الاختيار. جرّب كلمة أقصر، أو امسح التصفية لترى كل القضايا.")}</p>
               <button
                 type="button"
                 onClick={resetFilters}
                 className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.2em] text-primary-ink underline-offset-4 hover:underline"
               >
-                Clear filters
+                {tr("Clear filters", "مسح التصفية")}
               </button>
             </div>
           )}

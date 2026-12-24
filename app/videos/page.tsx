@@ -10,7 +10,7 @@
  */
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import Image from "next/image";
 import { ExternalLink, ListVideo, Play } from "lucide-react";
 import FadeIn from "@/components/ui/FadeIn";
@@ -27,6 +27,8 @@ import { absoluteUrl } from "@/lib/site";
 import { pageShareImage } from "@/lib/og";
 import { CHANNEL_ID, KEYWORDS, PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords, youtubeThumb } from "@/lib/seo";
 import { VIDEOS_ID, VIDEOS_URL } from "@/lib/page-ids";
+import { languagesOf } from "@/lib/i18n";
+import { getLang, getT, localized } from "@/lib/lang-server";
 
 const TITLE = "Ahmed Emad Nasr — Cybersecurity Videos (YouTube)";
 /* The channel's counts come from AUDIENCE in lib/shared.ts */
@@ -39,7 +41,7 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   keywords: pageKeywords(KEYWORDS.videos, KEYWORDS.audience),
-  alternates: { canonical: "/videos" },
+  alternates: { canonical: "/videos", languages: languagesOf("/videos") },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
@@ -95,35 +97,35 @@ function structuredData() {
 }
 
 export default function VideosPage() {
+  const tr = getT();
   return (
     <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
+      {getLang() === "en" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />}
       <section className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
         <div className="max-w-7xl mx-auto relative z-10">
           <SectionHeader
             as="h1"
-            eyebrow="Ahmed Emad Nasr // YouTube"
+            eyebrow={tr("Ahmed Emad Nasr // YouTube", "أحمد عماد نصر // YouTube")}
             japanese="動画"
-            titleA="Watch &"
-            titleB="Learn."
+            titleA={tr("Watch &", "شاهد")}
+            titleB={tr("Learn.", "وتعلّم.")}
             size="lg"
-            description="Cybersecurity explained on video, step by step: SOC and blue-team basics, Wazuh SIEM, malware analysis, networking and GRC. Each video has its own page, with the written case where there is one."
+            description={tr("Cybersecurity explained on video, step by step: SOC and blue-team basics, Wazuh SIEM, malware analysis, networking and GRC. Each video has its own page, with the written case where there is one.", "الأمن السيبراني مشروح بالفيديو خطوة بخطوة: أساسيات SOC والفريق الأزرق، و Wazuh SIEM، وتحليل البرمجيات الخبيثة، والشبكات، و GRC. لكل فيديو صفحته الخاصة ومعها القضية المكتوبة إن وُجدت.")}
             aside={
               <div className="flex flex-col items-start gap-4">
-                <CounterChip stats={[{ value: String(SITE_VIDEOS.length), label: "Videos" }]} />
+                <CounterChip stats={[{ value: String(SITE_VIDEOS.length), label: tr("Videos", "فيديو") }]} />
                 <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className={btnOutline}>
-                  <Youtube size={13} /> Open the channel
+                  <Youtube size={13} /> {tr("Open the channel", "افتح القناة")}
                 </a>
               </div>
             }
           />
 
           {/* ─── Every video, newest first ─── */}
-          <ShowMore as="ul" first={12} step={12} label="Show more videos" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {SITE_VIDEOS.map((v, i) => (
+          <ShowMore as="ul" first={12} step={12} label={tr("Show more videos", "عرض فيديوهات أكثر")} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {localized(SITE_VIDEOS).map((v, i) => (
               <FadeIn as="li" key={v.videoId} y={24} duration={0.65} delay={(i % 3) * 0.08} className="flex">
                 <Link
-                  prefetch={false}
                   href={videoPath(v)}
                   className="group spotlight relative flex w-full flex-col bg-surface/60 border border-foreground/5 hover:border-primary/40 transition-colors duration-300 overflow-hidden"
                 >
@@ -143,7 +145,7 @@ export default function VideosPage() {
                   <span className="flex flex-1 flex-col p-6">
                     {v.publishedAt && (
                       <span className="font-mono text-[0.625rem] uppercase tracking-[0.25em] text-tertiary">
-                        <time dateTime={v.publishedAt}>{formatDate(v.publishedAt)}</time>
+                        <time dateTime={v.publishedAt}>{formatDate(v.publishedAt, getLang())}</time>
                       </span>
                     )}
                     <span className="mt-3 font-display text-lg font-black uppercase tracking-tight leading-tight text-foreground group-hover:text-primary-ink transition-colors">
@@ -163,10 +165,10 @@ export default function VideosPage() {
             <section className="mt-24" aria-labelledby="videos-playlists-title">
               <h2 id="videos-playlists-title" className="mb-8 flex items-center gap-4 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.35em] text-primary-ink">
                 <span className="w-12 h-[2px] bg-primary" aria-hidden="true" />
-                Playlists
+                {tr("Playlists", "قوائم التشغيل")}
               </h2>
               <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {blogYoutubePlaylists.map((p) => (
+                {localized(blogYoutubePlaylists).map((p) => (
                   <li key={p.playlistId}>
                     <a
                       href={p.sourceUrl}
@@ -176,14 +178,14 @@ export default function VideosPage() {
                     >
                       <span className="flex items-center justify-between gap-3 font-mono text-[0.625rem] uppercase tracking-[0.25em] text-tertiary">
                         <span className="inline-flex items-center gap-2">
-                          <ListVideo size={13} aria-hidden="true" /> Playlist
+                          <ListVideo size={13} aria-hidden="true" /> {tr("Playlist", "قائمة تشغيل")}
                         </span>
-                        {p.videoCount ? <span>{p.videoCount} {p.videoCount === 1 ? "video" : "videos"}</span> : null}
+                        {p.videoCount ? <span>{tr(`${p.videoCount} ${p.videoCount === 1 ? "video" : "videos"}`, `${p.videoCount} فيديو`)}</span> : null}
                       </span>
                       <span className="font-display text-lg font-black uppercase tracking-tight leading-tight text-foreground group-hover:text-primary-ink transition-colors">
                         {p.title}
                         <ExternalLink size={13} className="ms-2 inline align-baseline text-foreground/40" aria-hidden="true" />
-                        <span className="sr-only"> (opens YouTube)</span>
+                        <span className="sr-only">{tr(" (opens YouTube)", " (يفتح YouTube)")}</span>
                       </span>
                       {p.description && <span className="text-sm text-foreground/60 font-light leading-relaxed">{p.description}</span>}
                     </a>

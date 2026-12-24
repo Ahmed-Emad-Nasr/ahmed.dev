@@ -8,7 +8,6 @@
  * In Arabic: /ar/donate (app/ar/donate/page.tsx, words in data/donate-copy.ts).
  */
 
-import Link from "next/link";
 import { Bug, BookOpen, GraduationCap, HandHeart, Mail, Play, Share2, Star } from "lucide-react";
 import PageShell from "@/components/layout/PageShell";
 import PageEffects from "@/lib/perf/PageEffects";
@@ -20,7 +19,7 @@ import { pageShareImage } from "@/lib/og";
 import { pageMetadata } from "@/lib/page-meta";
 import { WEBSITE_ID, breadcrumbs, jsonLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
-import { DONATE_AR_URL, DONATE_LANGUAGES, DONATE_URL } from "@/lib/page-ids";
+import { DONATE_AR_URL, DONATE_URL } from "@/lib/page-ids";
 import { GITHUB_USERNAME, YOUTUBE_CHANNEL_URL } from "@/lib/shared";
 import { shareLinks } from "@/lib/share-links";
 
@@ -28,19 +27,13 @@ const TITLE = "Buy me a coffee — support Ahmed Emad Nasr's work";
 const DESCRIPTION =
   "Support the open cybersecurity cases, labs and teaching material by Ahmed Emad Nasr: InstaPay, Vodafone Cash, PayPal and Ko-fi. Entirely optional.";
 
-const base = pageMetadata({
+export const metadata = pageMetadata({
   title: TITLE,
   description: DESCRIPTION,
   path: "/donate",
   keywords: ["donate", "support Ahmed Emad Nasr", "buy me a coffee", "Ko-fi", "PayPal", "InstaPay", "Vodafone Cash"],
   share: pageShareImage("donate", "Buy me a coffee — Ahmed Emad Nasr"),
 });
-
-export const metadata = {
-  ...base,
-  alternates: { canonical: "/donate", languages: DONATE_LANGUAGES },
-  openGraph: { ...base.openGraph, alternateLocale: ["ar_EG"] },
-};
 
 const STRUCTURED_DATA = jsonLd({
   "@context": "https://schema.org",
@@ -97,16 +90,6 @@ export default function DonatePage() {
             />
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
               <CopyPageLink url={DONATE_URL} labels={{ copy: "Copy this page's link", done: "Copied", failed: "Copy failed" }} />
-              <Link
-                href="/ar/donate"
-                prefetch={false}
-                hrefLang="ar"
-                lang="ar"
-                dir="rtl"
-                className="inline-flex min-h-11 items-center text-sm text-foreground/70 transition-colors hover:text-primary-ink"
-              >
-                اقرأ الصفحة بالعربي ←
-              </Link>
             </div>
           </div>
         </section>

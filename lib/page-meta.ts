@@ -13,8 +13,10 @@
 
 import type { Metadata } from "next";
 import { absoluteUrl } from "@/lib/site";
-import type { ShareImage } from "@/lib/og";
+import type { ShareImage } from "@/lib/og";
+
 import { X_HANDLE } from "@/lib/shared";
+import { langOf, languagesOf, twinPath } from "@/lib/i18n";
 
 type PageMeta = {
   title: string;
@@ -26,18 +28,22 @@ type PageMeta = {
 };
 
 export function pageMetadata({ title, description, path, keywords, share, type = "website" }: PageMeta): Metadata {
+  /* The page's two addresses (hreflang) and its own language, from its path */
+  const ar = langOf(path) === "ar";
+  const twin = twinPath(path);
   return {
     title: { absolute: title },
     description,
     keywords,
-    alternates: { canonical: path },
+    alternates: { canonical: path, ...(twin ? { languages: languagesOf(ar ? twin : path) } : {}) },
     openGraph: {
       title,
       description,
       url: absoluteUrl(path),
       type,
       siteName: "Ahmed Emad Nasr",
-      locale: "en_US",
+      locale: ar ? "ar_EG" : "en_US",
+      ...(twin ? { alternateLocale: [ar ? "en_US" : "ar_EG"] } : {}),
       images: [share],
     },
     twitter: {

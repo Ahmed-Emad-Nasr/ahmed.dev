@@ -11,6 +11,8 @@
  * injected <script> or a javascript: URL is blocked, even if some text ever
  * slipped into the HTML unescaped.
  *
+ * It also marks the Arabic pages lang="ar" (see ARABIC below).
+ *
  * Nothing to maintain: new inline scripts are hashed on the next build. If a
  * page has inline scripts but no CSP tag, the build fails, so a page can
  * never ship without its policy.
@@ -33,11 +35,17 @@ function* htmlFiles(dir) {
   }
 }
 
+/* The Arabic pages (out/ar/…, and /sadaqa): say so on <html>, which one shared
+   app/layout.tsx cannot do in a static export. The text itself also sits in a
+   lang="ar" dir="rtl" frame (components/layout/ArabicFrame.tsx). */
+const ARABIC = /^(?:ar(?:\.html$|\/)|sadaqa\.html$)/;
+
 let pages = 0;
 let most = 0;
 const missing = [];
 for (const file of htmlFiles(OUT)) {
-  const html = readFileSync(file, "utf8");
+  let html = readFileSync(file, "utf8");
+  if (ARABIC.test(file.slice(OUT.length))) html = html.replace('<html lang="en"', '<html lang="ar"');
   const meta = META.exec(html);
   const hashes = new Set();
   for (const [, attrs, body] of html.matchAll(INLINE)) {

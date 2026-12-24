@@ -36,8 +36,8 @@ export default function CounterChip({
   const t = TONE[tone];
   return (
     <div className={`relative flex max-w-full flex-wrap items-center gap-4 px-6 py-3 border bg-surface/60 ${t.frame} ${className}`}>
-      <div className={`absolute top-0 left-0 w-3 h-3 border-t border-l ${t.bracket}`} aria-hidden="true" />
-      <div className={`absolute bottom-0 right-0 w-3 h-3 border-b border-r ${t.bracket}`} aria-hidden="true" />
+      <div className={`absolute top-0 start-0 w-3 h-3 border-t border-s ${t.bracket}`} aria-hidden="true" />
+      <div className={`absolute bottom-0 end-0 w-3 h-3 border-b border-e ${t.bracket}`} aria-hidden="true" />
 
       {icon ? <span className="shrink-0">{icon}</span> : null}
 

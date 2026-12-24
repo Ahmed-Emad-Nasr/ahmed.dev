@@ -73,7 +73,7 @@ export type JourneyItem = {
   photos: GalleryPhoto[];
   /** The heading over the photos (what they are — not all are of the item itself) */
   photosTitle?: string;
-  writeups?: { platform: string; count: number; latest: CaseEvidence[]; href?: string };
+  writeups?: { platform: string; count: number; latest: Pick<CaseEvidence, "id" | "title" | "category" | "date">[]; href?: string };
   links: JourneyLink[];
 };
 
@@ -272,7 +272,7 @@ function platformItem(p: Platform): JourneyItem {
     roles,
     certificates,
     photos: [],
-    writeups: cases.length ? { platform: p.name, count: cases.length, latest: cases.slice(0, 6), href: page ? `/writeups/${page.slug}` : undefined } : undefined,
+    writeups: cases.length ? { platform: p.name, count: cases.length, latest: cases.slice(0, 6).map(({ id, title, category, date }) => ({ id, title, category, date })), href: page ? `/writeups/${page.slug}` : undefined } : undefined,
     links: [
       { label: `${p.name} profile`, href: p.url, external: true },
       ...(page ? [{ label: `Every ${p.name} write-up`, href: `/writeups/${page.slug}` }] : []),

@@ -11,7 +11,7 @@
  */
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import FadeIn from "@/components/ui/FadeIn";
@@ -35,6 +35,8 @@ import { pageShareImage } from "@/lib/og";
 import { pageMetadata } from "@/lib/page-meta";
 import { KEYWORDS, PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords } from "@/lib/seo";
 import { ATTACK_ID, ATTACK_URL, BLOG_URL } from "@/lib/page-ids";
+import { arCount } from "@/lib/i18n";
+import { getLang, getT, localized } from "@/lib/lang-server";
 
 /* Any id the cases do not show is a 404 */
 export const dynamicParams = false;
@@ -84,9 +86,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function TechniquePage({ params }: { params: Promise<{ id: string }> }) {
+  const tr = getT();
   const page = describe((await params).id);
   if (!page) notFound();
   const { technique, cases, title, description } = page;
+  const tacticName = localized(technique.tactic.name);
   const url = absoluteUrl(`/attack/${technique.id}`);
   const subs = subTechniquesSeen(technique.id);
   const tools = toolsAcross(cases);
@@ -129,13 +133,13 @@ export default async function TechniquePage({ params }: { params: Promise<{ id: 
 
   return (
     <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
+      {getLang() === "en" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />}
       <section className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
         <div className="max-w-7xl mx-auto relative z-10">
-          <BackCrumb href="/attack" label="All techniques" current={technique.tactic.name} />
+          <BackCrumb href="/attack" label={tr("All techniques", "كل الأساليب")} current={tacticName} />
           <SectionHeader
             as="h1"
-            eyebrow={`MITRE ATT&CK // ${technique.tactic.name} · ${technique.tactic.ta}`}
+            eyebrow={`MITRE ATT&CK // ${tacticName} · ${technique.tactic.ta}`}
             japanese="戦術"
             titleA={technique.id}
             titleB={technique.name}
@@ -144,28 +148,41 @@ export default async function TechniquePage({ params }: { params: Promise<{ id: 
             className="[&_h1]:[overflow-wrap:anywhere] [&_h1]:hyphens-auto"
             description={
               <>
-                {technique.name} is a technique of the <strong className="font-semibold text-foreground/80">{technique.tactic.name}</strong> tactic in
-                MITRE ATT&amp;CK.{" "}
+                {tr(
+                  <>
+                    {technique.name} is a technique of the <strong className="font-semibold text-foreground/80">{technique.tactic.name}</strong> tactic in
+                    MITRE ATT&amp;CK.
+                  </>,
+                  <>
+                    <bdi>{technique.name}</bdi> أسلوب من مرحلة <strong className="font-semibold text-foreground/80">{tacticName}</strong> في MITRE ATT&amp;CK.
+                  </>,
+                )}{" "}
                 {cases.length === 1
-                  ? `It shows up in one of my write-ups (${categories[0][0]}).`
-                  : `It shows up in ${cases.length} of my write-ups — mostly ${categories
-                      .slice(0, 2)
-                      .map(([c]) => c)
-                      .join(" and ")}.`}{" "}
-                Each case below shows where it appeared, how it was found and what would stop it next time.
+                  ? tr(`It shows up in one of my write-ups (${categories[0][0]}).`, `ظهر في تقرير واحد من تقاريري (${localized(categories[0][0])}).`)
+                  : tr(
+                      `It shows up in ${cases.length} of my write-ups — mostly ${categories
+                        .slice(0, 2)
+                        .map(([c]) => c)
+                        .join(" and ")}.`,
+                      `ظهر في ${arCount(cases.length, "تقرير واحد", "تقريرين", "تقارير", "تقريرًا")} من تقاريري، أغلبها في ${categories
+                        .slice(0, 2)
+                        .map(([c]) => localized(c))
+                        .join(" و")}.`,
+                    )}{" "}
+                {tr("Each case below shows where it appeared, how it was found and what would stop it next time.", "كل قضية بالأسفل توضح أين ظهر، وكيف اكتُشف، وما الذي يوقفه في المرة القادمة.")}
               </>
             }
             aside={
               <div className="flex flex-col items-start gap-4">
                 <CounterChip
                   stats={[
-                    { value: String(cases.length), label: cases.length === 1 ? "Case" : "Cases" },
-                    ...(subs.length ? [{ value: String(subs.length), label: subs.length === 1 ? "Sub-technique" : "Sub-techniques" }] : []),
+                    { value: String(cases.length), label: tr(cases.length === 1 ? "Case" : "Cases", "قضية") },
+                    ...(subs.length ? [{ value: String(subs.length), label: tr(subs.length === 1 ? "Sub-technique" : "Sub-techniques", "أسلوب فرعي") }] : []),
                   ]}
                 />
                 <a href={mitreUrl(technique.id)} target="_blank" rel="noopener noreferrer" className={btnOutline}>
-                  <ExternalLink size={13} aria-hidden="true" /> {technique.id} on MITRE
-                  <span className="sr-only"> (opens attack.mitre.org)</span>
+                  <ExternalLink size={13} aria-hidden="true" /> {tr(`${technique.id} on MITRE`, `${technique.id} على MITRE`)}
+                  <span className="sr-only">{tr(" (opens attack.mitre.org)", " (يفتح attack.mitre.org)")}</span>
                 </a>
               </div>
             }
@@ -175,7 +192,7 @@ export default async function TechniquePage({ params }: { params: Promise<{ id: 
             <FadeIn y={24} className="mb-16 grid grid-cols-1 md:grid-cols-2 gap-8">
               {subs.length > 0 && (
                 <div>
-                  <h2 className="mb-4 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">Sub-techniques seen</h2>
+                  <h2 className="mb-4 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">{tr("Sub-techniques seen", "الأساليب الفرعية التي ظهرت")}</h2>
                   <ul className="space-y-2">
                     {subs.map((s) => (
                       <li key={s.id} className="flex items-baseline gap-3 text-sm text-foreground/80">
@@ -186,7 +203,7 @@ export default async function TechniquePage({ params }: { params: Promise<{ id: 
                           className="font-mono text-xs font-black text-accent tabular-nums hover:text-foreground transition-colors duration-300"
                         >
                           {s.id}
-                          <span className="sr-only"> on MITRE (opens attack.mitre.org)</span>
+                          <span className="sr-only">{tr(" on MITRE (opens attack.mitre.org)", " على MITRE (يفتح attack.mitre.org)")}</span>
                         </a>
                         <span>{s.name.split(":").pop()}</span>
                       </li>
@@ -196,7 +213,7 @@ export default async function TechniquePage({ params }: { params: Promise<{ id: 
               )}
               {tools.length > 0 && (
                 <div>
-                  <h2 className="mb-4 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">Tools used to find it</h2>
+                  <h2 className="mb-4 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">{tr("Tools used to find it", "الأدوات التي كشفته")}</h2>
                   <ul className="flex flex-wrap gap-2">
                     {tools.map((tool) => (
                       <li key={tool} className={chipNeutral}>
@@ -211,7 +228,7 @@ export default async function TechniquePage({ params }: { params: Promise<{ id: 
 
           <h2 className="mb-8 flex items-center gap-4 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.35em] text-primary-ink">
             <span className="w-12 h-[2px] bg-primary" aria-hidden="true" />
-            The cases
+            {tr("The cases", "القضايا")}
           </h2>
           <CaseLinkGrid cases={cases} />
 
@@ -222,19 +239,18 @@ export default async function TechniquePage({ params }: { params: Promise<{ id: 
                 className="mb-8 flex items-center gap-4 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.35em] text-primary-ink"
               >
                 <span className="w-12 h-[2px] bg-primary" aria-hidden="true" />
-                Seen in the same cases
+                {tr("Seen in the same cases", "أساليب ظهرت في القضايا نفسها")}
               </h2>
               <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {related.map((t, i) => (
                   <FadeIn as="li" key={t.id} y={16} delay={(i % 3) * 0.08} className="flex">
                     <Link
-                      prefetch={false}
                       href={`/attack/${t.id}`}
                       className="group spotlight relative flex flex-wrap w-full items-baseline gap-x-4 gap-y-1 bg-surface/60 border border-foreground/5 px-5 py-4 hover:border-primary/40 transition-colors duration-300"
                     >
                       <span className="font-mono text-xs font-black text-accent tabular-nums shrink-0">{t.id}</span>
                       <span className="flex-1 text-sm text-foreground/80 group-hover:text-foreground transition-colors duration-300">{t.name}</span>
-                      <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-foreground/60 shrink-0">{t.tactic.short}</span>
+                      <span className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-foreground/60 shrink-0">{localized(t.tactic.short)}</span>
                     </Link>
                   </FadeIn>
                 ))}

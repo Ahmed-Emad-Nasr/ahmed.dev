@@ -12,7 +12,7 @@
  */
 
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { scrollToHash } from "@/lib/perf/jump";
 
 type Props = {
@@ -30,7 +30,6 @@ export default function CaseFilterLink({ params, className, children, ...rest }:
     /* next/link: from another page it opens the blog inside the site (no
        fresh page load); on the blog itself onClick below takes over */
     <Link
-      prefetch={false}
       href={`/blog?${search}#cases`}
       className={className}
       onClick={(e) => {

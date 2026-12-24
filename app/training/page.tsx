@@ -14,6 +14,7 @@
  *   the layout                          → components/training/TrainingContent.tsx
  */
 
+import { languagesOf } from "@/lib/i18n";
 import PageShell from "@/components/layout/PageShell";
 import TrainingContent from "@/components/training/TrainingContent";
 import { TRAINING_EN } from "@/data/training";
@@ -22,7 +23,7 @@ import { absoluteUrl } from "@/lib/site";
 import { pageShareImage } from "@/lib/og";
 import { pageMetadata } from "@/lib/page-meta";
 import { KEYWORDS, PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords, withAudience } from "@/lib/seo";
-import { TEACHING_URL, TRAINING_ID, TRAINING_LANGUAGES, TRAINING_URL } from "@/lib/page-ids";
+import { TEACHING_URL, TRAINING_ID, TRAINING_URL } from "@/lib/page-ids";
 
 const { title: TITLE } = TRAINING_EN;
 /* The audience line (AUDIENCE in lib/shared.ts) is added to the description */
@@ -36,7 +37,7 @@ export const metadata = {
     keywords: pageKeywords(KEYWORDS.training, KEYWORDS.teaching, KEYWORDS.audience),
     share: pageShareImage("training", "Ahmed Emad Nasr — cybersecurity training for teams"),
   }),
-  alternates: { canonical: "/training", languages: TRAINING_LANGUAGES },
+  alternates: { canonical: "/training", languages: languagesOf("/training") },
 };
 
 function structuredData() {

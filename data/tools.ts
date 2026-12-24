@@ -47,14 +47,14 @@ export const TOOL_PAGES: ToolPage[] = [
     about:
       "Cyber Defense Academy is a free training platform that puts a whole company's security operations centre in the browser. Students work real-looking alerts in SentinelDesk — a SIEM, EDR, email gateway, threat intel, SOAR and ticketing that all share one company, one clock and one set of logs — and their decisions have consequences: a missed attack comes back as the next stage of the intrusion, and isolating an innocent server raises a complaint from the business. It runs on GitHub Pages with no server and works fully offline, on a computer or a phone.",
     features: [
-      "843 alerts across 54 timed shifts, from Fresher to L3, each with a playbook, answer key and Arabic explanation",
+      "944 alerts: 60 timed shifts from Fresher to L3 and 527 investigation cases, each with a playbook, an answer key and an Arabic explanation",
       "Splunk-style SIEM with SPL, plus beginner quick filters that show the same search in SPL",
       "EDR with process tree, network, terminal and browser history; an email security gateway; sandbox and threat intel",
       "Consequences: missed or late attacks spawn follow-on alerts; containment stops them; unjustified containment costs points",
       "ITSM tickets with company SLAs, L2 escalation notes, a shift handover report and a major-incident war room",
-      "Asset inventory (349-asset CMDB), 827 Alerting & Detection Strategies and a 30-risk register linked to the SOC",
-      "13,000+ practice questions, 234 packet captures and log files, badges, a timed capstone exam and a certificate",
-      "Training labs in the same workstation: a Query Lab (SPL, KQL, Sigma), 13 threat hunts, a DFIR lab, flashcards and a study plan",
+      "Asset inventory (365-asset CMDB), 926 Alerting & Detection Strategies and a 30-risk register linked to the SOC",
+      "16,000+ practice questions, 234 packet captures and log files, badges, a timed capstone exam and a certificate",
+      "Training labs in the same workstation: a Query Lab (SPL, KQL, Sigma), 24 threat hunts, a DFIR lab, flashcards and a study plan",
       "Password-protected instructor mode: shift packs with timed events and group analytics — no server needed",
     ],
     requirements: ["A modern browser — nothing to install", "To build it yourself: Node.js 22 and npm"],
@@ -72,17 +72,20 @@ export const TOOL_PAGES: ToolPage[] = [
       { label: "Run the unit tests", command: "npm test" },
       { label: "Run the detection rules against their test logs", command: "npm run test:detections" },
     ],
-    sampleOutput: `check:data passed — 67 files validated.
-36 rules · 0 failing
-# pass 120
+    sampleOutput: `check:data passed — 74 files validated.
+44 rules · 0 failing
+# pass 145
 # fail 0
-build: dist/ ready — 4755 HTML pages, service worker (offline)`,
+build: dist/ ready — 5163 HTML pages, service worker (offline)`,
     screenshots: [
+      { src: "Assets/projects/cyber-defense-academy/queue.webp", alt: "SentinelDesk alert queue: 944 alerts sorted by severity, risk score and SLA" },
       { src: "Assets/projects/cyber-defense-academy/siem.webp", alt: "SentinelDesk Log Search: quick filters above a Splunk-style SPL search" },
       { src: "Assets/projects/cyber-defense-academy/tickets.webp", alt: "ITSM tickets with company SLAs and the shift handover report" },
       { src: "Assets/projects/cyber-defense-academy/network.webp", alt: "Network sensor with Wireshark-style display filters" },
       { src: "Assets/projects/cyber-defense-academy/assets.webp", alt: "Asset inventory (CMDB) with security state per asset" },
       { src: "Assets/projects/cyber-defense-academy/risks.webp", alt: "Risk register with inherent and residual heat maps" },
+      { src: "Assets/projects/cyber-defense-academy/practice.webp", alt: "The practice site: questions, labs and full cases for every module of the diploma" },
+      { src: "Assets/projects/cyber-defense-academy/workbench.webp", alt: "SOC Workbench: timed simulations, detection labs, malware triage and tabletop exercises" },
     ],
     os: "Any modern browser — Windows, macOS, Linux, Android, iOS",
     license: "All rights reserved",

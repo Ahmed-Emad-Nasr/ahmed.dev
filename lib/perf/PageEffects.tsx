@@ -18,6 +18,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { scrollToHash } from "@/lib/perf/jump";
+import { langOf, localPath } from "@/lib/i18n";
 import { LIBRARY_PARAMS, knownPageOf } from "@/lib/routes";
 import { normalizePublicHref } from "@/lib/shared";
 
@@ -30,7 +31,8 @@ function elsewhere(id: string): string | null {
   if (!id || document.getElementById(id)) return null;
   const base = normalizePublicHref("/").replace(/\/$/, "");
   const here = window.location.pathname.slice(base.length).replace(/\/$/, "") || "/";
-  const page = knownPageOf(id);
+  const known = knownPageOf(id);
+  const page = known && localPath(langOf(here), known);
   return !page || page === here ? null : page;
 }
 

@@ -15,6 +15,7 @@
  */
 
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useLang } from "@/lib/use-lang";
 import { useReducedMotion } from "@/lib/use-client";
 
 type Side = "left" | "right";
@@ -23,6 +24,7 @@ interface Mascot {
   id: string;
   name: string;
   role: string;
+  roleAr: string;
   art: ReactNode;
 }
 
@@ -236,15 +238,15 @@ const DARUMA = (
 /* The three mascots of each side, in click order. name + role appear in the
    hover label. */
 const LEFT: Mascot[] = [
-  { id: "owl", name: "Fukurou", role: "Night shift", art: OWL },
-  { id: "neko", name: "Neko", role: "Log watch", art: NEKO },
-  { id: "fox", name: "Kitsune", role: "Threat hunt", art: FOX },
+  { id: "owl", name: "Fukurou", role: "Night shift", roleAr: "وردية الليل", art: OWL },
+  { id: "neko", name: "Neko", role: "Log watch", roleAr: "مراقبة السجلات", art: NEKO },
+  { id: "fox", name: "Kitsune", role: "Threat hunt", roleAr: "صيد التهديدات", art: FOX },
 ];
 
 const RIGHT: Mascot[] = [
-  { id: "daruma", name: "Daruma", role: "Never quits", art: DARUMA },
-  { id: "tanuki", name: "Tanuki", role: "Honeypot", art: TANUKI },
-  { id: "karakuri", name: "Karakuri", role: "SOAR bot", art: KARAKURI },
+  { id: "daruma", name: "Daruma", role: "Never quits", roleAr: "لا يستسلم", art: DARUMA },
+  { id: "tanuki", name: "Tanuki", role: "Honeypot", roleAr: "مصيدة", art: TANUKI },
+  { id: "karakuri", name: "Karakuri", role: "SOAR bot", roleAr: "روبوت الأتمتة", art: KARAKURI },
 ];
 
 /* The random first mascot of each side, picked once per page load in the
@@ -277,6 +279,8 @@ function MascotSlot({
 
   const button = useRef<HTMLButtonElement>(null);
   const mascot = mascots[(start + clicks) % mascots.length] ?? mascots[0]!;
+  const { tr } = useLang();
+  const role = tr(mascot.role, mascot.roleAr);
 
   /* Click → next mascot of this side + a quick jump (skipped with reduced motion) */
   const play = () => {
@@ -302,13 +306,13 @@ function MascotSlot({
         ref={button}
         type="button"
         onClick={play}
-        title={`${mascot.name} — ${mascot.role}. Click to meet the next one.`}
-        aria-label={`${mascot.name}, ${mascot.role} mascot. Activate to meet the next mascot.`}
+        title={tr(`${mascot.name} — ${mascot.role}. Click to meet the next one.`, `${mascot.name}: ${role}. اضغط لتقابل التالي.`)}
+        aria-label={tr(`${mascot.name}, ${mascot.role} mascot. Activate to meet the next mascot.`, `الشخصية ${mascot.name}، ${role}. اضغط لتقابل التالية.`)}
         className="group relative block w-20 cursor-pointer lg:w-24"
       >
         <span className="block">{mascot.art}</span>
         <span className={`pointer-events-none absolute -bottom-7 ${side === "left" ? "left-0 sm:left-1/2 sm:-translate-x-1/2" : "right-0"} whitespace-nowrap border border-foreground/15 bg-background/90 px-2 py-0.5 font-mono text-[0.5625rem] font-bold uppercase tracking-[0.2em] text-foreground opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100`}>
-          {mascot.name} • {mascot.role}
+          {mascot.name} • {role}
         </span>
       </button>
     </div>
@@ -324,14 +328,14 @@ export function HeroMascots() {
         side="left"
         random={CLIENT_RANDOM[0] ?? 0}
         beat={0}
-        className="absolute -bottom-3 -left-4 z-20 lg:-left-8"
+        className="absolute -bottom-3 -start-4 z-20 lg:-start-8"
       />
       <MascotSlot
         mascots={RIGHT}
         side="right"
         random={CLIENT_RANDOM[1] ?? 0}
         beat={0.9}
-        className="absolute -bottom-3 -right-4 z-20"
+        className="absolute -bottom-3 -end-4 z-20"
       />
     </>
   );

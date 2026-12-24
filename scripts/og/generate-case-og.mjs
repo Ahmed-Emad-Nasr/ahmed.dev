@@ -5,7 +5,8 @@
  * verdict, severity, ATT&CK ids) into public/og/cases/<id>.jpg; the case
  * page uses it when the file exists. Also one card for each of /blog,
  * /teaching, /certificates, /gallery and /journey (the page's name and its real counts, from the
- * data files) into public/og/pages/<page>.jpg, used by lib/og.ts.
+ * data files) into public/og/pages/<page>.jpg, used by lib/og.ts — and the
+ * Arabic ones (AR_PAGES: /ar, /ar/blog …) into public/og/pages/ar-<page>.jpg.
  *
  *   npm run og:cases              only cards whose case changed (part of npm run prepare:assets)
  *   npm run og:cases -- --force   redraw every card
@@ -229,7 +230,7 @@ const PAGES = [
     title: "SOC Dojo.",
     line: "A SOC you can train in",
     sub: "Cyber Defense Academy · SentinelDesk",
-    chips: ["843 alerts", "SIEM · EDR · SOAR", "Works offline"],
+    chips: ["944 alerts", "SIEM · EDR · SOAR", "Works offline"],
     accent: "#0e7490", ink: "#38bdf8", glow: "rgba(56,189,248,.30)",
     photo: { file: "portrait-cutout.webp", width: 1000, left: 470, top: -6 },
   },
@@ -265,9 +266,53 @@ const PAGES = [
   },
 ];
 
+/* ─── The Arabic pages (/ar/…): the same card, mirrored, in Cairo ─── */
+const red = { accent: "#BC002D", ink: "#ff2d55", glow: "rgba(188,0,45,.35)" };
+const blue = { accent: "#0e7490", ink: "#38bdf8", glow: "rgba(56,189,248,.30)" };
+const gold = { accent: "#a16207", ink: "#facc15", glow: "rgba(250,204,21,.25)" };
+const students = TEACHING_STATS[0].value.replace(/\+$/, "");
+const AR_PAGES = [
+  {
+    id: "ar-home", badge: "أمن المعلومات", title: "البورتفوليو", line: "مسؤول أمن معلومات ومدرب",
+    sub: "GRC · SOC · DFIR · IAM",
+    chips: [`${caseEvidenceLibrary.length} قضية موثقة`, `${PROFESSIONAL_CERTIFICATION_COUNT} شهادات احترافية`, `أكثر من ${students} طالب`],
+    ...red, photo: { file: "portrait-cutout.webp", width: 1000, left: -200, top: -6 },
+  },
+  {
+    id: "ar-blog", badge: "المدونة · مكتبة القضايا", title: "القضايا", line: "تحقيقات أمن سيبراني مشروحة",
+    sub: "SOC · DFIR · تحليل البرمجيات الخبيثة",
+    chips: [`${caseEvidenceLibrary.length} قضية`, `${techniqueCount} أسلوب ATT&CK`, `${blogYoutubeVideos.length} فيديو`],
+    ...red, photo: { file: "portrait-sitting.webp", width: 1000, left: -200, top: -6 },
+  },
+  {
+    id: "ar-teaching", badge: "مدرب · AMIT · NTI", title: "التدريس", line: "مدرب أمن سيبراني",
+    sub: `دبلومة SOC والأمن السيبراني · ${DIPLOMA.hours} ساعة`,
+    chips: [`أكثر من ${students} طالب`, `${STUDENT_FEEDBACK.length} رأيًا مكتوبًا`],
+    ...blue, photo: { file: "portrait-grey.webp", width: 1000, left: -200, top: -6 },
+  },
+  {
+    id: "ar-training", badge: "تدريب · للشركات والجهات", title: "درّب فريقك", line: "أمن سيبراني لفريقك",
+    sub: "بالعربية أو الإنجليزية · حضوريًا أو أونلاين",
+    chips: [`دبلومة ${DIPLOMA.hours} ساعة`, `أكثر من ${students} طالب`],
+    ...gold, photo: { file: "portrait-formal.webp", width: 430, left: 80, top: 70, fadeSides: true },
+  },
+  {
+    id: "ar-certificates", badge: "الشهادات · الإثبات", title: "الشهادات", line: "كل وثيقة أصلية",
+    sub: "مع طريقة التحقق منها",
+    chips: [`${PROFESSIONAL_CERTIFICATION_COUNT} شهادات احترافية`, `${CERTIFICATES.length} وثيقة`],
+    ...gold, photo: { file: "portrait-formal.webp", width: 430, left: 80, top: 70, fadeSides: true },
+  },
+  {
+    id: "ar-journey", badge: "الطريق · المنصات · المضمار", title: "المسيرة", line: "ما وراء السيرة الذاتية",
+    sub: "عامًا بعد عام",
+    chips: [`${PATH.length} محطات`, `${PLATFORM_IDS.length} منصات تدريب`],
+    ...red, photo: { file: "portrait-grey.webp", width: 1000, left: -200, top: -6 },
+  },
+];
+
 const photo = (f) => `data:image/webp;base64,${readFileSync(join(ROOT, "scripts/og", f)).toString("base64")}`;
 /* The page word as large as it fits in the left half */
-const titleSize = (t) => (t.length <= 5 ? 128 : t.length <= 8 ? 100 : 88);
+const titleSize = (t) => (t.length <= 5 ? 128 : t.length <= 8 ? 100 : t.length <= 10 ? 88 : t.length <= 11 ? 76 : 60);
 
 const pageHtml = (p) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Dela;src:url(${font("dela-gothic-one.woff2")})}
@@ -312,6 +357,26 @@ h1{margin-top:4px;font-family:Dela;font-size:${titleSize(p.title)}px;line-height
 <div class="foot"><span class="mark">AE<i>.</i></span><span class="bar"></span><span>Information Security Officer</span></div>
 </body></html>`;
 
+/* The Arabic card: portrait on the left, words on the right. Arabic letters
+   join, so the title is solid (no outline) and nothing has letter-spacing. */
+const appFont = (f) => `data:font/woff2;base64,${readFileSync(join(ROOT, "app/fonts", f)).toString("base64")}`;
+const arabicHtml = (p) =>
+  pageHtml(p)
+    .replace("<html>", '<html lang="ar">')
+    .replace("</style>", `
+@font-face{font-family:Cairo;src:url(${appFont("cairo-arabic.woff2")});font-weight:200 1000;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Cairo;src:url(${appFont("cairo-latin.woff2")});font-weight:200 1000;unicode-range:U+0000-00FF,U+2000-206F}
+.halo{left:-20px}.sun{left:60px}.ring{left:25px}
+.fade{background:linear-gradient(270deg,#080808 0%,#080808 42%,rgba(8,8,8,.85) 51%,rgba(8,8,8,0) 62%)}
+.wrap{left:auto;right:72px;direction:rtl;text-align:right}
+.wrap *{font-family:Cairo!important;letter-spacing:0!important}
+.badge{font-size:19px}.kicker{font-size:44px;font-weight:900;margin-top:22px}
+h1{font-size:${p.title.length <= 7 ? 104 : 88}px;font-weight:900;line-height:1.2;color:${p.ink};-webkit-text-stroke:0;margin-top:0}
+.line{font-size:30px;margin-top:10px}.sub{font-size:21px;margin-top:4px}.chips span{font-size:20px}
+.foot{left:auto;right:72px;bottom:30px;flex-direction:row-reverse}
+</style>`)
+    .replace("Ahmed Emad Nasr</div>", "أحمد عماد نصر</div>");
+
 const out = join(ROOT, "public/og/cases");
 const pagesOut = join(ROOT, "public/og/pages");
 mkdirSync(pagesOut, { recursive: true });
@@ -329,8 +394,8 @@ for (const c of caseEvidenceLibrary) {
   next[c.id] = hash;
   if (force || manifest[c.id] !== hash || !existsSync(join(out, `${c.id}.jpg`))) todo.push({ path: join(out, `${c.id}.jpg`), doc });
 }
-for (const p of PAGES) {
-  const doc = pageHtml(p);
+for (const p of [...PAGES, ...AR_PAGES]) {
+  const doc = p.id.startsWith("ar-") ? arabicHtml(p) : pageHtml(p);
   const key = `page:${p.id}`;
   const hash = createHash("sha1").update(doc).digest("hex");
   next[key] = hash;

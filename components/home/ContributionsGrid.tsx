@@ -1,24 +1,26 @@
 "use client";
 
-import { CONTRIBUTIONS } from "@/data/contributions";
+import type { Contribution } from "@/data/types";
 import type { ContributionStats } from "@/lib/api/contributions";
 import { ContributionGraph } from "@/components/home/ContributionGraph";
 import { CountUp } from "@/components/ui/CountUp";
 import { ExternalLink } from "lucide-react";
 import FadeIn from "@/components/ui/FadeIn";
+import { useLang } from "@/lib/use-lang";
 
 /* Open-source contributions to other projects, plus the GitHub contribution
    graph
 
    ═══ components/home/ContributionsGrid.tsx — the CONTRIBUTIONS section (#contributions) ═══
    • The contribution cards (rule merged upstream, …) → CONTRIBUTIONS
-     in data/contributions.ts.
+     in data/contributions.ts, passed in as `items` by app/page.tsx.
    • The green-squares year graph → components/home/ContributionGraph.tsx; its
      data (`stats`) is read at build time by lib/api/contributions.ts in
      app/page.tsx (GitHub username = PROFILE.contact.github). */
-export default function ContributionsGrid({ stats }: { stats: ContributionStats }) {
+export default function ContributionsGrid({ items, stats }: { items: readonly Contribution[]; stats: ContributionStats }) {
+  const { tr } = useLang();
   return (
-    <section id="contributions" aria-label="Open-source contributions" className="relative py-16 md:py-20 px-6 md:px-20 bg-background overflow-hidden">
+    <section id="contributions" aria-label={tr("Open-source contributions", "المساهمات في المصدر المفتوح")} className="relative py-16 md:py-20 px-6 md:px-20 bg-background overflow-hidden">
       {/* 貢献 — contribution */}
       <div className="max-w-7xl mx-auto relative z-10">
         <FadeIn x={-32} y={0} duration={0.7}
@@ -26,22 +28,22 @@ export default function ContributionsGrid({ stats }: { stats: ContributionStats 
         >
           <div className="w-12 h-[2px] bg-primary" aria-hidden="true" />
           <h2 className="text-primary-ink text-[0.6875rem] font-mono font-bold tracking-[0.16em] uppercase">
-            Upstream // Contributed
+            {tr("Upstream // Contributed", "المصدر المفتوح // مساهماتي")}
           </h2>
           {stats.status === "ready" && (
-            <span className="ml-auto flex items-center gap-3 border border-foreground/10 bg-surface/60 px-4 py-2">
+            <span className="ms-auto flex items-center gap-3 border border-foreground/10 bg-surface/60 px-4 py-2">
               <span className="font-mono text-lg font-black text-accent tabular-nums">
                 <CountUp target={stats.total} />
               </span>
               <span className="font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/60">
-                commits // last year
+                {tr("commits // last year", "مساهمة // آخر سنة")}
               </span>
             </span>
           )}
         </FadeIn>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {CONTRIBUTIONS.map((c, idx) => (
+          {items.map((c, idx) => (
             <FadeIn as="a" y={24} duration={0.65} delay={idx * 0.08}
               key={c.name}
               href={c.link}

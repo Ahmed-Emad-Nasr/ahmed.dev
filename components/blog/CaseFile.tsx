@@ -33,9 +33,10 @@ import {
   AlertOctagon, Check, ClipboardCopy, Copy, FileText, Fingerprint, GitBranch, History,
   ListChecks, Paperclip, ShieldCheck, Users, BookOpen, Code2,
 } from "lucide-react";
-import { defang, normalizePublicHref } from "@/lib/shared";
+import { SEVERITY_AR, defang, normalizePublicHref } from "@/lib/shared";
 import type { CaseDetail, IocType } from "@/data/case-details";
 import FadeIn from "@/components/ui/FadeIn";
+import { useLang } from "@/lib/use-lang";
 
 /* ── Shared bits ─────────────────────────────────────────────────────── */
 
@@ -106,25 +107,30 @@ const IOC_LABEL: Record<IocType, string> = {
   ip: "IP", domain: "Domain", url: "URL", email: "E-mail", hash: "Hash", file: "File", registry: "Registry", account: "Account", other: "Artifact",
 };
 
+const IOC_LABEL_AR: Record<IocType, string> = {
+  ip: "IP", domain: "نطاق", url: "رابط", email: "بريد", hash: "بصمة", file: "ملف", registry: "Registry", account: "حساب", other: "أثر",
+};
+
 /* ATT&CK links: T1566.001 → /techniques/T1566/001/ */
 const attackUrl = (id: string) => `https://attack.mitre.org/techniques/${id.replace(".", "/")}/`;
 
 /* ── Verdict ─────────────────────────────────────────────────────────── */
 
 export function VerdictBar({ verdict, severity }: Pick<CaseDetail, "verdict" | "severity">) {
+  const { tr, ar, en } = useLang();
   if (!verdict) return null;
   return (
     <FadeIn y={16} duration={0.6}
       className="relative mb-10 flex flex-col sm:flex-row sm:items-center gap-4 border border-foreground/10 bg-surface/60 px-6 py-5 overflow-hidden"
     >
-      <div className="absolute inset-y-0 left-0 w-[3px] bg-primary" aria-hidden="true" />
+      <div className="absolute inset-y-0 start-0 w-[3px] bg-primary" aria-hidden="true" />
       <div className="flex items-center gap-3 shrink-0">
-        <span className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.35em] text-foreground/60">In one line</span>
+        <span className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.35em] text-foreground/60">{tr("In one line", "في سطر واحد")}</span>
       </div>
-      <p className="flex-1 text-base md:text-lg text-foreground font-light leading-snug">{verdict}</p>
+      <p className="flex-1 text-base md:text-lg text-foreground font-light leading-snug" {...en(verdict)}>{verdict}</p>
       {severity && (
         <span className={`self-start sm:self-auto inline-flex items-center gap-2 px-3 py-1.5 border font-mono text-[0.625rem] font-bold uppercase tracking-[0.25em] ${SEVERITY_TONE[severity]}`}>
-          <AlertOctagon size={12} aria-hidden="true" /> {severity}
+          <AlertOctagon size={12} aria-hidden="true" /> {ar ? SEVERITY_AR[severity] : severity}
         </span>
       )}
     </FadeIn>
@@ -134,12 +140,13 @@ export function VerdictBar({ verdict, severity }: Pick<CaseDetail, "verdict" | "
 /* ── Facts + chain ───────────────────────────────────────────────────── */
 
 function Facts({ facts }: { facts: NonNullable<CaseDetail["facts"]> }) {
+  const { en } = useLang();
   return (
     <dl className="border border-foreground/10 bg-surface/60 divide-y divide-foreground/5">
       {facts.map((f, i) => (
         <FadeIn x={-12} y={0} duration={0.5} delay={i * 0.05} key={f.label} className="grid grid-cols-[7.5rem_1fr] gap-4 px-5 py-3">
           <dt className="font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/60 pt-0.5">{f.label}</dt>
-          <dd className="text-sm text-foreground/85 [overflow-wrap:anywhere]">{f.value}</dd>
+          <dd className="text-sm text-foreground/85 [overflow-wrap:anywhere]" {...en(f.value)}>{f.value}</dd>
         </FadeIn>
       ))}
     </dl>
@@ -147,22 +154,23 @@ function Facts({ facts }: { facts: NonNullable<CaseDetail["facts"]> }) {
 }
 
 function Chain({ chain }: { chain: NonNullable<CaseDetail["chain"]> }) {
+  const { en } = useLang();
   const { ref, inView } = useInView<HTMLOListElement>();
   const step = 0.21; // seconds between nodes
   return (
-    <ol ref={ref} className="relative pl-8" data-inview={inView}>
+    <ol ref={ref} className="relative ps-8" data-inview={inView}>
       {/* the spine draws from top to bottom across the whole chain */}
       <span
-        className="absolute left-[11px] top-2 bottom-2 w-[2px] bg-gradient-to-b from-primary via-primary/70 to-accent origin-top scale-y-0 transition-transform ease-out data-[on=true]:scale-y-100"
+        className="absolute start-[11px] top-2 bottom-2 w-[2px] bg-gradient-to-b from-primary via-primary/70 to-accent origin-top scale-y-0 transition-transform ease-out data-[on=true]:scale-y-100"
         style={{ transitionDuration: `${chain.length * step}s` }}
         data-on={inView}
         aria-hidden="true"
       />
-      <span className="absolute left-[11px] top-2 bottom-2 w-[2px] bg-foreground/10" aria-hidden="true" />
+      <span className="absolute start-[11px] top-2 bottom-2 w-[2px] bg-foreground/10" aria-hidden="true" />
       {chain.map((c, i) => (
         <li key={i} className="relative pb-5 last:pb-0">
           <span
-            className="absolute -left-8 top-0.5 flex h-6 w-6 items-center justify-center border border-foreground/20 bg-background font-mono text-[0.5625rem] font-bold text-foreground/60 transition duration-300 data-[on=true]:border-primary data-[on=true]:text-primary-ink"
+            className="absolute -start-8 top-0.5 flex h-6 w-6 items-center justify-center border border-foreground/20 bg-background font-mono text-[0.5625rem] font-bold text-foreground/60 transition duration-300 data-[on=true]:border-primary data-[on=true]:text-primary-ink"
             style={{ transitionDelay: `${i * step}s` }}
             data-on={inView}
             aria-hidden="true"
@@ -174,7 +182,7 @@ function Chain({ chain }: { chain: NonNullable<CaseDetail["chain"]> }) {
             style={{ transitionDelay: `${i * step}s` }}
             data-on={inView}
           >
-            <span className="text-sm md:text-[0.95rem] text-foreground/85 leading-relaxed">{c.step}</span>
+            <span className="text-sm md:text-[0.95rem] text-foreground/85 leading-relaxed" {...en(c.step)}>{c.step}</span>
             {c.technique && (
               <a
                 href={attackUrl(c.technique)}
@@ -195,11 +203,12 @@ function Chain({ chain }: { chain: NonNullable<CaseDetail["chain"]> }) {
 /* ── Timeline ────────────────────────────────────────────────────────── */
 
 function Timeline({ timeline }: { timeline: NonNullable<CaseDetail["timeline"]> }) {
+  const { en } = useLang();
   const { ref, inView } = useInView<HTMLOListElement>();
   return (
-    <ol ref={ref} className="relative border-l border-foreground/10 ml-2">
+    <ol ref={ref} className="relative border-s border-foreground/10 ms-2">
       <span
-        className="absolute -left-px top-0 h-full w-[2px] bg-tertiary origin-top scale-y-0 transition-transform ease-out data-[on=true]:scale-y-100"
+        className="absolute -start-px top-0 h-full w-[2px] bg-tertiary origin-top scale-y-0 transition-transform ease-out data-[on=true]:scale-y-100"
         style={{ transitionDuration: `${Math.max(0.36, timeline.length * 0.18)}s` }}
         data-on={inView}
         aria-hidden="true"
@@ -207,13 +216,13 @@ function Timeline({ timeline }: { timeline: NonNullable<CaseDetail["timeline"]> 
       {timeline.map((t, i) => (
         <li
           key={i}
-          className="relative pl-7 pb-6 last:pb-0 opacity-70 translate-y-1.5 transition duration-300 data-[on=true]:opacity-100 data-[on=true]:translate-y-0"
+          className="relative ps-7 pb-6 last:pb-0 opacity-70 translate-y-1.5 transition duration-300 data-[on=true]:opacity-100 data-[on=true]:translate-y-0"
           style={{ transitionDelay: `${i * 0.18}s` }}
           data-on={inView}
         >
-          <span className="absolute -left-[6px] top-1.5 h-[11px] w-[11px] rotate-45 border border-tertiary bg-background" aria-hidden="true" />
-          <time className="block font-mono text-[0.6875rem] font-bold tracking-wider text-tertiary tabular-nums">{t.time}</time>
-          <p className="mt-1 text-sm text-foreground/80 leading-relaxed">{t.event}</p>
+          <span className="absolute -start-[6px] top-1.5 h-[11px] w-[11px] rotate-45 border border-tertiary bg-background" aria-hidden="true" />
+          <time className="block font-mono text-[0.6875rem] font-bold tracking-wider text-tertiary tabular-nums"><bdi>{t.time}</bdi></time>
+          <p className="mt-1 text-sm text-foreground/80 leading-relaxed" {...en(t.event)}>{t.event}</p>
         </li>
       ))}
     </ol>
@@ -223,6 +232,7 @@ function Timeline({ timeline }: { timeline: NonNullable<CaseDetail["timeline"]> 
 /* ── Indicators ──────────────────────────────────────────────────────── */
 
 function Iocs({ iocs }: { iocs: NonNullable<CaseDetail["iocs"]> }) {
+  const { tr, ar, en } = useLang();
   const { copied, copy } = useCopy();
   const shown = (t: IocType, v: string) => (NETWORK_IOC.has(t) ? defang(v) : v);
   const csv = ["type,value,note", ...iocs.map((i) => [IOC_LABEL[i.type], shown(i.type, i.value), i.note ?? ""].map((c) => `"${c.replace(/"/g, '""')}"`).join(","))].join("\n");
@@ -231,14 +241,14 @@ function Iocs({ iocs }: { iocs: NonNullable<CaseDetail["iocs"]> }) {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
         <p className="font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/60">
-          Network indicators are defanged · click a row to copy
+          {tr("Network indicators are defanged · click a row to copy", "عناوين الشبكة مكتوبة بصيغة آمنة · اضغط على أي سطر لنسخه")}
         </p>
         <button
           type="button"
           onClick={() => void copy("__all", csv)}
           className="inline-flex items-center gap-2 px-3 py-1.5 border border-foreground/10 font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-foreground/70 hover:border-accent/50 hover:text-accent transition-colors"
         >
-          {copied === "__all" ? <Check size={12} /> : <ClipboardCopy size={12} />} {copied === "__all" ? "Copied" : "Copy all as CSV"}
+          {copied === "__all" ? <Check size={12} /> : <ClipboardCopy size={12} />} {copied === "__all" ? tr("Copied", "تم النسخ") : tr("Copy all as CSV", "انسخ الكل بصيغة CSV")}
         </button>
       </div>
       <ul className="border border-foreground/10 divide-y divide-foreground/5 bg-surface/40">
@@ -250,15 +260,15 @@ function Iocs({ iocs }: { iocs: NonNullable<CaseDetail["iocs"]> }) {
               <button
                 type="button"
                 onClick={() => void copy(key, value)}
-                className="group w-full text-left grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[6rem_minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 px-4 py-3 hover:bg-foreground/[0.03] transition-colors"
+                className="group w-full text-start grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[6rem_minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 px-4 py-3 hover:bg-foreground/[0.03] transition-colors"
               >
-                <span className="sr-only">Copy </span>
-                <span className="col-start-1 font-mono text-[0.5625rem] font-bold uppercase tracking-[0.25em] text-foreground/60 pt-0.5">{IOC_LABEL[i.type]}</span>
+                <span className="sr-only">{tr("Copy", "انسخ")} </span>
+                <span className="col-start-1 font-mono text-[0.5625rem] font-bold uppercase tracking-[0.25em] text-foreground/60 pt-0.5">{ar ? IOC_LABEL_AR[i.type] : IOC_LABEL[i.type]}</span>
                 <span className="col-start-1 md:col-start-2 md:row-start-1 min-w-0">
                   {i.type === "hash" ? (
                     /* A hash stays on one line, in a smaller type: whole where
                        it fits, start…end on a phone (a tap copies all of it) */
-                    <span className="block font-mono text-[0.6875rem] text-primary-ink whitespace-nowrap" title={value}>
+                    <span dir="ltr" className="block font-mono text-[0.6875rem] text-primary-ink whitespace-nowrap rtl:text-end" title={value}>
                       <span className="hidden sm:inline">{value}</span>
                       <span className="sm:hidden" aria-hidden="true">
                         {value.length > 26 ? `${value.slice(0, 12)}…${value.slice(-10)}` : value}
@@ -266,16 +276,16 @@ function Iocs({ iocs }: { iocs: NonNullable<CaseDetail["iocs"]> }) {
                       <span className="sr-only sm:hidden">{value}</span>
                     </span>
                   ) : (
-                    <span className={`block font-mono text-xs [overflow-wrap:anywhere] ${NETWORK_IOC.has(i.type) ? "text-accent" : "text-tertiary"}`}>
+                    <span dir="ltr" className={`block font-mono text-xs [overflow-wrap:anywhere] rtl:text-end ${NETWORK_IOC.has(i.type) ? "text-accent" : "text-tertiary"}`}>
                       {value}
                     </span>
                   )}
-                  {i.note && <span className="block mt-1 text-xs text-foreground/60">{i.note}</span>}
+                  {i.note && <span className="block mt-1 text-xs text-foreground/60" {...en(i.note)}>{i.note}</span>}
                 </span>
                 {/* The copy button: on every screen, "Copied" after a tap */}
                 <span className="col-start-2 row-start-1 row-span-2 md:col-start-3 md:row-span-1 flex items-center gap-1.5 self-center font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-foreground/40 group-hover:text-foreground/80 transition-colors" aria-hidden="true">
                   {copied === key ? <Check size={13} className="text-accent" /> : <Copy size={13} />}
-                  <span className={copied === key ? "text-accent" : "hidden"}>Copied</span>
+                  <span className={copied === key ? "text-accent" : "hidden"}>{tr("Copied", "تم النسخ")}</span>
                 </span>
               </button>
             </li>
@@ -289,6 +299,7 @@ function Iocs({ iocs }: { iocs: NonNullable<CaseDetail["iocs"]> }) {
 /* ── Detection ───────────────────────────────────────────────────────── */
 
 function Detection({ items }: { items: NonNullable<CaseDetail["detection"]> }) {
+  const { tr } = useLang();
   const { copied, copy } = useCopy();
   return (
     <div className="grid gap-6">
@@ -308,13 +319,13 @@ function Detection({ items }: { items: NonNullable<CaseDetail["detection"]> }) {
               onClick={() => void copy(`${k}`, d.code)}
               className="inline-flex items-center gap-1.5 font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-white/50 hover:text-white transition-colors"
             >
-              {copied === `${k}` ? <Check size={12} /> : <Copy size={12} />} {copied === `${k}` ? "Copied" : d.lang}
+              {copied === `${k}` ? <Check size={12} /> : <Copy size={12} />} {copied === `${k}` ? tr("Copied", "تم النسخ") : d.lang}
             </button>
           </figcaption>
-          <pre className="overflow-x-auto p-4 text-[0.75rem] leading-relaxed text-white/85 font-mono" tabIndex={0} aria-label={`${d.title} — code`}>
+          <pre dir="ltr" className="overflow-x-auto p-4 text-[0.75rem] leading-relaxed text-white/85 font-mono" tabIndex={0} aria-label={tr(`${d.title} — code`, `${d.title} — الكود`)}>
             {d.code.split("\n").map((line, i) => (
               <span key={i} className="block">
-                <span className="inline-block w-8 select-none text-right pr-4 text-white/20" aria-hidden="true">{i + 1}</span>
+                <span className="inline-block w-8 select-none text-end pe-4 text-white/20" aria-hidden="true">{i + 1}</span>
                 {line}
               </span>
             ))}
@@ -330,6 +341,7 @@ function Detection({ items }: { items: NonNullable<CaseDetail["detection"]> }) {
 /* Same card style as the key facts. Each answer copies on click; the
    room's task name is shown once above its questions. */
 export function Answers({ answers }: { answers: NonNullable<CaseDetail["answers"]> }) {
+  const { tr, en } = useLang();
   const { copied, copy } = useCopy();
   return (
     <ol className="border border-foreground/10 bg-surface/60 divide-y divide-foreground/5">
@@ -343,14 +355,14 @@ export function Answers({ answers }: { answers: NonNullable<CaseDetail["answers"
               {String(i + 1).padStart(2, "0")}
             </span>
             <div className="min-w-0">
-              <p className="text-sm text-foreground/85 leading-relaxed">{item.q}</p>
+              <p className="text-sm text-foreground/85 leading-relaxed" {...en(item.q)}>{item.q}</p>
               <button
                 type="button"
                 onClick={() => void copy(`${i}`, item.a)}
-                className="group mt-1.5 inline-flex max-w-full items-start gap-2 text-left font-mono text-xs text-accent hover:text-foreground transition-colors"
+                className="group mt-1.5 inline-flex max-w-full items-start gap-2 text-start font-mono text-xs text-accent hover:text-foreground transition-colors"
               >
-                <span className="sr-only">Answer (click to copy): </span>
-                <span className="[overflow-wrap:anywhere]">{item.a}</span>
+                <span className="sr-only">{tr("Answer (click to copy):", "الإجابة (اضغط للنسخ):")} </span>
+                <span dir="auto" className="[overflow-wrap:anywhere]">{item.a}</span>
                 <span className="mt-0.5 shrink-0 text-foreground/30 group-hover:text-foreground/70" aria-hidden="true">
                   {copied === `${i}` ? <Check size={12} className="text-accent" /> : <Copy size={12} />}
                 </span>
@@ -366,6 +378,7 @@ export function Answers({ answers }: { answers: NonNullable<CaseDetail["answers"
 /* ── Report viewer ───────────────────────────────────────────────────── */
 
 function ReportViewer({ href, title }: { href: string; title: string }) {
+  const { tr } = useLang();
   const [open, setOpen] = useState(false);
   const src = normalizePublicHref(href);
   return (
@@ -377,14 +390,14 @@ function ReportViewer({ href, title }: { href: string; title: string }) {
           className="group relative w-full border border-dashed border-foreground/15 bg-surface/40 px-6 py-10 flex flex-col items-center gap-3 hover:border-primary/50 transition-colors"
         >
           <FileText size={28} className="text-primary-ink transition-transform duration-300 group-hover:-translate-y-[3.4px]" aria-hidden="true" />
-          <span className="font-mono text-[0.6875rem] font-bold uppercase tracking-[0.3em] text-foreground">Read the full report here</span>
-          <span className="text-xs text-foreground/60">Opens the technical PDF inside this page — nothing is downloaded</span>
+          <span className="font-mono text-[0.6875rem] font-bold uppercase tracking-[0.3em] text-foreground">{tr("Read the full report here", "اقرأ التقرير الكامل هنا")}</span>
+          <span className="text-xs text-foreground/60">{tr("Opens the technical PDF inside this page — nothing is downloaded", "يفتح ملف PDF التقني (بالإنجليزية) داخل الصفحة دون تحميل شيء")}</span>
         </button>
       ) : (
         <div className="border border-foreground/10 bg-surface">
-          <iframe src={`${src}#view=FitH`} title={`${title} — report`} className="w-full h-[80vh]" loading="lazy" />
+          <iframe src={`${src}#view=FitH`} title={tr(`${title} — report`, `${title} — التقرير`)} className="w-full h-[80vh]" loading="lazy" />
           <p className="px-4 py-2 font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-foreground/60">
-            Not showing? <a href={src} target="_blank" rel="noopener noreferrer" className="text-primary-ink underline underline-offset-4">Open the PDF in a new tab</a>
+            {tr("Not showing?", "لا يظهر؟")} <a href={src} target="_blank" rel="noopener noreferrer" className="text-primary-ink underline underline-offset-4">{tr("Open the PDF in a new tab", "افتح ملف PDF في تبويب جديد")}</a>
           </p>
         </div>
       )}
@@ -405,6 +418,7 @@ export const caseFileHas = (detail: CaseDetail | undefined, href?: string): Reco
 });
 
 export default function CaseFile({ detail, href, title, part }: { detail?: CaseDetail; href?: string; title: string; part: CaseFilePart }) {
+  const { tr, en } = useLang();
   /* ── What happened ── */
   if (part === "happened") {
     if (!detail) return null;
@@ -414,7 +428,7 @@ export default function CaseFile({ detail, href, title, part }: { detail?: CaseD
         {detail.team && (
           <FadeIn y={12} duration={0.5} className="flex items-start gap-3 border border-tertiary/30 bg-tertiary/5 px-5 py-4">
             <Users size={16} className="text-tertiary mt-0.5 shrink-0" aria-hidden="true" />
-            <p className="text-sm text-foreground/80"><span className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.25em] text-tertiary mr-2">Team project</span>{detail.team}</p>
+            <p className="text-sm text-foreground/80"><span className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.25em] text-tertiary me-2">{tr("Team project", "مشروع جماعي")}</span>{detail.team}</p>
           </FadeIn>
         )}
 
@@ -422,7 +436,7 @@ export default function CaseFile({ detail, href, title, part }: { detail?: CaseD
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10">
             {detail.facts?.length ? (
               <div>
-                <SectionTitle icon={<Fingerprint size={13} />} hint="Who and what was involved.">Key facts</SectionTitle>
+                <SectionTitle icon={<Fingerprint size={13} />} hint={tr("Who and what was involved.", "الأطراف والأنظمة المعنية.")}>{tr("Key facts", "الحقائق الأساسية")}</SectionTitle>
                 <Facts facts={detail.facts} />
               </div>
             ) : null}
@@ -430,9 +444,9 @@ export default function CaseFile({ detail, href, title, part }: { detail?: CaseD
               <div>
                 <SectionTitle
                   icon={<GitBranch size={13} />}
-                  hint="The attacker's moves, one after another. The T-codes link to MITRE ATT&CK, the public catalogue of attack techniques."
+                  hint={tr("The attacker's moves, one after another. The T-codes link to MITRE ATT&CK, the public catalogue of attack techniques.", "خطوات المهاجم واحدة بعد الأخرى. الرموز التي تبدأ بحرف T تفتح MITRE ATT&CK، الدليل العام لأساليب الهجوم.")}
                 >
-                  How the attack unfolded
+                  {tr("How the attack unfolded", "كيف سار الهجوم")}
                 </SectionTitle>
                 <Chain chain={detail.chain} />
               </div>
@@ -442,7 +456,7 @@ export default function CaseFile({ detail, href, title, part }: { detail?: CaseD
 
         {detail.timeline?.length ? (
           <div>
-            <SectionTitle icon={<History size={13} />} hint="The same events with their dates and times.">When it happened</SectionTitle>
+            <SectionTitle icon={<History size={13} />} hint={tr("The same events with their dates and times.", "الأحداث نفسها بتواريخها وأوقاتها.")}>{tr("When it happened", "متى حدث ذلك")}</SectionTitle>
             <Timeline timeline={detail.timeline} />
           </div>
         ) : null}
@@ -459,15 +473,15 @@ export default function CaseFile({ detail, href, title, part }: { detail?: CaseD
           <div>
             <SectionTitle
               icon={<ShieldCheck size={13} />}
-              hint="What was done — or should be done — to stop the damage and close the gap."
+              hint={tr("What was done — or should be done — to stop the damage and close the gap.", "ما تم فعله، أو ما يجب فعله، لإيقاف الضرر وسدّ الثغرة.")}
             >
-              Fixes and safeguards
+              {tr("Fixes and safeguards", "الإصلاحات ووسائل الحماية")}
             </SectionTitle>
             <ul className="grid sm:grid-cols-2 gap-3">
               {detail.response.map((r, i) => (
                 <FadeIn as="li" y={14} duration={0.5} delay={Math.min(i, 6) * 0.06} key={i} className="flex gap-3 border border-foreground/5 bg-surface/40 px-4 py-3">
                   <ListChecks size={14} className="text-accent shrink-0 mt-0.5" aria-hidden="true" />
-                  <span className="text-sm text-foreground/80 leading-relaxed">{r}</span>
+                  <span className="text-sm text-foreground/80 leading-relaxed" {...en(r)}>{r}</span>
                 </FadeIn>
               ))}
             </ul>
@@ -478,9 +492,9 @@ export default function CaseFile({ detail, href, title, part }: { detail?: CaseD
           <div>
             <SectionTitle
               icon={<Code2 size={13} />}
-              hint="Rules a monitoring system can run so the same behaviour raises an alarm next time. This part is technical — copy the code as it is."
+              hint={tr("Rules a monitoring system can run so the same behaviour raises an alarm next time. This part is technical — copy the code as it is.", "قواعد يشغّلها نظام المراقبة لينبّه إذا تكرر السلوك نفسه. هذا الجزء تقني، فانسخ الكود كما هو.")}
             >
-              Detection rules
+              {tr("Detection rules", "قواعد الكشف")}
             </SectionTitle>
             <Detection items={detail.detection} />
           </div>
@@ -488,8 +502,8 @@ export default function CaseFile({ detail, href, title, part }: { detail?: CaseD
 
         {detail.lessons && (
           <div>
-            <SectionTitle icon={<BookOpen size={13} />}>What I&apos;d do differently</SectionTitle>
-            <p className="text-base text-foreground/80 leading-relaxed border-l-2 border-accent pl-5">{detail.lessons}</p>
+            <SectionTitle icon={<BookOpen size={13} />}>{tr("What I'd do differently", "ما كنت سأفعله بشكل مختلف")}</SectionTitle>
+            <p className="text-base text-foreground/80 leading-relaxed border-s-2 border-accent ps-5" {...en(detail.lessons)}>{detail.lessons}</p>
           </div>
         )}
       </div>
@@ -503,9 +517,9 @@ export default function CaseFile({ detail, href, title, part }: { detail?: CaseD
         <div>
           <SectionTitle
             icon={<Fingerprint size={13} />}
-            hint="The traces the attacker left behind — addresses, files and fingerprints other defenders can search for (called indicators of compromise, or IOCs)."
+            hint={tr("The traces the attacker left behind — addresses, files and fingerprints other defenders can search for (called indicators of compromise, or IOCs).", "الآثار التي تركها المهاجم: عناوين وملفات وبصمات يستطيع المدافعون الآخرون البحث عنها (تسمى مؤشرات الاختراق IOCs).")}
           >
-            Traces left behind — {detail.iocs.length}
+            {tr("Traces left behind", "الآثار المتروكة")} — {detail.iocs.length}
           </SectionTitle>
           <Iocs iocs={detail.iocs} />
         </div>
@@ -513,7 +527,7 @@ export default function CaseFile({ detail, href, title, part }: { detail?: CaseD
 
       {detail?.attachments?.length ? (
         <div>
-          <SectionTitle icon={<Paperclip size={13} />} hint="Extra documents that belong to this case.">Supporting files</SectionTitle>
+          <SectionTitle icon={<Paperclip size={13} />} hint={tr("Extra documents that belong to this case.", "مستندات إضافية تخص هذه القضية.")}>{tr("Supporting files", "ملفات داعمة")}</SectionTitle>
           <ul className="flex flex-wrap gap-3">
             {detail.attachments.map((a) => (
               <li key={a.href}>
@@ -535,9 +549,9 @@ export default function CaseFile({ detail, href, title, part }: { detail?: CaseD
         <div>
           <SectionTitle
             icon={<FileText size={13} />}
-            hint="The original report, with every command, screenshot and finding."
+            hint={tr("The original report, with every command, screenshot and finding.", "التقرير الأصلي (بالإنجليزية) بكل الأوامر والصور والنتائج.")}
           >
-            The full technical report{detail?.pages ? ` — ${detail.pages} pages` : ""}
+            {tr("The full technical report", "التقرير التقني الكامل")}{detail?.pages ? tr(` — ${detail.pages} pages`, ` — ${detail.pages} صفحة`) : ""}
           </SectionTitle>
           <ReportViewer href={href} title={title} />
         </div>

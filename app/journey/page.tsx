@@ -32,6 +32,7 @@ import { pageShareImage } from "@/lib/og";
 import { pageMetadata } from "@/lib/page-meta";
 import { KEYWORDS, PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords, withAudience } from "@/lib/seo";
 import { JOURNEY_ID, JOURNEY_URL } from "@/lib/page-ids";
+import { getLang, getT } from "@/lib/lang-server";
 
 const count = (kind: JourneyKind) => JOURNEY_INDEX.filter((i) => i.kind === kind).length;
 
@@ -86,10 +87,11 @@ const PARTS: JourneyKind[] = ["path", "platform", "recommendation", "sport"];
 /* `async`: the TryHackMe numbers are read at build time (the saved snapshot
    in data/platforms.ts when the site can't be reached) */
 export default async function JourneyPage() {
+  const tr = getT();
   const thm = await getTryHackMeStats();
   return (
     <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
+      {getLang() === "en" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />}
       <PageEffects />
 
       <section id="journey" aria-labelledby="journey-title" className="relative px-6 md:px-20 pt-36 md:pt-44 pb-4 overflow-hidden">
@@ -98,32 +100,32 @@ export default async function JourneyPage() {
           <SectionHeader
             id="journey-title"
             as="h1"
-            eyebrow="Ahmed Emad Nasr // Beyond the CV"
+            eyebrow={tr("Ahmed Emad Nasr // Beyond the CV", "أحمد عماد نصر // ما وراء السيرة الذاتية")}
             japanese="旅路"
-            titleA="The"
-            titleB="Journey."
+            titleA={tr("The", "مسيرتي")}
+            titleB={tr("Journey.", "خطوة بخطوة.")}
             size="lg"
-            description="How the work came together year by year, where I train, what the people I worked with wrote, and the track. Every item opens its own page with the roles, certificates, photos and links behind it."
+            description={tr("How the work came together year by year, where I train, what the people I worked with wrote, and the track. Every item opens its own page with the roles, certificates, photos and links behind it.", "كيف تكوّن العمل سنة بعد سنة، وأين أتدرب، وماذا كتب من عملت معهم، ومضمار الجري. كل عنصر يفتح صفحته الخاصة بالوظائف والشهادات والصور والروابط.")}
             aside={
               <CounterChip
                 stats={[
-                  { value: String(count("path")).padStart(2, "0"), label: "Milestones" },
-                  { value: String(count("platform")).padStart(2, "0"), label: "Platforms" },
+                  { value: String(count("path")).padStart(2, "0"), label: tr("Milestones", "محطة") },
+                  { value: String(count("platform")).padStart(2, "0"), label: tr("Platforms", "منصات") },
                 ]}
               />
             }
           />
-          <nav aria-label="On this page" className="-mt-4 flex flex-wrap gap-x-8 gap-y-3">
+          <nav aria-label={tr("On this page", "في هذه الصفحة")} className="-mt-4 flex flex-wrap gap-x-8 gap-y-3">
             {PARTS.map((kind) => (
               <a
                 key={kind}
                 href={`#${JOURNEY_KINDS[kind].anchor}`}
                 className="group inline-flex items-center gap-2 font-mono text-[0.625rem] font-bold uppercase tracking-[0.25em] text-foreground/70 hover:text-primary-ink transition-colors"
               >
-                <span className="text-primary-ink" aria-hidden="true">
+                <span className="text-primary-ink rtl:-scale-x-100" aria-hidden="true">
                   →
                 </span>
-                {JOURNEY_KINDS[kind].label}
+                {tr(JOURNEY_KINDS[kind].label, JOURNEY_KINDS[kind].labelAr)}
                 <span className="text-foreground/60">· {count(kind)}</span>
               </a>
             ))}

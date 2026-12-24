@@ -30,7 +30,7 @@ import {
 } from "lucide-react";
 import { Github, Linkedin, Youtube, Instagram, Medium, Tiktok, XLogo } from "@/components/ui/BrandIcons";
 import { SPOKEN_LANGUAGES } from "@/data/contributions";
-import { PROFILE } from "@/data/profile";
+import { PROFILE, PROFILE_AR } from "@/data/profile";
 import { AUDIENCE_LABEL } from "@/lib/shared";
 import { useCopyLink } from "@/lib/use-copy-link";
 import FadeIn from "@/components/ui/FadeIn";
@@ -39,27 +39,30 @@ import Epigraph from "@/components/ui/Epigraph";
 import IconTile from "@/components/ui/IconTile";
 import { CONTACT_EPIGRAPH } from "@/data/epigraphs";
 import DonationsCard from "@/components/layout/DonationsCard";
+import { useLang } from "@/lib/use-lang";
+
+const LANGUAGES_AR: Record<string, string> = { AR: "العربية: اللغة الأم", EN: "الإنجليزية: مستوى مهني" };
 
 type Draft = { subject: string; body: string };
 
 const EMAIL = PROFILE.contact.email;
 
 /* The reasons, shown as chips (a radio group — the first one is the default) */
-const REASONS: { value: string; icon: LucideIcon }[] = [
-  { value: "Job opportunity", icon: BriefcaseBusiness },
-  { value: "GRC / security assessment", icon: ShieldCheck },
-  { value: "Training / course", icon: GraduationCap },
-  { value: "Collaboration", icon: Handshake },
-  { value: "Other", icon: Sparkles },
+const REASONS: { value: string; ar: string; icon: LucideIcon }[] = [
+  { value: "Job opportunity", ar: "فرصة عمل", icon: BriefcaseBusiness },
+  { value: "GRC / security assessment", ar: "GRC / تقييم أمني", icon: ShieldCheck },
+  { value: "Training / course", ar: "تدريب / دورة", icon: GraduationCap },
+  { value: "Collaboration", ar: "تعاون", icon: Handshake },
+  { value: "Other", ar: "أخرى", icon: Sparkles },
 ];
 
 /* Shared look of the text fields: a boxed, sharp-edged input that lights up red */
 const fieldBox =
-  "w-full bg-foreground/[0.03] border border-foreground/10 pl-12 pr-4 py-3.5 font-mono text-base text-foreground placeholder:text-foreground/60 transition-colors duration-300 hover:border-foreground/25 focus:outline-none focus:border-primary focus:bg-primary/[0.04]";
+  "w-full bg-foreground/[0.03] border border-foreground/10 ps-12 pe-4 py-3.5 font-mono text-base text-foreground placeholder:text-foreground/60 transition-colors duration-300 hover:border-foreground/25 focus:outline-none focus:border-primary focus:bg-primary/[0.04]";
 /* The small numbered label above each field */
 /* The icon inside a field: grey, and red while the field is focused (the wrapper is group/field) */
 const fieldIcon =
-  "pointer-events-none absolute left-4 top-[1.125rem] text-foreground/40 transition-colors duration-300 group-focus-within/field:text-primary-ink";
+  "pointer-events-none absolute start-4 top-[1.125rem] text-foreground/40 transition-colors duration-300 group-focus-within/field:text-primary-ink";
 const fieldLabel = "mb-2 flex items-center gap-2 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-foreground/60";
 
 /* Gmail's web composer, prefilled — for visitors with no mail app set up,
@@ -68,6 +71,7 @@ const gmailComposeUrl = ({ subject, body }: Draft) =>
   `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
 export default function ContactFooter() {
+  const { tr, ar } = useLang();
   const { state: emailCopy, copy: copyEmail } = useCopyLink();
   const { state: draftCopy, copy: copyDraft } = useCopyLink();
   /* The last message handed to the mail app — kept so the fallback panel
@@ -88,10 +92,10 @@ export default function ContactFooter() {
   const socialLinks = [
     /* brand: the border and a faint tint when you point at it */
     { name: "GitHub", icon: Github, href: `https://github.com/${PROFILE.contact.github}`, color: "text-primary-ink", brand: "var(--primary)" },
-    { name: "LinkedIn", icon: Linkedin, href: `${PROFILE.contact.linkedin}`, color: "text-[#0077b5]", brand: "#0077b5", count: `${AUDIENCE_LABEL.linkedinFollowers} followers` },
+    { name: "LinkedIn", icon: Linkedin, href: `${PROFILE.contact.linkedin}`, color: "text-[#0077b5]", brand: "#0077b5", count: tr(`${AUDIENCE_LABEL.linkedinFollowers} followers`, `${AUDIENCE_LABEL.linkedinFollowers} متابع`) },
     { name: "Wuzzuf", icon: BriefcaseBusiness, href: PROFILE.contact.wuzzuf, color: "text-[#0055d9]", brand: "#0055d9" },
     { name: "WhatsApp", icon: MessageCircle, href: `https://wa.me/${PROFILE.contact.whatsapp}`, color: "text-[#25d366]", brand: "#25d366" },
-    { name: "YouTube", icon: Youtube, href: PROFILE.contact.youtube, color: "text-[#ff0000]", brand: "#ff0000", count: `${AUDIENCE_LABEL.youtubeSubscribers} subscribers` },
+    { name: "YouTube", icon: Youtube, href: PROFILE.contact.youtube, color: "text-[#ff0000]", brand: "#ff0000", count: tr(`${AUDIENCE_LABEL.youtubeSubscribers} subscribers`, `${AUDIENCE_LABEL.youtubeSubscribers} مشترك`) },
     { name: "Instagram", icon: Instagram, href: PROFILE.contact.instagram, color: "text-[#e1306c]", brand: "#e1306c" },
     { name: "X", icon: XLogo, href: `${PROFILE.contact.x}`, color: "text-foreground", brand: "var(--foreground)" },
     { name: "TikTok", icon: Tiktok, href: PROFILE.contact.tiktok, color: "text-foreground", brand: "#25f4ee" },
@@ -99,7 +103,7 @@ export default function ContactFooter() {
   ];
 
   return (
-    <section aria-label="Contact" className="relative bg-background pt-24 md:pt-32 pb-12 px-6 md:px-20 overflow-hidden border-t border-foreground/5">
+    <section aria-label={tr("Contact", "التواصل")} className="relative bg-background pt-24 md:pt-32 pb-12 px-6 md:px-20 overflow-hidden border-t border-foreground/5">
       {/* Background Torii Silhouette */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[140vw] h-[70vh] opacity-[0.02] pointer-events-none select-none z-0" aria-hidden="true">
         <svg viewBox="0 0 100 100" className="w-full h-full fill-foreground">
@@ -116,20 +120,20 @@ export default function ContactFooter() {
               <div className="flex items-center gap-4 mb-6">
                 <div className="w-12 h-[2px] bg-primary" aria-hidden="true" />
                 <span className="text-primary-ink font-mono text-[0.6875rem] tracking-[0.16em] uppercase font-bold">
-                  The End of the Path
+                  {tr("The End of the Path", "نهاية الطريق")}
                 </span>
               </div>
 
               {/* Sized to its column: the fixed text-9xl ran past the half-width
                   column into the form on every desktop width */}
               <h2 className="neon-title font-display text-[clamp(2rem,10.5vw,5rem)] lg:text-[clamp(3rem,4.8vw,8rem)] font-black uppercase leading-[0.8] mb-12 tracking-tighter">
-                Forge <br /> <span className="text-primary italic">Together.</span>
+                {tr("Forge", "لنعمل")} <br /> <span className="text-primary italic">{tr("Together.", "معًا.")}</span>
               </h2>
               {/* Between the dates in data/status.ts the reply-time promise gives
                   way to the national-service note; it comes back by itself */}
               <p className="mb-8 max-w-xl text-base md:text-lg text-foreground/60 font-light leading-relaxed" suppressHydrationWarning>
-                Hiring for a security role, need a security review, or want training for your team?{" "}
-                {onService() ? SERVICE.contact : "Send me a message — I reply within a day or two. E-mail is the fastest way to reach me."}
+                {tr("Hiring for a security role, need a security review, or want training for your team?", "تبحث عن شخص لوظيفة أمنية، أو تحتاج إلى مراجعة أمنية، أو تدريب لفريقك؟")}{" "}
+                {onService() ? tr(SERVICE.contact, SERVICE.contactAr) : tr("Send me a message — I reply within a day or two. E-mail is the fastest way to reach me.", "أرسل لي رسالة وسأرد خلال يوم أو يومين. البريد الإلكتروني أسرع طريقة للوصول إليّ.")}
               </p>
 
               {/* Direct email: the one channel a recruiter usually wants,
@@ -137,19 +141,19 @@ export default function ContactFooter() {
               <div className="mb-6 flex flex-wrap items-stretch gap-3">
                 <a
                   href={`mailto:${EMAIL}`}
-                  className="group/row group flex min-w-0 items-center gap-3 py-2 pl-2 pr-5 border border-primary/30 bg-primary/[0.06] hover:border-primary transition-colors duration-300"
+                  className="group/row group flex min-w-0 items-center gap-3 py-2 ps-2 pe-5 border border-primary/30 bg-primary/[0.06] hover:border-primary transition-colors duration-300"
                 >
                   <IconTile icon={Mail} />
-                  <span className="truncate font-mono text-sm text-foreground">{EMAIL}</span>
+                  <span dir="ltr" className="truncate font-mono text-sm text-foreground">{EMAIL}</span>
                 </a>
                 <button
                   type="button"
                   onClick={() => void copyEmail(EMAIL)}
                   className="flex items-center gap-2 px-4 py-3 border border-foreground/10 bg-foreground/5 hover:border-primary/40 font-mono text-[0.625rem] font-bold uppercase tracking-[0.15em] text-foreground/80 transition-colors duration-300"
-                  aria-label={emailCopy === "done" ? "Email address copied" : "Copy email address"}
+                  aria-label={emailCopy === "done" ? tr("Email address copied", "تم نسخ البريد الإلكتروني") : tr("Copy email address", "انسخ البريد الإلكتروني")}
                 >
                   {emailCopy === "done" ? <Check size={14} className="text-tertiary" aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                  {emailCopy === "done" ? "Copied" : emailCopy === "error" ? "Copy failed" : "Copy"}
+                  {emailCopy === "done" ? tr("Copied", "تم النسخ") : emailCopy === "error" ? tr("Copy failed", "تعذّر النسخ") : tr("Copy", "انسخ")}
                 </button>
               </div>
 
@@ -195,7 +199,7 @@ export default function ContactFooter() {
                       </span>
                     )}
                     <span className="text-foreground/60">
-                      {l.code}  {l.level}
+                      {tr(`${l.code}  ${l.level}`, LANGUAGES_AR[l.code] ?? l.code)}
                     </span>
                   </span>
                 ))}
@@ -222,14 +226,14 @@ export default function ContactFooter() {
                 <div
                   key={stamp}
                   aria-hidden="true"
-                  className="ui-stamp-in pointer-events-none absolute right-6 top-6 z-20 border-2 border-primary px-4 py-2 font-mono text-[0.6875rem] font-black uppercase tracking-[0.35em] text-primary-ink bg-background/80"
+                  className="ui-stamp-in pointer-events-none absolute end-6 top-6 z-20 border-2 border-primary px-4 py-2 font-mono text-[0.6875rem] font-black uppercase tracking-[0.35em] text-primary-ink bg-background/80"
                 >
                   {stampText}
                 </div>
             )}
 
             {/* Background mail icon */}
-            <div className="absolute top-4 right-4 opacity-[0.04] group-hover:opacity-[0.08] transition-opacity pointer-events-none">
+            <div className="absolute top-4 end-4 opacity-[0.04] group-hover:opacity-[0.08] transition-opacity pointer-events-none">
               <Mail size={120} className="text-primary-ink" />
             </div>
 
@@ -240,14 +244,14 @@ export default function ContactFooter() {
                 <div className="flex items-center gap-3 mb-2">
                   <div className="w-6 h-[2px] bg-primary" aria-hidden="true" />
                   <span className="font-mono text-[0.6875rem] text-primary-ink tracking-[0.16em] uppercase font-bold">
-                    Send a message
+                    {tr("Send a message", "أرسل رسالة")}
                   </span>
                 </div>
                 <h3 className="font-display text-3xl font-black mb-3 uppercase tracking-tight text-foreground">
-                  Write to me
+                  {tr("Write to me", "راسلني")}
                 </h3>
                 <p className="font-mono text-[0.6875rem] text-foreground/60 tracking-wider">
-                  {PROFILE.availability} — training and collaborations welcome too.
+                  {tr(`${PROFILE.availability} — training and collaborations welcome too.`, `${PROFILE_AR.availability}. وأرحّب أيضًا بالتدريب والتعاون.`)}
                 </p>
               </div>
             </div>
@@ -291,7 +295,7 @@ export default function ContactFooter() {
                   if (!res.ok || !data.success) throw new Error(`HTTP ${res.status}`);
                   form.reset();
                   setStatus("sent");
-                  setStampText("Sent");
+                  setStampText(tr("Sent", "تم الإرسال"));
                   setStamp((n) => n + 1);
                   return;
                 } catch {
@@ -299,7 +303,7 @@ export default function ContactFooter() {
                   setStatus("idle");
                 }
                 setDraft({ subject, body: fullBody });
-                setStampText("Ready to send");
+                setStampText(tr("Ready to send", "جاهزة للإرسال"));
                 setStamp((n) => n + 1);
                 window.location.assign(`mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(fullBody)}`);
               }}
@@ -308,27 +312,27 @@ export default function ContactFooter() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label htmlFor="name" className={fieldLabel}>
-                    <span className="text-primary-ink">01</span> Name or company
+                    <span className="text-primary-ink">01</span> {tr("Name or company", "الاسم أو الشركة")}
                   </label>
                   <div className="group/field relative">
                     <User size={18} className={fieldIcon} aria-hidden="true" />
-                    <input id="name" type="text" name="name" required autoComplete="name" className={fieldBox} placeholder="Your name or company" />
+                    <input id="name" type="text" name="name" required autoComplete="name" className={fieldBox} placeholder={tr("Your name or company", "اسمك أو اسم شركتك")} />
                   </div>
                 </div>
                 <div>
                   <label htmlFor="email" className={fieldLabel}>
-                    <span className="text-primary-ink">02</span> Email
+                    <span className="text-primary-ink">02</span> {tr("Email", "البريد الإلكتروني")}
                   </label>
                   <div className="group/field relative">
                     <Mail size={18} className={fieldIcon} aria-hidden="true" />
-                    <input id="email" type="email" name="email" required autoComplete="email" className={fieldBox} placeholder="you@example.com" />
+                    <input id="email" type="email" name="email" required autoComplete="email" className={`${fieldBox} rtl:ps-4 rtl:pe-12 rtl:text-end`} dir={tr(undefined, "ltr")} placeholder="you@example.com" />
                   </div>
                 </div>
               </div>
 
               <fieldset>
                 <legend className={fieldLabel}>
-                  <span className="text-primary-ink">03</span> Reason
+                  <span className="text-primary-ink">03</span> {tr("Reason", "السبب")}
                 </legend>
                 <div className="flex flex-wrap gap-2">
                   {REASONS.map((r, i) => (
@@ -336,7 +340,7 @@ export default function ContactFooter() {
                       <input type="radio" name="type" value={r.value} defaultChecked={i === 0} className="peer sr-only" />
                       <span className="inline-flex items-center gap-2 px-3.5 py-2.5 border border-foreground/10 bg-foreground/[0.03] font-mono text-[0.625rem] font-bold uppercase tracking-[0.15em] text-foreground/70 transition-colors duration-300 hover:border-primary/40 peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-foreground peer-checked:[&_svg]:text-primary-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
                         <r.icon size={14} className="shrink-0" aria-hidden="true" />
-                        {r.value}
+                        {tr(r.value, r.ar)}
                       </span>
                     </label>
                   ))}
@@ -345,7 +349,7 @@ export default function ContactFooter() {
 
               <div>
                 <label htmlFor="message" className={fieldLabel}>
-                  <span className="text-primary-ink">04</span> Details
+                  <span className="text-primary-ink">04</span> {tr("Details", "التفاصيل")}
                 </label>
                 <div className="group/field relative">
                   <MessageSquareText size={18} className={fieldIcon} aria-hidden="true" />
@@ -355,7 +359,7 @@ export default function ContactFooter() {
                     required
                     rows={5}
                     className={`${fieldBox} resize-y min-h-32`}
-                    placeholder="What do you need? The role or the project, the timeline, any links"
+                    placeholder={tr("What do you need? The role or the project, the timeline, any links", "ماذا تحتاج؟ الوظيفة أو المشروع، والموعد، وأي روابط")}
                   />
                 </div>
               </div>
@@ -367,7 +371,7 @@ export default function ContactFooter() {
                 className="group/send btn-sheen relative overflow-hidden mt-2 w-full py-5 bg-primary text-white font-mono font-black uppercase tracking-[0.3em] text-sm hover:bg-foreground hover:text-background transition duration-300 disabled:opacity-70 disabled:cursor-wait"
               >
                 <span className="relative flex items-center justify-center gap-3">
-                  {status === "sending" ? "SENDING…" : "DISPATCH MESSAGE"}
+                  {status === "sending" ? tr("SENDING…", "جارٍ الإرسال…") : tr("DISPATCH MESSAGE", "أرسل الرسالة")}
                   {status !== "sending" && (
                     <Send size={16} aria-hidden="true" className="transition-transform duration-300 group-hover/send:translate-x-1 group-hover/send:-translate-y-0.5" />
                   )}
@@ -378,13 +382,13 @@ export default function ContactFooter() {
               {status === "sent" && (
                   <div
                     role="status"
-                    className="ui-drop-in border-l-2 border-tertiary bg-foreground/[0.03] px-5 py-4"
+                    className="ui-drop-in border-s-2 border-tertiary bg-foreground/[0.03] px-5 py-4"
                   >
                     <p className="flex items-start gap-2 font-mono text-[0.6875rem] leading-relaxed text-foreground/80" suppressHydrationWarning>
                       <Check size={14} className="mt-0.5 shrink-0 text-tertiary" aria-hidden="true" />
                       <span>
-                        Sent — your message is in my inbox.{" "}
-                        {onService() ? "I'm on national service until late 2027, so my reply may take a while — but it will come." : "I'll get back to you soon."}
+                        {tr("Sent — your message is in my inbox.", "تم الإرسال، ورسالتك وصلت إلى بريدي.")}{" "}
+                        {onService() ? tr("I'm on national service until late 2027, so my reply may take a while — but it will come.", "أنا في الخدمة الوطنية حتى أواخر 2027، لذلك قد يتأخر ردي، لكنه سيصل.") : tr("I'll get back to you soon.", "سأرد عليك قريبًا.")}
                       </span>
                     </p>
                   </div>
@@ -397,10 +401,10 @@ export default function ContactFooter() {
               {draft && (
                   <div
                     role="status"
-                    className="ui-drop-in border-l-2 border-primary bg-foreground/[0.03] px-5 py-4"
+                    className="ui-drop-in border-s-2 border-primary bg-foreground/[0.03] px-5 py-4"
                   >
                     <p className="font-mono text-[0.6875rem] leading-relaxed text-foreground/70">
-                      It could not be sent from here, so your e-mail app should now be open with the message ready to send. Nothing opened? Use one of these instead:
+                      {tr("It could not be sent from here, so your e-mail app should now be open with the message ready to send. Nothing opened? Use one of these instead:", "تعذّر الإرسال من هنا، لذلك يُفترض أن تطبيق البريد لديك فُتح والرسالة جاهزة فيه. لم يُفتح شيء؟ استخدم إحدى هاتين الطريقتين:")}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-3">
                       <a
@@ -409,7 +413,7 @@ export default function ContactFooter() {
                         rel="noopener noreferrer"
                         className="flex items-center gap-2 px-4 py-2.5 bg-primary text-white font-mono text-[0.625rem] font-bold uppercase tracking-[0.15em] hover:bg-foreground hover:text-background transition-colors duration-300"
                       >
-                        Open in Gmail <ArrowUpRight size={12} aria-hidden="true" />
+                        {tr("Open in Gmail", "افتح في Gmail")} <ArrowUpRight size={12} aria-hidden="true" />
                       </a>
                       <button
                         type="button"
@@ -417,7 +421,7 @@ export default function ContactFooter() {
                         className="flex items-center gap-2 px-4 py-2.5 border border-foreground/15 font-mono text-[0.625rem] font-bold uppercase tracking-[0.15em] text-foreground/80 hover:border-primary/40 transition-colors duration-300"
                       >
                         {draftCopy === "done" ? <Check size={12} className="text-tertiary" aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
-                        {draftCopy === "done" ? "Copied" : "Copy message"}
+                        {draftCopy === "done" ? tr("Copied", "تم النسخ") : tr("Copy message", "انسخ الرسالة")}
                       </button>
                     </div>
                   </div>
@@ -430,7 +434,7 @@ export default function ContactFooter() {
 
         {/* Donations: full width, under both columns — only drawn when
             data/donations.ts lists a method */}
-        <DonationsCard />
+        <DonationsCard lang={ar ? "ar" : "en"} />
       </div>
     </section>
   );

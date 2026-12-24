@@ -12,19 +12,21 @@
  */
 
 import FadeIn from "@/components/ui/FadeIn";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import type { CaseNumber } from "@/lib/case-numbers";
 import { CountUpText } from "@/components/ui/CountUp";
+import { useLang } from "@/lib/use-lang";
 
 const TILE = "flex h-full flex-col-reverse justify-end gap-2 bg-surface/60 px-5 py-5";
 
 export default function CaseNumbers({ numbers, prevented }: { numbers: readonly CaseNumber[]; prevented?: string }) {
+  const { tr } = useLang();
   /* One lonely figure is not a summary */
   if (numbers.length < 2 && !prevented) return null;
   return (
     <FadeIn y={16} duration={0.6} className="mb-10">
       <p className="mb-3 font-mono text-[0.625rem] font-bold uppercase tracking-[0.35em] text-foreground/60">
-        By the numbers
+        {tr("By the numbers", "القضية بالأرقام")}
       </p>
       {numbers.length >= 2 && (
         /* gap-px over a tinted background = hairlines between the tiles */
@@ -35,7 +37,7 @@ export default function CaseNumbers({ numbers, prevented }: { numbers: readonly 
             <div key={n.label} className={`${TILE} ${n.href ? "relative transition-colors hover:bg-surface focus-within:bg-surface" : ""}`}>
               <dt className="text-sm leading-snug text-foreground/75">
                 {n.href ? (
-                  <Link prefetch={false} href={n.href} className="after:absolute after:inset-0">
+                  <Link href={n.href} className="after:absolute after:inset-0">
                     {n.label}
                   </Link>
                 ) : (
@@ -53,7 +55,7 @@ export default function CaseNumbers({ numbers, prevented }: { numbers: readonly 
       )}
       {prevented && (
         <p className="mt-px border border-foreground/10 bg-surface/60 px-5 py-4 text-sm leading-relaxed text-foreground/85">
-          <span className="mr-3 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink">Prevented</span>
+          <span className="me-3 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink">{tr("Prevented", "ما تم منعه")}</span>
           {prevented}
         </p>
       )}

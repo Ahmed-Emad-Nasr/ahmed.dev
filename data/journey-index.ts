@@ -22,11 +22,11 @@ import { RECOMMENDATIONS } from "@/data/testimonials";
 export type JourneyKind = "path" | "platform" | "recommendation" | "sport";
 
 /** What each kind is called on the page, its section's #anchor and kanji */
-export const JOURNEY_KINDS: Record<JourneyKind, { label: string; anchor: string; japanese: string; noun: string }> = {
-  path: { label: "The Path", anchor: "path", japanese: "道程", noun: "Milestone" },
-  platform: { label: "Proving Grounds", anchor: "platforms", japanese: "修練", noun: "Training platform" },
-  recommendation: { label: "In Their Words", anchor: "testimonials", japanese: "推薦", noun: "Recommendation" },
-  sport: { label: "Off the Clock", anchor: "athlete", japanese: "競技", noun: "Sport" },
+export const JOURNEY_KINDS: Record<JourneyKind, { label: string; labelAr: string; anchor: string; japanese: string; noun: string; nounAr: string }> = {
+  path: { label: "The Path", labelAr: "الطريق", anchor: "path", japanese: "道程", noun: "Milestone", nounAr: "محطة" },
+  platform: { label: "Proving Grounds", labelAr: "ساحات التدريب", anchor: "platforms", japanese: "修練", noun: "Training platform", nounAr: "منصة تدريب" },
+  recommendation: { label: "In Their Words", labelAr: "بكلماتهم", anchor: "testimonials", japanese: "推薦", noun: "Recommendation", nounAr: "توصية" },
+  sport: { label: "Off the Clock", labelAr: "خارج العمل", anchor: "athlete", japanese: "競技", noun: "Sport", nounAr: "رياضة" },
 };
 
 /** "Huawei & IEEE" → "huawei-ieee" */

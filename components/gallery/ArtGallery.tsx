@@ -16,7 +16,8 @@
  *
  * WHERE THE CONTENT COMES FROM
  *   data/gallery-photos.ts  → every photo, its slug (= file name and #anchor)
- *                             and its details
+ *                             and its details; the page passes them in as
+ *                             `items`, in its own language
  *   data/gallery-copy.ts    → the words of the page (English / Arabic)
  *   public/Assets/gallery/<slug>.webp (+ -thumb.webp from npm run thumbs)
  *
@@ -27,18 +28,11 @@
  */
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays, ChevronDown, MapPin, Maximize2, Megaphone } from "lucide-react";
-import {
-  GALLERY_PHOTOS,
-  formatPhotoDate,
-  photoCategoryCount,
-  photoImagePath,
-  photoThumbPath,
-  type PhotoCategory,
-} from "@/data/gallery-photos";
+import type { GalleryPhoto, PhotoCategory } from "@/data/gallery-photos";
 import { markLoaded, normalizePublicHref } from "@/lib/shared";
 import { CardEffects, TiltCard } from "@/components/ui/Motion";
 import { filterTab } from "@/components/ui/kit";
@@ -58,19 +52,6 @@ const PAGE = 12;
 /* The filter buttons, in order (labels: data/gallery-copy.ts) */
 const FILTERS: (PhotoCategory | "all")[] = ["all", "athletics", "teaching", "community", "internship", "university"];
 
-const OFFICIAL_POSTS = GALLERY_PHOTOS.filter((p) => p.source).length;
-
-const SLIDES = GALLERY_PHOTOS.map((p) => ({
-  src: normalizePublicHref(photoImagePath(p.slug)),
-  title: p.title,
-  description: [
-    [formatPhotoDate(p.date), p.place].filter(Boolean).join(" · "),
-    p.description,
-    p.source,
-  ]
-    .filter(Boolean)
-    .join("\n"),
-}));
 
 /* ?cert=N (old links to a certificate scan) → that certificate's own page.
    Its own tiny component: useSearchParams renders up to the nearest
@@ -84,7 +65,12 @@ function LegacyCertParam({ legacy }: { legacy: Readonly<Record<number, string>> 
   return null;
 }
 
+/** One photo as the page passes it (lib/gallery-ld.ts → galleryItems) */
+export type GalleryItem = GalleryPhoto & { image: string; thumb: string; when?: string };
+
 type Props = {
+  /** Every photo, its words in the page's language */
+  items: readonly GalleryItem[];
   copy?: GalleryCopy;
   /** Thumbnail sizes by slug (read from the files by the page) — the grid reserves the right space */
   sizes?: Readonly<Record<string, { width: number; height: number }>>;
@@ -97,6 +83,7 @@ type Props = {
 };
 
 export default function ArtGallery({
+  items,
   copy = GALLERY_EN,
   sizes = {},
   legacyCerts = {},
@@ -108,16 +95,23 @@ export default function ArtGallery({
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
 
-  const filtered = useMemo(
-    () => (filter === "all" ? GALLERY_PHOTOS : GALLERY_PHOTOS.filter((p) => p.category === filter)),
-    [filter],
+  const filtered = useMemo(() => (filter === "all" ? items : items.filter((p) => p.category === filter)), [items, filter]);
+  const officialPosts = items.filter((p) => p.source).length;
+  const slides = useMemo(
+    () =>
+      items.map((p) => ({
+        src: normalizePublicHref(p.image),
+        title: p.title,
+        description: [[p.when, p.place].filter(Boolean).join(" · "), p.description, p.source].filter(Boolean).join("\n"),
+      })),
+    [items],
   );
   const shown = filtered.slice(0, visible);
 
   /* /gallery#<slug>: make sure that photo is on screen, then scroll to it */
   useEffect(() => {
     const slug = decodeURIComponent(window.location.hash.slice(1));
-    const at = GALLERY_PHOTOS.findIndex((p) => p.slug === slug);
+    const at = items.findIndex((p) => p.slug === slug);
     if (at < 0) return;
     /* The filter starts at "all": show enough photos to include it, then scroll */
     const frame = requestAnimationFrame(() => {
@@ -125,7 +119,7 @@ export default function ArtGallery({
       requestAnimationFrame(() => document.getElementById(slug)?.scrollIntoView({ block: "start" }));
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [items]);
 
   const choose = useCallback((id: PhotoCategory | "all") => {
     setFilter(id);
@@ -133,12 +127,12 @@ export default function ArtGallery({
   }, []);
 
   const openPhoto = (slug: string) => {
-    setIndex(Math.max(0, GALLERY_PHOTOS.findIndex((p) => p.slug === slug)));
+    setIndex(Math.max(0, items.findIndex((p) => p.slug === slug)));
     void Lightbox.preload().then(() => setOpen(true));
   };
 
   const fill = (text: string) =>
-    text.replace("{photos}", String(GALLERY_PHOTOS.length)).replace("{certs}", String(certificateCount ?? ""));
+    text.replace("{photos}", String(items.length)).replace("{certs}", String(certificateCount ?? ""));
 
   return (
     <section
@@ -164,8 +158,8 @@ export default function ArtGallery({
             <CounterChip
               tone="accent"
               stats={[
-                { value: String(GALLERY_PHOTOS.length).padStart(2, "0"), label: copy.statPhotos },
-                { value: String(OFFICIAL_POSTS).padStart(2, "0"), label: copy.statRaces },
+                { value: String(items.length).padStart(2, "0"), label: copy.statPhotos },
+                { value: String(officialPosts).padStart(2, "0"), label: copy.statRaces },
               ]}
             />
           }
@@ -174,7 +168,7 @@ export default function ArtGallery({
         {certificateCount !== undefined && (
           <p className="-mt-4 mb-10 text-sm text-foreground/65">
             {copy.certsBefore}{" "}
-            <Link prefetch={false} href={certificatesHref} className="font-semibold text-primary-ink underline underline-offset-4 hover:text-foreground">
+            <Link href={certificatesHref} className="font-semibold text-primary-ink underline underline-offset-4 hover:text-foreground">
               {fill(copy.certsLink)}
             </Link>{" "}
             {copy.certsAfter}
@@ -194,7 +188,7 @@ export default function ArtGallery({
             >
               {copy.filters[id]}{" "}
               <span className="ms-1.5 font-mono text-[0.625rem] tabular-nums">
-                ({id === "all" ? GALLERY_PHOTOS.length : photoCategoryCount(id)})
+                ({id === "all" ? items.length : items.filter((p) => p.category === id).length})
               </span>
             </button>
           ))}
@@ -205,7 +199,7 @@ export default function ArtGallery({
         <ul key={filter} id="photo-grid" className="columns-1 md:columns-2 xl:columns-3 gap-6 [&>li]:mb-6">
           {shown.map((p, idx) => {
             const size = sizes[p.slug];
-            const when = formatPhotoDate(p.date);
+            const when = p.when;
             return (
               <FadeIn as="li" y={16} duration={0.6} delay={(idx % 6) * 0.06} key={p.slug} id={p.slug} className="break-inside-avoid scroll-mt-28">
                 <TiltCard max={3} className="spotlight group relative overflow-hidden bg-surface/60 border border-foreground/5 hover:border-primary/40 transition-colors duration-300">
@@ -218,7 +212,7 @@ export default function ArtGallery({
                       className="group/shot relative block w-full overflow-hidden cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-[-4px]"
                     >
                       <Image
-                        src={normalizePublicHref(photoThumbPath(p.slug))}
+                        src={normalizePublicHref(p.thumb)}
                         alt={`${p.title}. ${p.description}`}
                         width={size?.width ?? 640}
                         height={size?.height ?? 640}
@@ -295,7 +289,7 @@ export default function ArtGallery({
 
       {open && (
         <Suspense fallback={null}>
-          <Lightbox close={() => setOpen(false)} index={index} slides={SLIDES} />
+          <Lightbox close={() => setOpen(false)} index={index} slides={slides} />
         </Suspense>
       )}
     </section>

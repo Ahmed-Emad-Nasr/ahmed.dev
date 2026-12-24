@@ -14,6 +14,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import ExperienceReveal from "@/components/home/ExperienceReveal";
 import ShowMore from "@/components/ui/ShowMore";
 import { sizeFor } from "@/lib/shared";
+import { getT, localized } from "@/lib/lang-server";
 
 /*
  * ═══ components/home/ExperienceTimeline.tsx — the EXPERIENCE section (#experience) ═══
@@ -35,24 +36,25 @@ import { sizeFor } from "@/lib/shared";
  * Cards slide in from alternating sides (GSAP + IntersectionObserver, ExperienceReveal.tsx).
  */
 export default function ExperienceTimeline() {
+  const tr = getT();
   return (
     <section className="relative py-24 md:py-32 px-6 md:px-20 bg-background overflow-hidden">
 
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader
-          eyebrow="Professional Path"
-          titleA="Professional"
-          titleB="Experience."
+          eyebrow={tr("Professional Path", "المسار المهني")}
+          titleA={tr("Professional", "الخبرات")}
+          titleB={tr("Experience.", "العملية.")}
           size="lg"
-          subLabel="Service Record // Maintenance Log"
-          description="A record of the roles, responsibilities and measurable work behind the security practice."
+          subLabel={tr("Service Record // Maintenance Log", "سجل الخدمة // سجل العمل")}
+          description={tr("A record of the roles, responsibilities and measurable work behind the security practice.", "سجل بالوظائف والمسؤوليات والعمل القابل للقياس.")}
         />
 
         {/* ─── Experience Cards ─── */}
         {/* The first three roles, then "Show more" (components/ui/ShowMore.tsx) */}
         <ExperienceReveal>
-          <ShowMore first={3} label="Show more experience" className="flex flex-col gap-14 md:gap-20">
-          {PORTFOLIO_DATA.experience.map((item, idx) => (
+          <ShowMore first={3} label={tr("Show more experience", "عرض خبرات أكثر")} className="flex flex-col gap-14 md:gap-20">
+          {localized(PORTFOLIO_DATA.experience).map((item, idx) => (
             <div
               key={idx}
               className="exp-item group relative grid grid-cols-1 lg:grid-cols-[1fr_1.7fr] gap-10 lg:gap-16 items-start"
@@ -74,7 +76,7 @@ export default function ExperienceTimeline() {
 
                 {/* Company logo (data/logos.ts: a brand mark, your own image
                     file, or the organisation's initials) */}
-                <OrgLogo name={item.company} className="group-hover:border-primary" />
+                <OrgLogo name={PORTFOLIO_DATA.experience[idx]!.company} className="group-hover:border-primary" />
 
                 {/* Company Name (a role added from the CV may have no website yet) */}
                 {item.link ? (
@@ -107,11 +109,11 @@ export default function ExperienceTimeline() {
               <TiltCard className="spotlight relative bg-surface/60 border border-foreground/5 group-hover:border-primary/20 transition duration-300 overflow-hidden">
                 <CardEffects index={idx + 1} />
                 {/* Red left accent border */}
-                <div className="absolute top-0 left-0 w-[3px] h-full bg-primary" />
+                <div className="absolute top-0 start-0 w-[3px] h-full bg-primary" />
 
                 {/* Large Index Number */}
                 <div
-                  className="absolute top-6 right-6 font-mono text-7xl md:text-8xl font-black text-foreground/[0.04] leading-none select-none group-hover:text-primary/10 transition-colors duration-300"
+                  className="absolute top-6 end-6 font-mono text-7xl md:text-8xl font-black text-foreground/[0.04] leading-none select-none group-hover:text-primary/10 transition-colors duration-300"
                   aria-hidden="true"
                   data-deco={`0${idx + 1}`}
                 />
@@ -121,7 +123,7 @@ export default function ExperienceTimeline() {
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-accent" />
                     <span className="font-mono text-[0.5625rem] text-foreground/60 tracking-[0.3em] uppercase">
-                      Record #{String(idx + 1).padStart(2, "0")}
+                      {tr("Record #", "سجل #")}{String(idx + 1).padStart(2, "0")}
                     </span>
                   </div>
                   <span className="font-mono text-[0.5625rem] text-foreground/60 tracking-wider uppercase">
@@ -131,7 +133,7 @@ export default function ExperienceTimeline() {
 
                 {/* Description */}
                 <div className="relative z-10 px-6 md:px-12 py-6 md:py-8">
-                  <p className="text-base md:text-lg font-light text-foreground/80 leading-relaxed border-l-2 border-foreground/10 pl-5 italic">
+                  <p className="text-base md:text-lg font-light text-foreground/80 leading-relaxed border-s-2 border-foreground/10 ps-5 italic">
                     {item.description}
                   </p>
                 </div>
@@ -162,7 +164,7 @@ export default function ExperienceTimeline() {
                       </div>
                       {/* Horizontal rule between details */}
                       {i < item.details.length - 1 && (
-                        <div className="h-[1px] bg-foreground/[0.03] ml-10" />
+                        <div className="h-[1px] bg-foreground/[0.03] ms-10" />
                       )}
                     </div>
                   ))}
@@ -205,8 +207,7 @@ export default function ExperienceTimeline() {
                 {/* Panel Footer */}
                 <div className="px-6 md:px-12 py-4 border-t border-foreground/5 flex items-center justify-between">
                   <span className="font-mono text-[0.5625rem] text-foreground/65 tracking-[0.2em] uppercase">
-                    {item.details.length}{" "}
-                    {item.details.length === 1 ? "entry" : "entries"} logged
+                    {tr(`${item.details.length} ${item.details.length === 1 ? "entry" : "entries"} logged`, `عدد البنود: ${item.details.length}`)}
                   </span>
                   <div className="flex items-center gap-2">
                     <div className="w-1 h-1 bg-primary/40" />

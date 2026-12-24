@@ -8,36 +8,36 @@
  * language they were written in.
  *
  * The two pages point at each other (hreflang alternates below and in
- * app/teaching/page.tsx, and the language link at the top of each), so
+ * app/teaching/page.tsx, and the عربي / EN switch in the navbar), so
  * Google shows each language to its own searchers instead of treating them
- * as duplicates. The navbar and the footer stay in English.
+ * as duplicates.
  */
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import { languagesOf } from "@/lib/i18n";
 import PageShell from "@/components/layout/PageShell";
 import PageEffects from "@/lib/perf/PageEffects";
 import { StudentFeedback, TeachingSection } from "@/components/home/teaching-dynamic";
 import { TEACHING_AR, TEACHING_AR_PAGE } from "@/data/teaching-ar";
 import { absoluteUrl } from "@/lib/site";
-import { pageShareImage } from "@/lib/og";
+import { arabicShareImage } from "@/lib/og";
 import { KEYWORDS, PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords, withAudience } from "@/lib/seo";
 import { AUDIENCE_LINE_AR, X_HANDLE } from "@/lib/shared";
-import { TEACHING_AR_ID, TEACHING_AR_URL, TEACHING_LANGUAGES, TEACHING_URL } from "@/lib/page-ids";
-import { arabicFont } from "@/app/ar/fonts";
+import { TEACHING_AR_ID, TEACHING_AR_URL, TEACHING_URL } from "@/lib/page-ids";
+import ArabicFrame from "@/components/layout/ArabicFrame";
 
 const { title: TITLE } = TEACHING_AR_PAGE;
 /* The audience line (AUDIENCE in lib/shared.ts) is added to the description */
 const DESCRIPTION = withAudience(TEACHING_AR_PAGE.description, 400, AUDIENCE_LINE_AR);
 
 /* The teaching page's share card (npm run og:cases), else the site card */
-const SHARE_IMAGE = pageShareImage("teaching", "أحمد عماد نصر — مدرب أمن سيبراني");
+const SHARE_IMAGE = arabicShareImage("teaching", "أحمد عماد نصر — مدرب أمن سيبراني");
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   keywords: pageKeywords(KEYWORDS.teachingAr, KEYWORDS.teaching),
-  alternates: { canonical: "/ar/teaching", languages: TEACHING_LANGUAGES },
+  alternates: { canonical: "/ar/teaching", languages: languagesOf("/teaching") },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
@@ -79,7 +79,7 @@ function structuredData() {
         translationOfWork: { "@id": `${TEACHING_URL}#teaching` },
       },
       breadcrumbs([
-        ["أحمد عماد نصر", absoluteUrl("/")],
+        ["أحمد عماد نصر", absoluteUrl("/ar")],
         ["التدريس", TEACHING_AR_URL],
       ]),
     ],
@@ -88,38 +88,21 @@ function structuredData() {
 
 export default function ArabicTeachingPage() {
   return (
-    <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
-      {/* No UI: #anchor jumps (lib/perf/PageEffects.tsx) */}
-      <PageEffects />
+    <ArabicFrame>
+      <PageShell>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
+        {/* No UI: #anchor jumps (lib/perf/PageEffects.tsx) */}
+        <PageEffects />
 
-      {/* lang + dir: Arabic, right to left; the Cairo font (app/ar/fonts.ts)
-          and the .lang-ar rules in globals.css */}
-      <div lang="ar" dir="rtl" className={`lang-ar ${arabicFont.variable}`}>
         {/* pt: room for the fixed navbar */}
         <div className="pt-12 md:pt-16">
-          {/* Same frame as the sections below: padding outside, max width inside */}
-          <div className="relative z-10 px-6 md:px-20 pt-10 md:pt-12 -mb-10 md:-mb-14">
-            <p className="max-w-7xl mx-auto">
-              <Link
-                href="/teaching"
-                prefetch={false}
-                hrefLang="en"
-                lang="en"
-                dir="ltr"
-                className="inline-flex min-h-6 items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-foreground/70 hover:text-primary-ink transition-colors"
-              >
-                {TEACHING_AR_PAGE.switchToEnglish} →
-              </Link>
-            </p>
-          </div>
           <TeachingSection content={TEACHING_AR} />
         </div>
 
         <div className="tone-blue">
           <StudentFeedback copy={TEACHING_AR_PAGE.feedback} />
         </div>
-      </div>
-    </PageShell>
+      </PageShell>
+    </ArabicFrame>
   );
 }

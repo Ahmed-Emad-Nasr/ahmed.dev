@@ -13,7 +13,7 @@
 
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Download, ExternalLink, Info, ShieldCheck } from "lucide-react";
 import PageShell from "@/components/layout/PageShell";
@@ -31,7 +31,8 @@ import {
   certificateWhen,
   type Certificate,
 } from "@/data/certificates";
-import { CERTS_EN } from "@/data/certificates-copy";
+import { CERTS_AR, CERTS_EN } from "@/data/certificates-copy";
+import { dateWords } from "@/lib/dates";
 import { longestWord, normalizePublicHref, splitTitle } from "@/lib/shared";
 import { absoluteUrl } from "@/lib/site";
 import { pageMetadata } from "@/lib/page-meta";
@@ -40,6 +41,7 @@ import { KEYWORDS, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords } from "@/lib/s
 import { CERTIFICATES_URL } from "@/lib/page-ids";
 import { certificateCredentialLd, certificateImageLd, certificatePageUrl } from "@/lib/certificates-ld";
 import type { CSSProperties, ReactNode } from "react";
+import { getLang, getT, localized } from "@/lib/lang-server";
 
 export const dynamicParams = false;
 
@@ -85,19 +87,25 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export default async function CertificatePage({ params }: { params: Promise<{ slug: string }> }) {
-  const c = certificateBySlug((await params).slug);
-  if (!c) notFound();
+  const tr = getT();
+  const found = certificateBySlug((await params).slug);
+  if (!found) notFound();
+  const c = localized(found);
+  const lang = getLang();
+  const copy = tr(CERTS_EN, CERTS_AR);
 
   const url = certificatePageUrl(c);
   const titleParts = splitTitle(c.title);
   const src = certificateImagePath(c.slug);
   const size = imageSize(src);
-  const when = certificateWhen(c);
-  const keywords = certificateKeywords(c);
+  const when = dateWords(certificateWhen(found), lang);
+  /* What the picture shows, in words */
+  const alt = tr(certificateAlt(found), `${c.title}: ${c.kind} من ${c.issuer} باسم أحمد عماد نصر${when ? `، ${when}` : ""}.`);
+  const keywords = certificateKeywords(found);
   const position = CERTIFICATES.findIndex((x) => x.slug === c.slug);
   const prev = CERTIFICATES[position - 1];
   const next = CERTIFICATES[position + 1];
-  const sameIssuer = CERTIFICATES.filter((x) => x.issuer === c.issuer && x.slug !== c.slug).slice(0, 6);
+  const sameIssuer = CERTIFICATES.filter((x) => x.issuer === found.issuer && x.slug !== c.slug).slice(0, 6);
 
   const structuredData = jsonLd({
     "@context": "https://schema.org",
@@ -125,13 +133,13 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
 
   return (
     <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
+      {getLang() === "en" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />}
       <article className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
         <div className="max-w-7xl mx-auto relative z-10">
-          <BackCrumb href="/certificates" label="All certificates" current={c.kind} />
+          <BackCrumb href="/certificates" label={tr("All certificates", "كل الشهادات")} current={c.kind} />
 
           <header className="mb-12 md:mb-16">
-            <Eyebrow>Ahmed Emad Nasr // {CERTS_EN.filters[c.group]}</Eyebrow>
+            <Eyebrow>{tr("Ahmed Emad Nasr", "أحمد عماد نصر")} {"//"} {copy.filters[c.group]}</Eyebrow>
             <div className="title-box">
               <h1
                 style={{ "--word-n": Math.max(longestWord(titleParts.main), 8) } as CSSProperties}
@@ -149,18 +157,18 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
               </h1>
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <OrgLogo name={c.issuer} size="md" />
+              <OrgLogo name={found.issuer} size="md" />
               <p className="text-base md:text-lg text-foreground/75">
-                {CERTS_EN.issuedBy} <strong className="font-semibold text-foreground">{c.issuer}</strong>
+                {copy.issuedBy} <strong className="font-semibold text-foreground">{c.issuer}</strong>
                 {when && <span className="text-foreground/55"> · {when}</span>}
               </p>
             </div>
             <p className="mt-6 max-w-3xl text-lg text-foreground/70 font-light leading-relaxed">{c.summary}</p>
             {c.verifyUrl && (
               <a href={c.verifyUrl} target="_blank" rel="noopener noreferrer" className={`${ctaPrimary} mt-8`}>
-                <ShieldCheck size={16} aria-hidden="true" /> Verify with {c.issuer}
+                <ShieldCheck size={16} aria-hidden="true" /> {tr(`Verify with ${c.issuer}`, `تحقّق منها لدى ${c.issuer}`)}
                 <ExternalLink size={14} aria-hidden="true" />
-                <span className="sr-only"> (opens the issuer&apos;s site)</span>
+                <span className="sr-only">{tr(" (opens the issuer's site)", " (يفتح موقع الجهة المانحة)")}</span>
               </a>
             )}
           </header>
@@ -173,11 +181,11 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
                 target="_blank"
                 rel="noopener"
                 className="block overflow-hidden border border-foreground/10 cursor-zoom-in"
-                aria-label={`Open the scan of ${c.title} full size`}
+                aria-label={tr(`Open the scan of ${c.title} full size`, `افتح صورة الشهادة بالحجم الكامل: ${c.title}`)}
               >
                 <Image
                   src={normalizePublicHref(src)}
-                  alt={certificateAlt(c)}
+                  alt={alt}
                   width={size?.width ?? 1200}
                   height={size?.height ?? 900}
                   unoptimized
@@ -187,20 +195,20 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
                 />
               </a>
               <figcaption className="mt-3 text-xs text-foreground/60 leading-relaxed">
-                {certificateAlt(c)}{" "}
+                {alt}{" "}
                 <a href={normalizePublicHref(src)} download className="inline-flex items-center gap-1 text-primary-ink hover:text-foreground">
-                  <Download size={11} aria-hidden="true" /> Original image
+                  <Download size={11} aria-hidden="true" /> {tr("Original image", "الصورة الأصلية")}
                 </a>
               </figcaption>
             </FadeIn>
 
             {/* Every detail printed on it */}
             <FadeIn delay={0.08} className={`${cardSurface} p-6 md:p-8 min-w-0`}>
-              <h2 className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink mb-3">The details</h2>
+              <h2 className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink mb-3">{tr("The details", "التفاصيل")}</h2>
               <dl>
-                <Row label="Certificate">{c.title}</Row>
-                <Row label="Type">{c.kind}</Row>
-                <Row label="Issued by">
+                <Row label={tr("Certificate", "الشهادة")}>{c.title}</Row>
+                <Row label={tr("Type", "النوع")}>{c.kind}</Row>
+                <Row label={tr("Issued by", "الجهة المانحة")}>
                   {c.issuerUrl ? (
                     <a href={c.issuerUrl} target="_blank" rel="noopener noreferrer" className="text-primary-ink hover:text-foreground underline underline-offset-4">
                       {c.issuer}
@@ -209,29 +217,29 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
                     c.issuer
                   )}
                 </Row>
-                {c.deliveredBy && <Row label="Delivered by">{c.deliveredBy}</Row>}
-                {c.period && <Row label="Period">{c.period}</Row>}
-                {c.date && <Row label={c.group === "exams" ? "Exam date" : "Date"}>{certificateWhen({ ...c, period: undefined })}</Row>}
-                {c.hours && <Row label="Length">{c.hours}</Row>}
-                {c.score && <Row label="Score">{c.score}</Row>}
+                {c.deliveredBy && <Row label={tr("Delivered by", "الجهة المنفّذة")}>{c.deliveredBy}</Row>}
+                {c.period && <Row label={tr("Period", "الفترة")}>{dateWords(c.period, lang)}</Row>}
+                {c.date && <Row label={c.group === "exams" ? tr("Exam date", "تاريخ الامتحان") : tr("Date", "التاريخ")}>{dateWords(certificateWhen({ ...found, period: undefined }), lang)}</Row>}
+                {c.hours && <Row label={tr("Length", "المدة")}>{c.hours}</Row>}
+                {c.score && <Row label={tr("Score", "الدرجة")}>{c.score}</Row>}
                 {c.credentialId && (
-                  <Row label="Credential ID">
-                    <code className="font-mono text-[0.8125rem]">{c.credentialId}</code>
+                  <Row label={tr("Credential ID", "رقم الشهادة")}>
+                    <code dir="ltr" className="font-mono text-[0.8125rem]">{c.credentialId}</code>
                   </Row>
                 )}
-                {c.instructor && <Row label="Instructor">{c.instructor}</Row>}
+                {c.instructor && <Row label={tr("Instructor", "المدرّب")}>{c.instructor}</Row>}
                 {c.nameOnDocument !== "—" && (
-                  <Row label="Name on it">
+                  <Row label={tr("Name on it", "الاسم على الشهادة")}>
                     <bdi>{c.nameOnDocument}</bdi>
                   </Row>
                 )}
-                <Row label="Verify">
+                <Row label={tr("Verify", "التحقق")}>
                   {c.verifyUrl ? (
                     <a href={c.verifyUrl} target="_blank" rel="noopener noreferrer" className="text-primary-ink hover:text-foreground underline underline-offset-4 break-all">
                       {c.verifyUrl.replace(/^https?:\/\//, "")}
                     </a>
                   ) : (
-                    <span className="text-foreground/60">No public verification page — the original document is shown here.</span>
+                    <span className="text-foreground/60">{tr("No public verification page — the original document is shown here.", "لا توجد صفحة تحقق عامة، والوثيقة الأصلية معروضة هنا.")}</span>
                   )}
                 </Row>
               </dl>
@@ -241,7 +249,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
           <div className="mt-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-8 lg:gap-12">
             <FadeIn className="min-w-0">
               <h2 className="font-display text-2xl md:text-3xl font-black uppercase tracking-tight text-foreground mb-5">
-                About this <span className="text-primary italic">certificate.</span>
+                {tr("About this", "عن هذه")} <span className="text-primary italic">{tr("certificate.", "الشهادة.")}</span>
               </h2>
               <p className="text-base md:text-[1.0625rem] text-foreground/80 font-light leading-relaxed whitespace-pre-line">{c.description}</p>
               {c.note && (
@@ -250,7 +258,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
                   {c.note}
                 </p>
               )}
-              <h3 className="mt-10 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">What it covers</h3>
+              <h3 className="mt-10 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">{tr("What it covers", "ماذا تغطي")}</h3>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {c.covers.map((t) => (
                   <li key={t} className={chipNeutral}>
@@ -262,16 +270,16 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
 
             {/* The image's own metadata — the same details are written into the file (scripts/tag-images.mjs) */}
             <FadeIn delay={0.08} className={`${cardSurface} p-6 md:p-8 min-w-0 self-start`}>
-              <h2 className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink mb-3">About the image</h2>
+              <h2 className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink mb-3">{tr("About the image", "عن الصورة")}</h2>
               <dl>
-                <Row label="File">
+                <Row label={tr("File", "الملف")}>
                   <code className="font-mono text-[0.75rem]">{src.split("/").pop()}</code>
                 </Row>
-                {size && <Row label="Size">{`${size.width} × ${size.height} px · WebP`}</Row>}
-                <Row label="Caption">{certificateAlt(c)}</Row>
-                <Row label="Keywords">{keywords.join(", ")}</Row>
-                <Row label="Credit">Ahmed Emad Nasr</Row>
-                <Row label="Copyright">Certificate issued by {c.issuer} to Ahmed Emad Nasr. Scan published by Ahmed Emad Nasr.</Row>
+                {size && <Row label={tr("Size", "الحجم")}><bdi dir="ltr">{`${size.width} × ${size.height} px · WebP`}</bdi></Row>}
+                <Row label={tr("Caption", "الوصف")}>{alt}</Row>
+                <Row label={tr("Keywords", "الكلمات المفتاحية")}>{keywords.join(", ")}</Row>
+                <Row label={tr("Credit", "صاحب الصورة")}>{tr("Ahmed Emad Nasr", "أحمد عماد نصر")}</Row>
+                <Row label={tr("Copyright", "الحقوق")}>{tr(`Certificate issued by ${c.issuer} to Ahmed Emad Nasr. Scan published by Ahmed Emad Nasr.`, `الشهادة صادرة من ${c.issuer} باسم أحمد عماد نصر، والصورة منشورة من طرفه.`)}</Row>
               </dl>
             </FadeIn>
           </div>
@@ -279,12 +287,12 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
           {sameIssuer.length > 0 && (
             <section className="mt-20" aria-labelledby="same-issuer">
               <h2 id="same-issuer" className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-foreground/60 mb-5">
-                More from {c.issuer}
+                {tr(`More from ${c.issuer}`, `المزيد من ${c.issuer}`)}
               </h2>
               <ul className="flex flex-wrap gap-3">
                 {sameIssuer.map((x) => (
                   <li key={x.slug}>
-                    <Link prefetch={false} href={certificatePagePath(x.slug)} className={btnOutline}>
+                    <Link href={certificatePagePath(x.slug)} className={btnOutline}>
                       {x.title}
                     </Link>
                   </li>
@@ -293,11 +301,11 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
             </section>
           )}
 
-          <nav className="mt-16 grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label="Previous and next certificate">
+          <nav className="mt-16 grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label={tr("Previous and next certificate", "الشهادة السابقة والتالية")}>
             {prev ? (
-              <Link prefetch={false} href={certificatePagePath(prev.slug)} className={`${cardSurface} group p-5 hover:border-primary/40 transition-colors`}>
+              <Link href={certificatePagePath(prev.slug)} className={`${cardSurface} group p-5 hover:border-primary/40 transition-colors`}>
                 <span className="flex items-center gap-2 font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/55">
-                  <ArrowLeft size={12} aria-hidden="true" /> Previous
+                  <ArrowLeft size={12} aria-hidden="true" /> {tr("Previous", "السابقة")}
                 </span>
                 <span className="mt-2 block text-sm font-semibold text-foreground group-hover:text-primary-ink">{prev.title}</span>
               </Link>
@@ -305,9 +313,9 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
               <span />
             )}
             {next && (
-              <Link prefetch={false} href={certificatePagePath(next.slug)} className={`${cardSurface} group p-5 text-end hover:border-primary/40 transition-colors`}>
+              <Link href={certificatePagePath(next.slug)} className={`${cardSurface} group p-5 text-end hover:border-primary/40 transition-colors`}>
                 <span className="flex items-center justify-end gap-2 font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/55">
-                  Next <ArrowRight size={12} aria-hidden="true" />
+                  {tr("Next", "التالية")} <ArrowRight size={12} aria-hidden="true" />
                 </span>
                 <span className="mt-2 block text-sm font-semibold text-foreground group-hover:text-primary-ink">{next.title}</span>
               </Link>

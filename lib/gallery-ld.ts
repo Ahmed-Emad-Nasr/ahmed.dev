@@ -18,6 +18,10 @@ import {
   type GalleryPhoto,
 } from "@/data/gallery-photos";
 import { CERTIFICATES } from "@/data/certificates";
+import type { GalleryItem } from "@/components/gallery/ArtGallery";
+import { arabic } from "@/lib/arabic";
+import { dateWords } from "@/lib/dates";
+import type { Lang } from "@/lib/i18n";
 import { imageObject, imageSize } from "@/lib/image-meta";
 import { GALLERY_URL } from "@/lib/page-ids";
 
@@ -35,6 +39,15 @@ export const photoImageLd = (p: GalleryPhoto) =>
     place: p.place,
     copyrightNotice: "© Ahmed Emad Nasr. All rights reserved.",
   });
+
+/** The photos as the gallery draws them, in one language */
+export const galleryItems = (lang: Lang): GalleryItem[] =>
+  (lang === "ar" ? arabic(GALLERY_PHOTOS) : GALLERY_PHOTOS).map((p) => ({
+    ...p,
+    image: photoImagePath(p.slug),
+    thumb: photoThumbPath(p.slug),
+    when: dateWords(formatPhotoDate(p.date), lang),
+  }));
 
 export const GALLERY_PROPS = {
   sizes: Object.fromEntries(

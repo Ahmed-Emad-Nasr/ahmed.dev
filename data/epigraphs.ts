@@ -19,6 +19,8 @@ export type Epigraph = {
   romaji: string;
   /** What it means, one short line */
   meaning: string;
+  /** The same in Arabic, for the /ar pages */
+  meaningAr: string;
   /** The ayah, complete, with its tashkeel */
   ayah: string;
   /** Surah and number in Arabic, shown as the hover title: "الرحمن: 4" */
@@ -35,6 +37,7 @@ export const CONTACT_EPIGRAPH: Epigraph = {
   japanese: "一期一会",
   romaji: "Ichi-go ichi-e",
   meaning: "Treasure every meeting: it will not come again.",
+  meaningAr: "قدّر كل لقاء، فلن يتكرر مرة أخرى.",
   ayah: "عَلَّمَهُ الْبَيَانَ",
   ayahSource: "الرحمن: 4",
   ayahRef: "Ar-Rahman 55:4",
@@ -47,6 +50,7 @@ export const DONATIONS_EPIGRAPH: Epigraph = {
   japanese: "情けは人の為ならず",
   romaji: "Nasake wa hito no tame narazu",
   meaning: "Kindness shown to others comes back to you.",
+  meaningAr: "الخير الذي تقدمه لغيرك يعود إليك.",
   ayah: "هَلْ جَزَاءُ الْإِحْسَانِ إِلَّا الْإِحْسَانُ",
   ayahSource: "الرحمن: 60",
   ayahRef: "Ar-Rahman 55:60",

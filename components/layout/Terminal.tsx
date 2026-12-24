@@ -28,6 +28,7 @@ import { lockScroll } from "@/lib/scroll";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useLang } from "@/lib/use-lang";
 import { loadPaletteIndex } from "@/lib/palette-index";
 import type { PaletteIndex } from "@/lib/library-data";
 import { CV_PDF_HREF, normalizePublicHref } from "@/lib/shared";
@@ -59,6 +60,7 @@ const LINE_CLASS: Record<string, string> = {
 
 export default function Terminal({ onClose }: { onClose: () => void }) {
   const router = useRouter();
+  const { path } = useLang();
   const inputRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -201,7 +203,7 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
 
           print(`opening ${target.title}…`, "dim");
           onClose();
-          router.push(`/blog/${target.id}`);
+          router.push(path(`/blog/${target.id}`));
           break;
         }
 
@@ -330,7 +332,7 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
           print(`${command}: command not found. Try "help".`, "err");
       }
     },
-    [index, cases, certs, history, onClose, print, printAll, router],
+    [index, cases, certs, history, onClose, print, printAll, router, path],
   );
 
   // ── focus + scroll lock ─────────────────────────────────────────────────
@@ -382,6 +384,9 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
   return (
     <div
       className="ui-fade-in fixed inset-0 z-[300] flex items-start justify-center bg-background/85 px-4 pt-[12vh]"
+      /* A shell: English, left to right, on the Arabic pages too */
+      lang="en"
+      dir="ltr"
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
@@ -394,7 +399,7 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
         className="ui-pop-in relative flex h-[min(520px,76vh)] w-full max-w-2xl flex-col overflow-hidden border border-foreground/10 bg-surface"
         onClick={() => inputRef.current?.focus()}
       >
-        <div className="absolute top-0 left-0 h-[2px] w-full bg-gradient-to-r from-primary via-primary/40 to-transparent" aria-hidden="true" />
+        <div className="absolute top-0 start-0 h-[2px] w-full bg-gradient-to-r from-primary via-primary/40 to-transparent" aria-hidden="true" />
         <div className="flex items-center gap-3 border-b border-foreground/10 px-4 py-3">
           <span className="h-2 w-2 bg-primary" aria-hidden="true" />
           <span className="flex-1 font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">3omda@portfolio: ~</span>

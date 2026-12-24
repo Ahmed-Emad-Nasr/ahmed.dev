@@ -28,14 +28,14 @@ export function CardEffects({ index, tone = "red", topLine = false }: { index?: 
       {/* The big card number: on hover it only lights up in the card's colour — it does not move */}
       {index !== undefined && (
         <span
-          className={`pointer-events-none absolute -right-2 -bottom-6 font-display text-[7rem] font-black leading-none text-foreground/[0.03] transition-colors duration-300 select-none ${blue ? "group-hover:text-tertiary/10" : "group-hover:text-primary/10"}`}
+          className={`pointer-events-none absolute -end-2 -bottom-6 font-display text-[7rem] font-black leading-none text-foreground/[0.03] transition-colors duration-300 select-none ${blue ? "group-hover:text-tertiary/10" : "group-hover:text-primary/10"}`}
           aria-hidden="true"
           data-deco={String(index).padStart(2, "0")}
         />
       )}
       {topLine && (
         <div
-          className={`pointer-events-none absolute top-0 left-0 z-10 h-[2px] w-full origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100 ${blue ? "bg-tertiary" : "bg-primary"}`}
+          className={`pointer-events-none absolute top-0 start-0 z-10 h-[2px] w-full origin-left rtl:origin-right scale-x-0 transition-transform duration-300 group-hover:scale-x-100 ${blue ? "bg-tertiary" : "bg-primary"}`}
           aria-hidden="true"
         />
       )}

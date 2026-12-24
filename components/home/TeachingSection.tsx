@@ -19,7 +19,7 @@
  * sides (start / end), so it mirrors by itself under dir="rtl".
  */
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 import FadeIn from "@/components/ui/FadeIn";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -82,11 +82,11 @@ export default function TeachingSection({ content = TEACHING_EN }: { content?: T
           {/* ─── The diploma: one path, module by module ─── */}
           <FadeIn className={`${cardSurface} p-7 md:p-9`}>
             <div
-              className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-primary via-primary/40 to-transparent"
+              className="absolute top-0 start-0 w-full h-[2px] bg-gradient-to-r from-primary via-primary/40 to-transparent"
               aria-hidden="true"
             />
             <div
-              className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-primary"
+              className="absolute bottom-0 end-0 w-4 h-4 border-b border-e border-primary"
               aria-hidden="true"
             />
 
@@ -213,7 +213,7 @@ export default function TeachingSection({ content = TEACHING_EN }: { content?: T
               {ui.cta.button}
             </a>
             {ui.cta.more && (
-              <Link prefetch={false} href={ui.cta.more.href} className={btnOutline}>
+              <Link href={ui.cta.more.href} className={btnOutline}>
                 {ui.cta.more.label} <ArrowRight size={13} className="rtl:-scale-x-100" aria-hidden="true" />
               </Link>
             )}

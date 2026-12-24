@@ -11,13 +11,18 @@
  *     on a case page.
  *   • Phones and tablets under 1024px: a full-screen menu.
  *
+ *   • "عربي" / "EN" opens the same page in the other language (lib/i18n.ts).
+ *
  * Add / rename / reorder a link → navItems below (the #id must exist on the
  * home page; icon = any lucide-react icon).
  */
 
 import { usePresence } from "@/lib/use-presence";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
+import NextLink from "next/link";
 import { usePathname } from "next/navigation";
+import { twinPath } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 import { useEffect, useState, type ComponentProps } from "react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { SECTION_ADDED } from "@/lib/perf/schedule";
@@ -40,22 +45,22 @@ import {
 /* Eight links, in page order. Every other section is one click away in the
    footer and the command palette (Ctrl+K). */
 const navItems = [
-  { name: "Home", href: "#home", icon: Home },
-  { name: "Services", href: "#services", icon: Handshake },
-  { name: "Projects", href: "#work", icon: Code2 },
-  { name: "Experience", href: "#experience", icon: Briefcase },
+  { name: "Home", ar: "الرئيسية", href: "#home", icon: Home },
+  { name: "Services", ar: "الخدمات", href: "#services", icon: Handshake },
+  { name: "Projects", ar: "المشاريع", href: "#work", icon: Code2 },
+  { name: "Experience", ar: "الخبرات", href: "#experience", icon: Briefcase },
   /* Pages of their own (lib/routes.ts) */
-  { name: "Blog", href: "/blog", icon: BookOpen },
-  { name: "Teaching", href: "/teaching", icon: GraduationCap },
-  { name: "Journey", href: "/journey", icon: Route },
-  { name: "Contact", href: "#contact", icon: Mail },
+  { name: "Blog", ar: "المدونة", href: "/blog", icon: BookOpen },
+  { name: "Teaching", ar: "التدريس", href: "/teaching", icon: GraduationCap },
+  { name: "Journey", ar: "المسيرة", href: "/journey", icon: Route },
+  { name: "Contact", ar: "تواصل", href: "#contact", icon: Mail },
 ];
 
 /* "/blog" → that page. "#work" → the section on the home page: a plain
    jump there, /#work from any other page. */
 function NavAnchor({ onHome, href, ...rest }: { onHome: boolean; href: string } & Omit<ComponentProps<"a">, "href">) {
-  if (href.startsWith("/")) return <Link href={href} prefetch={false} {...rest} />;
-  return onHome ? <a href={href} {...rest} /> : <Link href={`/${href}`} prefetch={false} {...rest} />;
+  if (href.startsWith("/")) return <Link href={href} {...rest} />;
+  return onHome ? <a href={href} {...rest} /> : <Link href={`/${href}`} {...rest} />;
 }
 
 /* The yellow "Buy me a coffee" button → the donate page (/donate).
@@ -63,20 +68,40 @@ function NavAnchor({ onHome, href, ...rest }: { onHome: boolean; href: string } 
 function CoffeeButton({ onClick, ar }: { onClick: () => void; ar: boolean }) {
   return (
     <Link
-      href={ar ? "/ar/donate" : "/donate"}
+      href="/donate"
       onClick={onClick}
       aria-label={ar ? "اشتري لي قهوة" : "Buy me a coffee"}
       className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#FFDD00] px-3 text-[13px] font-bold text-black hover:bg-[#F2D200]"
     >
       <Coffee size={18} strokeWidth={2} aria-hidden="true" />
-      <span className="hidden sm:inline lg:hidden xl:inline" lang={ar ? "ar" : undefined}>{ar ? "اشتري لي قهوة" : "Buy me a coffee"}</span>
+      <span className="hidden sm:inline lg:hidden xl:inline">{ar ? "اشتري لي قهوة" : "Buy me a coffee"}</span>
     </Link>
+  );
+}
+
+/* The same page in the other language: "عربي" on English pages, "EN" on
+   Arabic ones. A plain link to the exact address (never localised again). */
+function LangSwitch({ pathname, ar }: { pathname: string; ar: boolean }) {
+  const twin = twinPath(pathname);
+  if (!twin) return null;
+  return (
+    <NextLink
+      href={twin}
+      prefetch={false}
+      lang={ar ? "en" : "ar"}
+      hrefLang={ar ? "en" : "ar"}
+      aria-label={ar ? "EN — read this page in English" : "عربي — اقرأ هذه الصفحة بالعربية"}
+      className="flex h-11 min-w-11 shrink-0 items-center justify-center border border-foreground/10 bg-foreground/[0.03] px-2.5 font-mono text-[13px] font-bold text-foreground/70 transition-colors duration-300 hover:border-primary hover:text-primary-ink"
+    >
+      {ar ? "EN" : "عربي"}
+    </NextLink>
   );
 }
 
 export default function SiteNav() {
   const pathname = usePathname() || "/";
-  const onHome = pathname === "/";
+  const { ar, lang, tr } = useLang();
+  const onHome = /^\/(?:ar\/?)?$/.test(pathname);
   const [isOpen, setIsOpen] = useState(false);
   /* The menu stays up for its 0.3 s fade when it closes */
   const menu = usePresence(isOpen, 300);
@@ -91,6 +116,13 @@ export default function SiteNav() {
   const current = onHome
     ? active
     : (navItems.find((i) => i.href.startsWith("/") && (page === i.href || page.startsWith(`${i.href}/`)))?.href ?? "");
+
+  /* Moving between the languages without a page load: tell the browser (and
+     screen readers) which one it is now. On a full load the HTML says it. */
+  useEffect(() => {
+    /* /sadaqa is one page, in Arabic, for everyone */
+    document.documentElement.lang = pathname.startsWith("/sadaqa") ? "ar" : lang;
+  }, [lang, pathname]);
 
   useEffect(() => {
     if (!onHome) return;
@@ -143,7 +175,7 @@ export default function SiteNav() {
     <>
       {/* ─── Main Navigation Bar ─── */}
       <nav
-        aria-label="Main"
+        aria-label={tr("Main", "القائمة الرئيسية")}
         data-site-header="true"
         className="fixed z-[100] left-1/2 -translate-x-1/2 backdrop-blur-md bg-background/75 border border-foreground/10 px-4 md:px-8 py-2 md:py-3 flex items-center justify-between"
         style={{
@@ -158,7 +190,7 @@ export default function SiteNav() {
           onHome={onHome}
           href="#home"
           className="font-display font-bold text-lg md:text-xl tracking-tighter cursor-pointer flex items-center group shrink-0"
-          aria-label="AE. — Ahmed Emad Nasr, home"
+          aria-label={tr("AE. — Ahmed Emad Nasr, home", "AE. — أحمد عماد نصر، الصفحة الرئيسية")}
         >
           <span className="text-foreground group-hover:text-primary-ink transition-colors duration-300">
             AE
@@ -184,14 +216,15 @@ export default function SiteNav() {
                 aria-hidden="true"
                 className={`hidden xl:block transition-colors duration-300 ${current === item.href ? "text-primary-ink" : "text-foreground/30 group-hover:text-primary-ink"}`}
               />
-              <span>{item.name}</span>
+              <span>{tr(item.name, item.ar)}</span>
             </NavAnchor>
           ))}
         </div>
 
         {/* Mobile Toggle */}
         <div className="flex lg:hidden items-center gap-2">
-          <CoffeeButton onClick={() => setIsOpen(false)} ar={pathname === "/ar" || pathname.startsWith("/ar/")} />
+          <CoffeeButton onClick={() => setIsOpen(false)} ar={ar} />
+          <LangSwitch pathname={pathname} ar={ar} />
           <ThemeToggle />
           <button
             type="button"
@@ -199,7 +232,7 @@ export default function SiteNav() {
             className="relative flex min-h-11 min-w-11 items-center justify-center p-2 text-foreground/60 hover:text-primary-ink transition-colors z-[110]"
             aria-expanded={isOpen}
             aria-controls="mobile-nav"
-            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-label={isOpen ? tr("Close menu", "إغلاق القائمة") : tr("Open menu", "فتح القائمة")}
           >
             {isOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -207,12 +240,13 @@ export default function SiteNav() {
 
         {/* Desktop theme toggle */}
         <div className="hidden lg:flex items-center gap-2">
-          <CoffeeButton onClick={() => setIsOpen(false)} ar={pathname === "/ar" || pathname.startsWith("/ar/")} />
+          <CoffeeButton onClick={() => setIsOpen(false)} ar={ar} />
+          <LangSwitch pathname={pathname} ar={ar} />
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("sensei:palette"))}
-            aria-label="Open command palette (Ctrl+K)"
-            data-tip="Search · Ctrl K"
+            aria-label={tr("Open command palette (Ctrl+K)", "افتح البحث (Ctrl+K)")}
+            data-tip={tr("Search · Ctrl K", "بحث · Ctrl K")}
             className="flex items-center gap-1.5 border border-foreground/10 bg-foreground/[0.03] px-2.5 py-2.5 font-mono text-[11px] text-foreground/60 transition-colors duration-300 hover:border-primary hover:text-primary-ink"
           >
             <Command size={14} />
@@ -243,9 +277,9 @@ export default function SiteNav() {
             </div>
 
             {/* Red accent lines */}
-            <div className="absolute top-0 left-0 w-full h-[2px] bg-primary" />
-            <div className="absolute bottom-0 left-0 w-full h-[2px] bg-primary/30" />
-            <div className="absolute top-0 left-8 w-[2px] h-full bg-foreground/[0.03]" />
+            <div className="absolute top-0 start-0 w-full h-[2px] bg-primary" />
+            <div className="absolute bottom-0 start-0 w-full h-[2px] bg-primary/30" />
+            <div className="absolute top-0 start-8 w-[2px] h-full bg-foreground/[0.03]" />
 
             {/* Navigation Items */}
             <div
@@ -279,11 +313,11 @@ export default function SiteNav() {
 
                     {/* Name */}
                     <span className="min-w-0 font-display text-[clamp(1.375rem,7.2vw,1.875rem)] font-black text-foreground uppercase tracking-tight group-hover:text-primary-ink transition-colors duration-300">
-                      {item.name}
+                      {tr(item.name, item.ar)}
                     </span>
 
                     {/* Red accent on hover */}
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-6 h-[2px] bg-primary origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
+                    <span className="absolute start-0 top-1/2 -translate-y-1/2 w-6 h-[2px] bg-primary origin-left rtl:origin-right scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
                   </NavAnchor>
                 </div>
               ))}
@@ -292,7 +326,7 @@ export default function SiteNav() {
               <div style={{ animationDelay: "0.6s", animationDuration: "0.3s" }} className="ui-fade-in mt-12 flex flex-col gap-3">
                 <div className="w-16 h-[2px] bg-primary" />
                 <span className="text-[11px] font-mono text-foreground/60 tracking-[0.16em] uppercase">
-                  Ahmed Emad Nasr
+                  {tr("Ahmed Emad Nasr", "أحمد عماد نصر")}
                 </span>
               </div>
             </div>

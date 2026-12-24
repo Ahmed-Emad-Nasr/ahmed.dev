@@ -24,6 +24,8 @@
 
 import type { CaseDetail, IocType } from "@/data/case-details";
 import { detectionRules } from "@/data/detection-rules";
+import { arabic } from "@/lib/arabic";
+import type { Lang } from "@/lib/i18n";
 
 export type CaseNumber = {
   value: string;
@@ -63,23 +65,31 @@ const IOC_NAME: Record<IocType, [string, string]> = {
   other: ["other", "other"],
 };
 
+const IOC_NAME_AR: Record<IocType, string> = {
+  ip: "عناوين IP", domain: "نطاقات", url: "روابط", email: "عناوين بريد", hash: "بصمات", file: "ملفات", registry: "مفاتيح Registry", account: "حسابات", other: "أخرى",
+};
+
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 /* Languages that are a rule a SIEM / scanner can load (not a shell command) */
 const RULE_LANGS = new Set(["yara", "sigma", "xml", "spl", "kql", "snort", "suricata"]);
 
-export function caseNumbers({
-  detail,
-  techniques,
-  screenshots,
-  tools = [],
-}: {
+export function caseNumbers(input: Input & { lang?: Lang }): CaseNumber[] {
+  const lang = input.lang ?? "en";
+  const numbers = countAll(input, lang);
+  /* The labels are translated in data/ar/terms.json, with # for a number */
+  return lang === "ar" ? arabic(numbers) : numbers;
+}
+
+type Input = {
   detail: CaseDetail | undefined;
   techniques: readonly { id: string }[];
   screenshots: number;
   /** The tools listed on the case (data/cases.ts) */
   tools?: readonly string[];
-}): CaseNumber[] {
+};
+
+function countAll({ detail, techniques, screenshots, tools = [] }: Input, lang: Lang): CaseNumber[] {
   const out: CaseNumber[] = [];
   if (!detail) return out;
 
@@ -142,7 +152,7 @@ export function caseNumbers({
     out.push({
       value: String(iocs.length),
       label: plural(iocs.length, "indicator extracted", "indicators extracted"),
-      note: top.map(([type, n]) => `${n} ${IOC_NAME[type][n === 1 ? 0 : 1]}`).join(" · "),
+      note: top.map(([type, n]) => (lang === "ar" ? `${IOC_NAME_AR[type]}: ${n}` : `${n} ${IOC_NAME[type][n === 1 ? 0 : 1]}`)).join(" · "),
     });
   }
 

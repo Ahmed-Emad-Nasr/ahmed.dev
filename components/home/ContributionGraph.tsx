@@ -2,6 +2,7 @@ import { PROFILE } from "@/data/profile";
 import { CountUp } from "@/components/ui/CountUp";
 import type { ContributionStats } from "@/lib/api/contributions";
 import FadeIn from "@/components/ui/FadeIn";
+import { useLang } from "@/lib/use-lang";
 
 /* ═══ components/home/ContributionGraph.tsx — the year of GitHub squares ═══
    Draws what lib/api/contributions.ts read at build time. Each day is a small square;
@@ -21,6 +22,7 @@ const LEVEL_BG = [
  * Graph | empty notice | error notice with a profile link.
  */
 export function ContributionGraph({ stats }: { stats: ContributionStats }) {
+  const { tr } = useLang();
   const { status, days, total, asOf } = stats;
   const username = PROFILE.contact.github;
 
@@ -28,14 +30,14 @@ export function ContributionGraph({ stats }: { stats: ContributionStats }) {
     return (
       <div className="flex items-center border border-foreground/10 bg-surface/60 px-6 py-5 font-mono text-xs text-foreground/60">
         <p>
-          {status === "error" ? "Contribution graph unavailable — " : "No recent activity to draw — "}
+          {status === "error" ? tr("Contribution graph unavailable — ", "تعذّر عرض رسم المساهمات — ") : tr("No recent activity to draw — ", "لا يوجد نشاط حديث لعرضه — ")}
           <a
             href={`https://github.com/${username}`}
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary-ink underline underline-offset-4 decoration-primary/50 hover:decoration-primary"
           >
-            see the profile on GitHub
+            {tr("see the profile on GitHub", "افتح الحساب على GitHub")}
           </a>
           .
         </p>
@@ -52,27 +54,27 @@ export function ContributionGraph({ stats }: { stats: ContributionStats }) {
           <CountUp target={total} />
         </span>
         <span className="font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">
-          contributions in the last year
+          {tr("contributions in the last year", "مساهمة خلال آخر سنة")}
         </span>
-        <span className="ml-auto font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/60">
-          as of <time dateTime={asOf}>{asOf}</time>
+        <span className="ms-auto font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/60">
+          {tr("as of", "حتى")} <time dateTime={asOf}>{asOf}</time>
         </span>
       </div>
       <div
         className="overflow-x-auto pb-1 [-webkit-overflow-scrolling:touch]"
         tabIndex={0}
-        aria-label="GitHub contribution activity"
+        aria-label={tr("GitHub contribution activity", "نشاط المساهمات على GitHub")}
       >
         <div className="relative">
           <div
             className="grid min-w-[560px] grid-flow-col grid-rows-7 gap-1"
             role="img"
-            aria-label={`${total} contributions in the last year`}
+            aria-label={tr(`${total} contributions in the last year`, `${total} مساهمة خلال آخر سنة`)}
           >
             {days.map((d, i) => (
               <div
                 key={d.date}
-                title={`${d.date}: ${d.count} contribution${d.count === 1 ? "" : "s"}`}
+                title={tr(`${d.date}: ${d.count} contribution${d.count === 1 ? "" : "s"}`, `${d.date}: ${d.count} مساهمة`)}
                 className={`h-3 w-3 ${LEVEL_BG[Math.min(4, Math.max(0, d.level))] ?? LEVEL_BG[0]}`}
               />
             ))}
@@ -80,11 +82,11 @@ export function ContributionGraph({ stats }: { stats: ContributionStats }) {
         </div>
       </div>
       <div className="mt-3 flex items-center justify-end gap-1.5 font-mono text-[0.5625rem] text-foreground/60">
-        <span>Less</span>
+        <span>{tr("Less", "أقل")}</span>
         {LEVEL_BG.map((bg, i) => (
           <span key={i} className={`h-2.5 w-2.5 ${bg}`} />
         ))}
-        <span>More</span>
+        <span>{tr("More", "أكثر")}</span>
       </div>
     </FadeIn>
   );

@@ -18,6 +18,9 @@ export const SERVICE = {
     "I'm on national service until late 2027, so replies will be slow — e-mail still reaches me, and the site keeps itself up to date in the meantime.",
   /* The footer line (components/layout/FooterBar.tsx) */
   footer: "On national service until late 2027",
+  /* The same two on the Arabic pages */
+  contactAr: "أنا في الخدمة الوطنية حتى أواخر 2027، لذلك سيكون الرد بطيئًا، لكن البريد يصلني، والموقع يحدّث نفسه خلال هذه الفترة.",
+  footerAr: "في الخدمة الوطنية حتى أواخر 2027",
 } as const;
 
 /** Is the note on today? (Cairo date, the dates above inclusive) */

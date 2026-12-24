@@ -3,7 +3,7 @@
  * (objective, actions or phases, outcome, artifacts). Conservative: a
  * sentence that does not split cleanly is kept whole.
  *
- * Used by components/blog/CaseSummary.tsx (case page) and caseCardBlurb()
+ * Used by the case page (components/blog/CaseSummary.tsx) and by blurbOf()
  * (the short text on library cards). You don't call it yourself: write the
  * case description as normal sentences in data/cases.ts.
  */
@@ -210,15 +210,24 @@ export function parseCaseSummary(description: string): CaseSummary {
   return { code, objective, steps: body.flatMap(toSteps), phases: [], outcome, artifacts };
 }
 
+const plainOf = (s: CaseSummary) => (t: string) => t.replace(PLACEHOLDER, (_m, i: string) => s.code[Number(i)] ?? "");
+
+/** The whole summary as one plain text — what the library's search looks in */
+export const summaryText = (s: CaseSummary): string =>
+  [s.objective, ...s.steps, ...s.phases.flatMap((p) => [p.title, ...p.steps]), s.outcome ?? ""]
+    .flatMap((part) => (typeof part === "string" ? part : [part.text, ...(part.items ?? [])]))
+    .filter(Boolean)
+    .map(plainOf(s))
+    .join(" ");
+
 /**
  * The short text for a case card in the library: the objective, plus the
  * next sentence when the objective alone is only a line ("Completed the X
  * room on TryHackMe."). Code spans come back as plain text and a leading
  * "Successfully" is dropped — on a card it costs a third of the first line.
  */
-export function caseCardBlurb(description: string): string {
-  const s = parseCaseSummary(description);
-  const plain = (t: string) => t.replace(PLACEHOLDER, (_m, i: string) => s.code[Number(i)] ?? "");
+export function blurbOf(s: CaseSummary): string {
+  const plain = plainOf(s);
   const step = s.steps[0] ?? s.phases[0]?.steps[0];
   /* A step that only introduces a list ("…covers solving multiple
      vulnerabilities:") reads as cut off on its own — bring the list along */

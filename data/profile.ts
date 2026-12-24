@@ -14,6 +14,7 @@
  *   PROFILE.contact             e-mail, phone, socials — used site-wide
  *   PROFILE.hero.tagline/specs  hero tagline + the spec strip
  *
+ * PROFILE_AR = the same words in Arabic, for the /ar pages.
  * Also reachable as PORTFOLIO_DATA.profile (same object).
  */
 
@@ -67,5 +68,25 @@ export const PROFILE: Profile = {
       { label: "Protect", value: "IAM, PAM, DLP" },
     ],
     cvUrl: normalizePublicHref(CV_PDF_HREF),
+  },
+};
+
+/* The same on the Arabic pages (/ar/…): only the words change */
+export const PROFILE_AR: Profile = {
+  ...PROFILE,
+  name: "أحمد عماد نصر",
+  title: "مسؤول أمن معلومات / محلل SOC",
+  availability: "متاح لوظائف أمن المعلومات: مسؤول، مهندس، GRC، SOC، IR/DFIR، IAM، والتدريب الأمني",
+  focus: ["GRC", "SOC", "IR و DFIR", "تحليل البرمجيات الخبيثة", "IAM", "أمن البيانات"],
+  contact: { ...PROFILE.contact, location: "القاهرة وبنها، مصر" },
+  hero: {
+    ...PROFILE.hero,
+    tagline: "من سجل المخاطر إلى السبب الجذري.",
+    specs: [
+      { label: "الحوكمة", value: "ISO 27001, PCI DSS, NIST CSF" },
+      { label: "الكشف", value: "Wazuh, Splunk, ATT&CK" },
+      { label: "الاستجابة", value: "NIST 800-61, Volatility, YARA" },
+      { label: "الحماية", value: "IAM, PAM, DLP" },
+    ],
   },
 };

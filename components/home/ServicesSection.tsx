@@ -29,7 +29,7 @@
  */
 
 import CornerMarks from "@/components/ui/CornerMarks";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import {
   ArrowUpRight,
   ClipboardCheck,
@@ -48,6 +48,7 @@ import FadeIn from "@/components/ui/FadeIn";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { SERVICES, type Service } from "@/data/services";
 import { PROFILE } from "@/data/profile";
+import { getLang, getT, localized } from "@/lib/lang-server";
 
 /* Case id → case title, so proof links show the real title from data/cases.ts */
 const TITLE = new Map(caseEvidenceLibrary.map((c) => [c.id, c.title]));
@@ -246,6 +247,7 @@ const ROLES: Role[] = [
 ];
 
 export function ServicesSection() {
+  const tr = getT();
   return (
     <section
       id="services"
@@ -260,14 +262,14 @@ export function ServicesSection() {
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeader
           id="services-title"
-          eyebrow="Services // Roles & work"
+          eyebrow={tr("Services // Roles & work", "الخدمات // الأدوار والعمل")}
           japanese="役務"
-          titleA="What I"
-          titleB="Do."
-          description="Each card is a role I work in and the work you can hire me for in it. Each one ends with something you keep: a report, a running system or a trained team. Full-time, project or course; on site in Cairo or Benha, or online."
+          titleA={tr("What I", "ماذا")}
+          titleB={tr("Do.", "أقدّم.")}
+          description={tr("Each card is a role I work in and the work you can hire me for in it. Each one ends with something you keep: a report, a running system or a trained team. Full-time, project or course; on site in Cairo or Benha, or online.", "كل بطاقة دور أعمل فيه وما يمكنك الاستعانة بي فيه. وكل منها ينتهي بشيء يبقى معك: تقرير، أو نظام يعمل، أو فريق مدرّب. دوام كامل أو مشروع أو دورة، حضوريًا في القاهرة أو بنها، أو أونلاين من أي دولة.")}
         />
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-        {ROLES.map((r, idx) => {
+        {localized(ROLES).map((r, idx) => {
           const Icon = r.icon;
           const service = r.service ? SERVICE.get(r.service) : undefined;
           return (
@@ -296,7 +298,7 @@ export function ServicesSection() {
                 </p>
                 <ul
                   className="mb-5 flex flex-wrap gap-2"
-                  aria-label={`${r.title} focus areas`}
+                  aria-label={tr(`${r.title} focus areas`, `مجالات التركيز: ${r.title}`)}
                 >
                   {r.focus.map((focus) => (
                     <li
@@ -307,11 +309,11 @@ export function ServicesSection() {
                     </li>
                   ))}
                 </ul>
-                <div className="mb-5 py-2.5 px-3 border-l-2 border-accent bg-accent/5 font-mono text-[0.625rem] text-accent tracking-[0.15em] uppercase">
+                <div className="mb-5 py-2.5 px-3 border-s-2 border-accent bg-accent/5 font-mono text-[0.625rem] text-accent tracking-[0.15em] uppercase">
                   → {r.deliverable}
                 </div>
                 <span className="font-mono text-[0.5625rem] uppercase tracking-[0.3em] text-foreground/60 mb-2">
-                  Proof
+                  {tr("Proof", "الإثبات")}
                 </span>
                 <ul className="grid gap-2 mb-6">
                   {r.proof.map((p, i) => {
@@ -342,7 +344,7 @@ export function ServicesSection() {
                             {inner}
                           </a>
                         ) : (
-                          <Link prefetch={false} href={p.href ?? "/"} className={cls}>
+                          <Link href={p.href ?? "/"} className={cls}>
                             {inner}
                           </Link>
                         )}
@@ -356,10 +358,10 @@ export function ServicesSection() {
                   </span>
                   <div className="mt-4 flex items-center justify-between gap-3">
                     <a
-                      href={mailto(service?.subject ?? r.title)}
+                      href={mailto(getLang() === "ar" ? r.title : service?.subject ?? r.title)}
                       className="inline-flex items-center gap-1.5 font-mono text-[0.625rem] uppercase tracking-[0.2em] text-foreground/60 hover:text-tertiary transition-colors duration-300"
                     >
-                      <Mail size={12} aria-hidden="true" /> Ask about it
+                      <Mail size={12} aria-hidden="true" /> {tr("Ask about it", "استفسر عنها")}
                       <span className="sr-only"> — {r.title}</span>
                     </a>
                     <a
@@ -367,8 +369,8 @@ export function ServicesSection() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="shrink-0 p-2 border border-foreground/10 text-foreground/60 hover:text-white hover:bg-primary hover:border-primary transition-colors"
-                      aria-label={`Download the CV (${r.title})`}
-                      title="Download the CV"
+                      aria-label={tr(`Download the CV (${r.title})`, `حمّل السيرة الذاتية (${r.title})`)}
+                      title={tr("Download the CV", "حمّل السيرة الذاتية")}
                     >
                       <Download size={13} />
                     </a>

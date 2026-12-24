@@ -13,6 +13,7 @@ import React from "react";
 import { LayoutGrid, List, Search, X } from "lucide-react";
 import type { CaseKind } from "@/lib/shared";
 import { filterTab } from "@/components/ui/kit";
+import { useLang } from "@/lib/use-lang";
 
 type Facet = { value: string; count: number };
 
@@ -57,6 +58,7 @@ function CaseFilters({
   view,
   onViewChange,
 }: CaseFiltersProps) {
+  const { tr } = useLang();
   const isFiltered = Boolean(query) || activeCategory !== null || activeTools.length > 0 || activeKind !== null;
 
   return (
@@ -67,8 +69,8 @@ function CaseFilters({
           type="search"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
-          placeholder="Search by word — phishing, ransomware, Wazuh…"
-          aria-label="Search cases"
+          placeholder={tr("Search by word — phishing, ransomware, Wazuh…", "ابحث بكلمة: تصيّد، فدية، Wazuh…")}
+          aria-label={tr("Search cases", "البحث في القضايا")}
           autoComplete="off"
           spellCheck={false}
           className="w-full bg-transparent py-4 focus:outline-none text-lg font-light placeholder:text-foreground/60 font-mono"
@@ -79,7 +81,7 @@ function CaseFilters({
             onClick={onReset}
             className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 border border-primary/40 font-mono text-[0.625rem] font-bold uppercase tracking-[0.2em] text-primary-ink hover:bg-primary hover:text-white transition-colors duration-300"
           >
-            <X size={12} /> Clear
+            <X size={12} /> {tr("Clear", "مسح")}
           </button>
         )}
       </div>
@@ -87,8 +89,8 @@ function CaseFilters({
       {/* What kind of work: the strongest filter, so it comes first — a segmented
           bar whose active segment slides under the label */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-wrap border border-foreground/10 bg-surface/40 w-fit" role="group" aria-label="Filter by kind of work">
-          {[{ value: null, label: "Everything", count: totalCount }, ...kinds].map((k) => {
+        <div className="flex flex-wrap border border-foreground/10 bg-surface/40 w-fit" role="group" aria-label={tr("Filter by kind of work", "تصفية حسب نوع العمل")}>
+          {[{ value: null, label: tr("Everything", "الكل"), count: totalCount }, ...kinds].map((k) => {
             const active = activeKind === k.value;
             return (
               <button
@@ -101,11 +103,11 @@ function CaseFilters({
                 }`}
               >
                 <span
-                  className={`absolute inset-0 bg-primary origin-left transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${active ? "scale-x-100" : "scale-x-0"}`}
+                  className={`absolute inset-0 bg-primary origin-left rtl:origin-right transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${active ? "scale-x-100" : "scale-x-0"}`}
                   aria-hidden="true"
                 />
                 <span className="relative">
-                  {k.label} <span className="ml-1 tabular-nums">{k.count}</span>
+                  <bdi>{k.label}</bdi> <span className="ms-1 tabular-nums">{k.count}</span>
                 </span>
               </button>
             );
@@ -114,24 +116,24 @@ function CaseFilters({
 
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 font-mono text-[0.5625rem] uppercase tracking-[0.25em] text-foreground/60">
-            Sort
+            {tr("Sort", "الترتيب")}
             <select
               value={sort}
               onChange={(e) => onSortChange(e.target.value === "newest" ? "newest" : "recommended")}
               className="bg-surface border border-foreground/10 px-2 py-1.5 font-mono text-[0.625rem] uppercase tracking-[0.15em] text-foreground focus:outline-none focus:border-primary"
             >
-              <option value="recommended">Recommended</option>
-              <option value="newest">Newest</option>
+              <option value="recommended">{tr("Recommended", "المقترح")}</option>
+              <option value="newest">{tr("Newest", "الأحدث")}</option>
             </select>
           </label>
-          <div className="flex border border-foreground/10" role="group" aria-label="Layout">
+          <div className="flex border border-foreground/10" role="group" aria-label={tr("Layout", "طريقة العرض")}>
             {(["cards", "list"] as const).map((v) => (
               <button
                 key={v}
                 type="button"
                 onClick={() => onViewChange(v)}
                 aria-pressed={view === v}
-                aria-label={v === "cards" ? "Card view" : "List view"}
+                aria-label={v === "cards" ? tr("Card view", "عرض بطاقات") : tr("List view", "عرض قائمة")}
                 className={`p-2 transition-colors duration-300 ${view === v ? "bg-foreground/10 text-primary-ink" : "text-foreground/60 hover:text-foreground"}`}
               >
                 {v === "cards" ? <LayoutGrid size={14} /> : <List size={14} />}
@@ -141,14 +143,14 @@ function CaseFilters({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-3" role="group" aria-label="Filter by category">
+      <div className="flex flex-wrap gap-3" role="group" aria-label={tr("Filter by category", "تصفية حسب المجال")}>
         <button
           type="button"
           className={filterTab(activeCategory === null)}
           onClick={() => onCategoryChange(null)}
           aria-pressed={activeCategory === null}
         >
-          All <span className="ml-2 text-[0.5625rem] tabular-nums">{totalCount}</span>
+          {tr("All", "الكل")} <span className="ms-2 text-[0.5625rem] tabular-nums">{totalCount}</span>
         </button>
         {categories.map(({ value, count }) => (
           <button
@@ -158,13 +160,13 @@ function CaseFilters({
             onClick={() => onCategoryChange(activeCategory === value ? null : value)}
             aria-pressed={activeCategory === value}
           >
-            {value} <span className="ml-2 text-[0.5625rem] tabular-nums">{count}</span>
+            <bdi>{value}</bdi> <span className="ms-2 text-[0.5625rem] tabular-nums">{count}</span>
           </button>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by tool">
-        <span className="mr-2 font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">Tools</span>
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={tr("Filter by tool", "تصفية حسب الأداة")}>
+        <span className="me-2 font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">{tr("Tools", "الأدوات")}</span>
         {tools.map(({ value, count }) => {
           const active = activeTools.includes(value);
           return (
@@ -179,7 +181,7 @@ function CaseFilters({
                   : "text-tertiary bg-tertiary/10 border-tertiary/25 hover:border-tertiary"
               }`}
             >
-              {value} <span className="ml-1 tabular-nums">{count}</span>
+              <bdi>{value}</bdi> <span className="ms-1 tabular-nums">{count}</span>
             </button>
           );
         })}
@@ -187,8 +189,8 @@ function CaseFilters({
 
       <p className="flex items-center gap-3 font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60" role="status" aria-live="polite">
         <span className="w-2 h-2 bg-primary" aria-hidden="true" />
-        {resultCount} of {totalCount} case(s)
-        {isFiltered ? " match your filters" : " in the library"}
+        {resultCount} {tr("of", "من")} {totalCount} {tr("case(s)", "قضية")}
+        {isFiltered ? tr(" match your filters", " تطابق اختيارك") : tr(" in the library", " في المكتبة")}
       </p>
     </div>
   );

@@ -22,6 +22,16 @@ export type ShareImage = { url: string; width: number; height: number; type: str
 /* Pages without a card of their own borrow the nearest one */
 const BORROWED: Partial<Record<SharePage, SharePage>> = { certificates: "gallery", attack: "blog", writeups: "blog", tools: "cv", training: "teaching", journey: "gallery", labs: "blog" };
 
+/* The Arabic pages have cards in Arabic; the rest of them borrow the nearest */
+const ARABIC_CARD: Partial<Record<SharePage, string>> = { blog: "blog", attack: "blog", writeups: "blog", labs: "blog", videos: "blog", teaching: "teaching", training: "training", certificates: "certificates", journey: "journey", gallery: "journey" };
+
+/** The share card of a page under /ar */
+export function arabicShareImage(page: SharePage | "home", alt: string): ShareImage {
+  const own = `og/pages/ar-${(page !== "home" && ARABIC_CARD[page]) || "home"}.jpg`;
+  if (page.startsWith("tool-") || !existsSync(join(process.cwd(), "public", own))) return page === "home" ? OG_IMAGE : pageShareImage(page, alt);
+  return { url: absoluteUrl(own), width: 1200, height: 630, type: "image/jpeg", alt };
+}
+
 export function pageShareImage(page: SharePage, alt: string): ShareImage {
   const own = `og/pages/${page}.jpg`;
   const fallback = page.startsWith("tool-") ? "tools" : (BORROWED[page] ?? page);

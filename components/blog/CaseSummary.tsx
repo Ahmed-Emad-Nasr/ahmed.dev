@@ -20,6 +20,7 @@ import { useCopyLink } from "@/lib/use-copy-link";
 import { Check, Copy, ListChecks, Route, ShieldCheck, Fingerprint } from "lucide-react";
 import type { Artifact, CaseSummary as ParsedSummary, SummaryStep } from "@/lib/case-summary";
 import FadeIn from "@/components/ui/FadeIn";
+import { useLang } from "@/lib/use-lang";
 
 /* ── Inline highlighting ───────────────────────────────────────────────── */
 
@@ -39,6 +40,7 @@ function Rich({ text, code }: { text: string; code: readonly string[] }) {
       out.push(
         <code
           key={key}
+          dir="ltr"
           className="mx-[1px] px-1.5 py-[1px] font-mono text-[0.82em] text-tertiary bg-tertiary/10 border border-tertiary/20 [overflow-wrap:anywhere] [box-decoration-break:clone]"
         >
           {code[Number(m[1])]}
@@ -81,18 +83,19 @@ function Label({ index, icon, children, hint }: { index: string; icon: ReactNode
 }
 
 function Steps({ steps, code, start = 1 }: { steps: SummaryStep[]; code: readonly string[]; start?: number }) {
+  const { tr, en } = useLang();
   return (
-    <ol className="relative ml-1 border-l border-foreground/10 [overflow-wrap:anywhere]">
+    <ol className="relative ms-1 border-s border-foreground/10 [overflow-wrap:anywhere]">
       {steps.map((step, i) => (
-        <FadeIn as="li" x={-14} y={0} duration={0.55} delay={Math.min(i, 8) * 0.07} key={i} className="relative pl-6 md:pl-8 pb-5 last:pb-0">
+        <FadeIn as="li" x={-14} y={0} duration={0.55} delay={Math.min(i, 8) * 0.07} key={i} className="relative ps-6 md:ps-8 pb-5 last:pb-0">
           <span
-            className="absolute -left-[5px] top-[0.55em] w-[9px] h-[9px] bg-background border border-primary rotate-45"
+            className="absolute -start-[5px] top-[0.55em] w-[9px] h-[9px] bg-background border border-primary rotate-45"
             aria-hidden="true"
           />
           <span className="block font-mono text-[0.5625rem] font-bold tracking-[0.25em] text-foreground/65 mb-1 tabular-nums" aria-hidden="true">
-            STEP {String(start + i).padStart(2, "0")}
+            {tr("STEP", "خطوة")} {String(start + i).padStart(2, "0")}
           </span>
-          <p className="text-[0.95rem] md:text-base text-foreground/85 leading-relaxed font-light">
+          <p className="text-[0.95rem] md:text-base text-foreground/85 leading-relaxed font-light" {...en(step.text)}>
             <Rich text={step.text} code={code} />
           </p>
           {step.items && (
@@ -100,7 +103,7 @@ function Steps({ steps, code, start = 1 }: { steps: SummaryStep[]; code: readonl
               {step.items.map((item, k) => (
                 <li key={k} className="flex gap-3 text-sm text-foreground/75 leading-relaxed font-light">
                   <span className="font-mono text-tertiary shrink-0 select-none" aria-hidden="true">›</span>
-                  <span className="min-w-0"><Rich text={item} code={code} /></span>
+                  <span className="min-w-0" {...en(item)}><Rich text={item} code={code} /></span>
                 </li>
               ))}
             </ul>
@@ -120,6 +123,7 @@ const ARTIFACT_LABEL: Record<Artifact["kind"], string> = {
 };
 
 function ArtifactChip({ artifact }: { artifact: Artifact }) {
+  const { tr } = useLang();
   const { state, copy } = useCopyLink();
   const copied = state === "done";
   return (
@@ -129,10 +133,10 @@ function ArtifactChip({ artifact }: { artifact: Artifact }) {
       className="group inline-flex items-center gap-2 px-3 py-1.5 font-mono text-[0.6875rem] border border-foreground/10 bg-background/40 hover:border-accent/50 transition-colors"
     >
       {/* Accessible name = "Copy" + the visible text (voice control) */}
-      <span className="sr-only">Copy </span>
+      <span className="sr-only">{tr("Copy", "انسخ")} </span>
       <span className="text-[0.5625rem] font-bold uppercase tracking-[0.2em] text-foreground/65">{ARTIFACT_LABEL[artifact.kind]}</span>{" "}
       <span className={artifact.kind === "cve" || artifact.kind === "osvdb" ? "text-primary-ink" : "text-accent"}>{artifact.value}</span>
-      <span className="sr-only" aria-live="polite">{copied ? " — copied" : ""}</span>
+      <span className="sr-only" aria-live="polite">{copied ? tr(" — copied", " — تم النسخ") : ""}</span>
       {copied ? (
         <Check size={11} className="text-accent" aria-hidden="true" />
       ) : (
@@ -147,12 +151,13 @@ function ArtifactChip({ artifact }: { artifact: Artifact }) {
 type SummaryPart = "goal" | "work" | "artifacts";
 
 export default function CaseSummary({ summary: s, part }: { summary: ParsedSummary; part: SummaryPart }) {
+  const { tr, en } = useLang();
   let n = 1;
   const next = () => String(n++).padStart(2, "0");
 
   if (part === "goal") {
     return (
-      <p className="text-lg md:text-xl text-foreground leading-relaxed font-light border-l-2 border-primary pl-5">
+      <p className="text-lg md:text-xl text-foreground leading-relaxed font-light border-s-2 border-primary ps-5" {...en(s.objective)}>
         <Rich text={s.objective} code={s.code} />
       </p>
     );
@@ -165,9 +170,9 @@ export default function CaseSummary({ summary: s, part }: { summary: ParsedSumma
         <Label
           index="→"
           icon={<Fingerprint size={13} />}
-          hint="The exact addresses, vulnerability numbers and technique codes named in this case. Click one to copy it."
+          hint={tr("The exact addresses, vulnerability numbers and technique codes named in this case. Click one to copy it.", "العناوين وأرقام الثغرات ورموز الأساليب المذكورة في هذه القضية بالضبط. اضغط على أي منها لنسخه.")}
         >
-          Technical identifiers
+          {tr("Technical identifiers", "المعرّفات التقنية")}
         </Label>
         <div className="flex flex-wrap gap-2">
           {s.artifacts.map((a, i) => (
@@ -188,9 +193,9 @@ export default function CaseSummary({ summary: s, part }: { summary: ParsedSumma
           <Label
             index={next()}
             icon={<ListChecks size={13} />}
-            hint={s.phases.length ? "What this work covered, before the phases below." : "Each step, in the order I did it."}
+            hint={s.phases.length ? tr("What this work covered, before the phases below.", "ما شمله هذا العمل قبل المراحل التالية.") : tr("Each step, in the order I did it.", "كل خطوة بالترتيب الذي نفّذتها به.")}
           >
-            {s.phases.length ? "What was covered" : "Step by step"}
+            {s.phases.length ? tr("What was covered", "ما شمله العمل") : tr("Step by step", "خطوة بخطوة")}
           </Label>
           <Steps steps={s.steps} code={s.code} />
         </section>
@@ -198,17 +203,17 @@ export default function CaseSummary({ summary: s, part }: { summary: ParsedSumma
 
       {s.phases.length > 0 && (
         <section>
-          <Label index={next()} icon={<Route size={13} />} hint="The work was done in stages — each box is one stage.">
-            The work in {s.phases.length} phases
+          <Label index={next()} icon={<Route size={13} />} hint={tr("The work was done in stages — each box is one stage.", "أُنجز العمل على مراحل، وكل مربع مرحلة.")}>
+            {tr(`The work in ${s.phases.length} phases`, `العمل على ${s.phases.length} مراحل`)}
           </Label>
           <div className="grid gap-5">
             {s.phases.map((phase) => (
               <div key={phase.index} className="border border-foreground/5 bg-foreground/[0.015]">
                   <div className="flex flex-wrap items-center gap-3 px-5 py-3 border-b border-foreground/5 bg-foreground/[0.02]">
                     <span className="px-2 py-0.5 font-mono text-[0.5625rem] font-bold tracking-[0.25em] text-background bg-primary">
-                      PHASE {String(phase.index).padStart(2, "0")}
+                      {tr("PHASE", "مرحلة")} {String(phase.index).padStart(2, "0")}
                     </span>
-                    <h4 className="font-display text-sm md:text-base font-black uppercase tracking-tight text-foreground">
+                    <h4 className="font-display text-sm md:text-base font-black uppercase tracking-tight text-foreground" {...en(phase.title)}>
                       <Rich text={phase.title} code={s.code} />
                     </h4>
                   </div>
@@ -223,12 +228,12 @@ export default function CaseSummary({ summary: s, part }: { summary: ParsedSumma
 
       {s.outcome && (
         <section>
-          <Label index={next()} icon={<ShieldCheck size={13} />} hint="Where the work ended up.">
-            The result
+          <Label index={next()} icon={<ShieldCheck size={13} />} hint={tr("Where the work ended up.", "ما انتهى إليه العمل.")}>
+            {tr("The result", "النتيجة")}
           </Label>
           <div className="flex gap-4 border border-accent/25 bg-accent/[0.06] px-5 py-4">
             <ShieldCheck size={18} className="text-accent shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="text-[0.95rem] md:text-base text-foreground/85 leading-relaxed font-light">
+            <p className="text-[0.95rem] md:text-base text-foreground/85 leading-relaxed font-light" {...en(s.outcome)}>
               <Rich text={s.outcome} code={s.code} />
             </p>
           </div>

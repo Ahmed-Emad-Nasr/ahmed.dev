@@ -5,8 +5,14 @@
    made a second copy of the navbar and intro loader in the JavaScript every
    page downloads up front. Still rendered into the HTML (ssr). */
 
+import type { ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { LangLock } from "@/lib/use-lang";
 
-const StatusShell = dynamic(() => import("@/components/layout/PageShell"));
+const Shell = dynamic(() => import("@/components/layout/PageShell"));
 
-export default StatusShell;
+/* locked: the 404 page is one English file shown at any address, /ar/… too */
+export default function StatusShell({ locked = false, children }: { locked?: boolean; children: ReactNode }) {
+  const shell = <Shell>{children}</Shell>;
+  return locked ? <LangLock lang="en">{shell}</LangLock> : shell;
+}

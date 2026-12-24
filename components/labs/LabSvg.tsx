@@ -35,7 +35,7 @@ export default function LabSvg({ children, ...rest }: { children: ReactNode; vie
   }, []);
 
   return (
-    <svg ref={ref} {...rest}>
+    <svg ref={ref} direction="ltr" {...rest}>
       {children}
     </svg>
   );

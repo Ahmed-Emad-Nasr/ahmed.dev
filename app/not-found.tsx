@@ -9,13 +9,13 @@
      • the wording → the <h1> and <p> below.
    */
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import type { Metadata } from "next";
 import { libraryData } from "@/lib/library-data";
 import { summarize } from "@/lib/site";
 import { CV_PDF_HREF, normalizePublicHref } from "@/lib/shared";
 import { BookOpen, Briefcase, Code2, Crosshair, FileText, FolderSearch, GraduationCap, Handshake, Home, Images, Mail, PlayCircle, Users } from "lucide-react";
-import PageShell from "@/components/layout/StatusShell";
+import StatusShell from "@/components/layout/StatusShell";
 import {
   ctaPrimary, ctaSecondary,
   statusActions, statusCode, statusInner, statusLede, statusPage, statusReport, statusTitle,
@@ -55,7 +55,7 @@ const SUGGESTIONS = libraryData.cases.slice(0, 3).map((item) => ({
 
 export default function NotFound() {
   return (
-    <PageShell>
+    <StatusShell locked>
       <section className={statusPage}>
         <div className={statusInner}>
           <div className="flex items-center gap-4 mb-2">
@@ -70,12 +70,19 @@ export default function NotFound() {
             Nothing is broken on your side. The link you followed is old, or
             the address has a typo. Pick where to go next:
           </p>
+          {/* One file for both languages: GitHub Pages shows it for /ar/… addresses too */}
+          <p lang="ar" dir="rtl" className="mb-10 max-w-2xl border-s-2 border-primary ps-4 text-base leading-loose text-foreground/70">
+            هذه الصفحة غير موجودة: الرابط قديم أو العنوان فيه خطأ.{" "}
+            <Link href="/ar" className="text-primary-ink underline underline-offset-4">الصفحة الرئيسية بالعربية</Link>
+            {" · "}
+            <Link href="/ar/blog" className="text-primary-ink underline underline-offset-4">مكتبة القضايا</Link>
+          </p>
 
           <nav className={statusActions} aria-label="Main destinations">
-            <Link prefetch={false} href="/" className={ctaPrimary}>
+            <Link href="/" className={ctaPrimary}>
               <Home size={16} /> Go to the home page
             </Link>
-            <Link prefetch={false} href="/blog#cases" className={ctaSecondary}>
+            <Link href="/blog#cases" className={ctaSecondary}>
               <FolderSearch size={14} className="text-primary-ink" /> Browse the cases
             </Link>
             <a href={normalizePublicHref(CV_PDF_HREF)} target="_blank" rel="noopener noreferrer" className={ctaSecondary}>
@@ -94,7 +101,6 @@ export default function NotFound() {
               {SECTIONS.map(({ href, label, icon: Icon }) => (
                 <li key={href}>
                   <Link
-                    prefetch={false}
                     href={href}
                     className="group flex h-full items-center gap-3 border border-foreground/10 bg-surface/60 px-4 py-3 font-mono text-[0.625rem] font-bold uppercase tracking-[0.18em] text-foreground/75 hover:border-primary/50 hover:text-foreground transition-colors duration-300"
                   >
@@ -118,7 +124,6 @@ export default function NotFound() {
                 {SUGGESTIONS.map((entry) => (
                   <li key={entry.id}>
                     <Link
-                      prefetch={false}
                       href={`/blog/${entry.id}`}
                       className="group spotlight relative flex h-full flex-col bg-surface/60 border border-foreground/5 p-6 hover:border-primary/40 transition-colors duration-300"
                     >
@@ -140,6 +145,6 @@ export default function NotFound() {
           </p>
         </div>
       </section>
-    </PageShell>
+    </StatusShell>
   );
 }

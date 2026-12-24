@@ -35,7 +35,7 @@ import { CaseArticle } from "@/components/blog/case-dynamic";
 import PageShell from "@/components/layout/PageShell";
 import { absoluteUrl, caseUrl, summarize } from "@/lib/site";
 import { caseAttackMapping, parentTechnique, techniquesForCase } from "@/data/attack";
-import { caseDetails } from "@/data/case-details";
+import { caseDetails, type CaseDetail } from "@/data/case-details";
 import { caseNumbers } from "@/lib/case-numbers";
 import { caseKindOf, CASE_KINDS, X_HANDLE } from "@/lib/shared";
 import { jsonLd, PERSON_ID, PERSON_NAME, SITE_URL } from "@/lib/seo";
@@ -43,9 +43,23 @@ import { blogYoutubeVideos } from "@/data/youtube";
 import { videoById, videoPath } from "@/lib/videos";
 import { BLOG_ID, BLOG_URL } from "@/lib/page-ids";
 import { PLATFORM_PAGES } from "@/lib/collections";
+import { parseCaseSummary } from "@/lib/case-summary";
+import { languagesOf } from "@/lib/i18n";
+import { getLang, getT, localized } from "@/lib/lang-server";
 
 /* slug = the <case-id> part of the URL → the matching entry in data/cases.ts */
 const findCase = (slug: string) => caseEvidenceLibrary.find((item) => item.id === slug);
+
+/* The entry without its long description: CaseArticle gets that one parsed */
+const shownFields = ({ description, ...item }: (typeof caseEvidenceLibrary)[number]) => (void description, item);
+
+/* The case file in the page's language; an indicator's value (an address, a
+   hash, a path) is evidence and is never translated */
+const shownDetail = (detail?: CaseDetail): CaseDetail | undefined => {
+  if (!detail || getLang() === "en") return detail;
+  const { iocs, ...rest } = detail;
+  return { ...localized(rest), iocs: iocs?.map((i) => ({ ...i, note: localized(i.note) })) };
+};
 
 /* Any other slug is a 404 */
 export const dynamicParams = false;
@@ -111,7 +125,7 @@ export async function generateMetadata({
     description,
     keywords: [...new Set([...item.tags, ...item.tools, item.category, item.platform, `${item.platform} write-up`, `${item.category} report`, ...techniquesForCase(item.id).map((t) => `${t.id} ${t.name}`), "Ahmed Emad Nasr"])],
     authors: [{ name: PERSON_NAME, url: SITE_URL }],
-    alternates: { canonical: `/blog/${item.id}` },
+    alternates: { canonical: `/blog/${item.id}`, languages: languagesOf(`/blog/${item.id}`) },
     openGraph: {
       title: shareTitle,
       description: shareDescription,
@@ -143,6 +157,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const item = findCase(slug);
 
   if (!item) notFound();
+  const tr = getT();
 
   const screenshots = [...(caseScreenshotsByEvidenceId[item.id] ?? [])];
   /* Videos from data/youtube.ts whose caseId is this case */
@@ -161,6 +176,9 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const index = caseEvidenceLibrary.findIndex((c) => c.id === item.id);
   const previous = index > 0 ? caseEvidenceLibrary[index - 1] : null;
   const next = index < caseEvidenceLibrary.length - 1 ? caseEvidenceLibrary[index + 1] : null;
+
+  const kindOfWork = CASE_KINDS.find((k) => k.id === caseKindOf(item));
+  const kindLabel = kindOfWork ? tr(kindOfWork.short, kindOfWork.shortAr) : tr("Case", "قضية");
 
   /* JSON-LD for search engines (invisible): article + breadcrumb trail */
   const structuredData = jsonLd({
@@ -222,33 +240,36 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
+      {/* The Arabic page (app/ar/blog/[slug]) has its own */}
+      {getLang() === "en" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />}
       {/* PageShell = navbar + <main> + footer bar (no intro loader here) */}
       <PageShell>
         {/* Everything visible on the case page is drawn by CaseArticle.
             The props below are all it gets — add a prop here + in
             CaseArticle's Props type to pass something new. */}
         <CaseArticle
-        item={item}
+        item={localized(shownFields(item))}
+        summary={localized(parseCaseSummary(item.description))}
         screenshots={screenshots}
-        previous={previous ? { id: previous.id, title: previous.title } : null}
-        next={next ? { id: next.id, title: next.title } : null}
-        techniques={techniquesForCase(item.id)}
+        previous={previous ? localized({ id: previous.id, title: previous.title }) : null}
+        next={next ? localized({ id: next.id, title: next.title }) : null}
+        techniques={techniquesForCase(item.id).map((t) => ({ id: t.id, name: t.name, tactic: localized(t.tactic.replace(/-/g, " ")) }))}
         numbers={caseNumbers({
           detail: caseDetails[item.id],
           techniques: techniquesForCase(item.id),
           screenshots: screenshots.length,
           tools: item.tools,
+          lang: getLang(),
         })}
-        related={relatedTo(item)}
-        relatedVideos={relatedVideos}
-        detail={caseDetails[item.id]}
-        kindLabel={CASE_KINDS.find((k) => k.id === caseKindOf(item))?.short ?? "Case"}
+        related={relatedTo(item).map(({ title, category, ...rest }) => ({ ...rest, title: localized(title), category: localized(category) }))}
+        relatedVideos={localized(relatedVideos)}
+        detail={shownDetail(caseDetails[item.id])}
+        kindLabel={kindLabel}
         kind={caseKindOf(item)}
         /* A case from a platform with its own page (lib/collections.ts) links to it */
         collection={(() => {
           const page = PLATFORM_PAGES.find((p) => p.platform === item.platform);
-          return page ? { href: `/writeups/${page.slug}`, title: `${page.platform} write-ups` } : undefined;
+          return page ? { href: `/writeups/${page.slug}`, title: tr(`${page.platform} write-ups`, `تقارير ${page.platform}`) } : undefined;
         })()}
         />
       </PageShell>

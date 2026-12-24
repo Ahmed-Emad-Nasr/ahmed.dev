@@ -1,6 +1,6 @@
 /* The "free ways to help" cards of the donate pages (EN and AR): one list in, one grid out. */
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import type { LucideIcon } from "lucide-react";
 import FadeIn from "@/components/ui/FadeIn";
 import CornerMarks from "@/components/ui/CornerMarks";
@@ -21,7 +21,7 @@ export default function FreeWays({ heading, items }: { heading: string; items: r
       <h2 id="free-ways-title" className="mb-6 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-foreground/70">
         {heading}
       </h2>
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-4">
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-4">
         {items.map((w, i) => (
           <li key={w.title} className="relative">
             <FadeIn y={24} duration={0.6} delay={(i % 3) * 0.08} className="relative flex h-full flex-col gap-4 border border-foreground/10 bg-surface/60 p-6">

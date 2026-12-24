@@ -11,7 +11,7 @@
 
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { notFound } from "next/navigation";
 import { Check, Terminal } from "lucide-react";
 import PageShell from "@/components/layout/PageShell";
@@ -27,6 +27,7 @@ import { absoluteUrl } from "@/lib/site";
 import { pageShareImage } from "@/lib/og";
 import { pageMetadata } from "@/lib/page-meta";
 import { KEYWORDS, PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords } from "@/lib/seo";
+import { getLang, getT, localized } from "@/lib/lang-server";
 
 export const dynamicParams = false;
 
@@ -60,9 +61,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 const isComment = (line: string) => line.startsWith("#");
 
 export default async function ToolPage({ params }: { params: Promise<{ id: string }> }) {
+  const tr = getT();
   const found = find((await params).id);
   if (!found) notFound();
-  const { tool, project, title, description } = found;
+  const { title, description } = found;
+  const tool = localized(found.tool);
+  const project = localized(found.project);
   const url = absoluteUrl(`/projects/${project.id}`);
   const github = project.links.github;
 
@@ -126,13 +130,16 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
 
   return (
     <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
+      {getLang() === "en" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />}
       <article className="relative px-6 md:px-20 pt-36 md:pt-44 pb-24 overflow-hidden">
         <div className="max-w-6xl mx-auto relative z-10">
-          <BackCrumb href="/#work" label="All projects" current="Tool" />
+          <BackCrumb href="/#work" label={tr("All projects", "كل المشاريع")} current={tr("Tool", "أداة")} />
           <SectionHeader
             as="h1"
-            eyebrow={`Ahmed Emad Nasr // ${project.status === "live" ? "Live platform" : "Open-source tool"} · ${project.platform} · ${project.year}`}
+            eyebrow={tr(
+              `Ahmed Emad Nasr // ${project.status === "live" ? "Live platform" : "Open-source tool"} · ${project.platform} · ${project.year}`,
+              `أحمد عماد نصر // ${project.status === "live" ? "منصة تعمل" : "أداة مفتوحة المصدر"} · ${project.platform} · ${project.year}`,
+            )}
             japanese={tool.japanese}
             titleA={project.title}
             titleB={tool.headline}
@@ -143,26 +150,26 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
               project.links.live ? (
                 <div className="flex flex-wrap gap-3">
                   <a href={project.links.live} target="_blank" rel="noopener noreferrer" className={ctaPrimary}>
-                    Open the live site
-                    <span className="sr-only"> (opens in a new tab)</span>
+                    {tr("Open the live site", "افتح الموقع")}
+                    <span className="sr-only">{tr(" (opens in a new tab)", " (في تبويب جديد)")}</span>
                   </a>
                   {github && (
                     <a href={github} target="_blank" rel="noopener noreferrer" className={ctaSecondary}>
-                      <Github size={16} /> The code on GitHub
-                      <span className="sr-only"> (opens GitHub)</span>
+                      <Github size={16} /> {tr("The code on GitHub", "الكود على GitHub")}
+                      <span className="sr-only">{tr(" (opens GitHub)", " (يفتح GitHub)")}</span>
                     </a>
                   )}
                 </div>
               ) : github ? (
                 <a href={github} target="_blank" rel="noopener noreferrer" className={ctaPrimary}>
-                  <Github size={16} /> The code on GitHub
-                  <span className="sr-only"> (opens GitHub)</span>
+                  <Github size={16} /> {tr("The code on GitHub", "الكود على GitHub")}
+                  <span className="sr-only">{tr(" (opens GitHub)", " (يفتح GitHub)")}</span>
                 </a>
               ) : undefined
             }
           />
 
-          <ul className="mb-16 flex flex-wrap gap-2" aria-label="Built with">
+          <ul className="mb-16 flex flex-wrap gap-2" aria-label={tr("Built with", "بُنيت باستخدام")}>
             {project.stack.map((s) => (
               <li key={s} className={chipNeutral}>
                 {s}
@@ -171,10 +178,15 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
           </ul>
 
           {tool.screenshots && tool.screenshots.length > 0 && (
-            <section className="mb-16 grid grid-cols-1 md:grid-cols-2 gap-6" aria-label="Screenshots">
+            <section className="mb-16 grid grid-cols-1 md:grid-cols-2 gap-6" aria-label={tr("Screenshots", "صور")}>
               {tool.screenshots.map((s) => (
-                <figure key={s.src} className="relative aspect-video overflow-hidden border border-foreground/10 bg-surface">
-                  <Image src={normalizePublicHref(s.src)} alt={s.alt} fill unoptimized sizes="(max-width: 768px) 100vw, 50vw" className="object-cover object-top" />
+                <figure key={s.src} className="border border-foreground/10 bg-surface">
+                  {/* Opens the picture itself: the text in it is small on a phone */}
+                  <a href={normalizePublicHref(s.src)} target="_blank" rel="noopener noreferrer" className="group/shot relative block aspect-[16/10] overflow-hidden">
+                    <Image src={normalizePublicHref(s.src)} alt="" fill unoptimized sizes="(max-width: 768px) 100vw, 50vw" className="object-cover object-top transition-transform duration-500 group-hover/shot:scale-[1.03]" />
+                    <span className="sr-only">{tr("Open the full picture:", "افتح الصورة كاملة:")} {s.alt}</span>
+                  </a>
+                  <figcaption className="px-5 py-3 border-t border-foreground/10 text-sm text-foreground/70 leading-relaxed" aria-hidden="true">{s.alt}</figcaption>
                 </figure>
               ))}
             </section>
@@ -182,7 +194,7 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <FadeIn className={`${cardSurface} p-7 md:p-9`}>
-              <h2 className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink">What it does</h2>
+              <h2 className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink">{tr("What it does", "ماذا تفعل")}</h2>
               <ul className="mt-6 space-y-3">
                 {tool.features.map((f) => (
                   <li key={f} className="flex gap-3 text-sm md:text-[0.9375rem] text-foreground/80 leading-relaxed">
@@ -191,7 +203,7 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
                   </li>
                 ))}
               </ul>
-              <h2 className="mt-10 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">You need</h2>
+              <h2 className="mt-10 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">{tr("You need", "ما تحتاجه")}</h2>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {tool.requirements.map((r) => (
                   <li key={r} className={chipNeutral}>
@@ -204,13 +216,13 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
             <FadeIn delay={0.1} className="flex flex-col gap-8 min-w-0">
               <section className={`${cardSurface} p-7 md:p-9`} aria-labelledby="tool-install">
                 <h2 id="tool-install" className="flex items-center gap-2 font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-primary-ink">
-                  <Terminal size={14} aria-hidden="true" /> Install and run
+                  <Terminal size={14} aria-hidden="true" /> {tr("Install and run", "التثبيت والتشغيل")}
                 </h2>
                 {/* tabIndex: a box that scrolls sideways must be reachable by keyboard */}
-                <pre tabIndex={0} aria-label="Install commands" className="mt-6 overflow-x-auto bg-background border border-foreground/10 p-5 font-mono text-xs leading-relaxed">
+                <pre dir="ltr" tabIndex={0} aria-label={tr("Install commands", "أوامر التثبيت")} className="mt-6 overflow-x-auto bg-background border border-foreground/10 p-5 font-mono text-xs leading-relaxed">
                   <code>
                     {tool.install.map((line) => (
-                      <span key={line} className={`block ${isComment(line) ? "text-foreground/45" : "text-foreground/85"}`}>
+                      <span key={line} className={`block ${isComment(line) ? "text-foreground/65" : "text-foreground/85"}`}>
                         {isComment(line) ? line : `$ ${line}`}
                       </span>
                     ))}
@@ -221,7 +233,7 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
                     {tool.examples.map((e) => (
                       <div key={e.command}>
                         <dt className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-foreground/60">{e.label}</dt>
-                        <dd tabIndex={0} className="mt-1.5 overflow-x-auto">
+                        <dd dir="ltr" tabIndex={0} className="mt-1.5 overflow-x-auto">
                           <code className="block whitespace-pre font-mono text-xs text-foreground/85">$ {e.command}</code>
                         </dd>
                       </div>
@@ -233,9 +245,9 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
               {tool.sampleOutput && (
                 <section className={`${cardSurface} p-7 md:p-9`} aria-labelledby="tool-output">
                   <h2 id="tool-output" className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.3em] text-tertiary">
-                    What it prints
+                    {tr("What it prints", "ما تطبعه الأداة")}
                   </h2>
-                  <pre tabIndex={0} aria-label="Sample output" className="mt-6 overflow-x-auto bg-background border border-foreground/10 p-5 font-mono text-xs leading-relaxed text-foreground/80">
+                  <pre dir="ltr" tabIndex={0} aria-label={tr("Sample output", "مثال على المخرجات")} className="mt-6 overflow-x-auto bg-background border border-foreground/10 p-5 font-mono text-xs leading-relaxed text-foreground/80">
                     <code>{tool.sampleOutput}</code>
                   </pre>
                 </section>
@@ -244,10 +256,10 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
           </div>
 
           {others.length > 0 && (
-            <nav className="mt-24 flex flex-wrap items-center gap-4" aria-label="Other tools">
-              <span className="font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">More tools:</span>
+            <nav className="mt-24 flex flex-wrap items-center gap-4" aria-label={tr("Other tools", "أدوات أخرى")}>
+              <span className="font-mono text-[0.625rem] uppercase tracking-[0.3em] text-foreground/60">{tr("More tools:", "أدوات أخرى:")}</span>
               {others.map((p) => (
-                <Link key={p.id} prefetch={false} href={`/projects/${p.id}`} className={btnOutline}>
+                <Link key={p.id} href={`/projects/${p.id}`} className={btnOutline}>
                   {p.title}
                 </Link>
               ))}

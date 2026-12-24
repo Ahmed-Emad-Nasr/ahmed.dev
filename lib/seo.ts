@@ -320,6 +320,20 @@ export const KEYWORDS = {
     "student feedback",
   ],
   /* The Arabic teaching page (/ar/teaching): what students in Egypt type */
+  /* Every Arabic page (/ar/…): the name and the field, as people type them */
+  siteAr: [
+    "أحمد عماد نصر",
+    "احمد عماد نصر",
+    "أمن سيبراني",
+    "الأمن السيبراني",
+    "أمن المعلومات",
+    "مسؤول أمن معلومات",
+    "محلل SOC",
+    "محلل أمن سيبراني",
+    "الاستجابة للحوادث الأمنية",
+    "التحليل الجنائي الرقمي",
+    "حوكمة ومخاطر وامتثال GRC",
+  ],
   teachingAr: [
     "أحمد عماد نصر",
     "أحمد عماد نصر مدرب",

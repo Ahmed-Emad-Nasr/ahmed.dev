@@ -24,7 +24,7 @@
  */
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { Suspense, useCallback, useMemo, useState, ViewTransition, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowLeft,
@@ -45,7 +45,7 @@ import { useCopyLink } from "@/lib/use-copy-link";
 import type { CaseNumber } from "@/lib/case-numbers";
 import CaseNumbers from "@/components/blog/CaseNumbers";
 import CaseSummary from "@/components/blog/CaseSummary";
-import { parseCaseSummary } from "@/lib/case-summary";
+import type { CaseSummary as Summary } from "@/lib/case-summary";
 import CaseFile, { Answers, VerdictBar, caseFileHas } from "@/components/blog/CaseFile";
 import type { CaseDetail } from "@/data/case-details";
 import {
@@ -55,10 +55,10 @@ import {
   ctaPrimary,
   ctaSecondary,
   Chapter,
-  
 } from "@/components/ui/kit";
 import { preloadable } from "@/lib/perf/lazy";
 import FadeIn from "@/components/ui/FadeIn";
+import { useLang } from "@/lib/use-lang";
 
 /* preloadable = fetched in idle time and then rendered without a suspended
    frame: React holds back a suspended→ready swap for ~300ms, which is what
@@ -69,7 +69,6 @@ const Lightbox = preloadable(() => import("@/components/ui/Lightbox"));
 type CaseItem = {
   id: string;
   title: string;
-  description: string;
   platform: string;
   type: string;
   category: string;
@@ -107,15 +106,23 @@ type RelatedVideo = {
    hint = one plain sentence under the title. */
 /* What each kind of case is, for a reader who has never worked in security.
    Shown first in "The goal", above the case's own (technical) objective. */
-const PLAIN_GOAL: Record<CaseKind, string> = {
-  investigation:
+const PLAIN_GOAL: Record<CaseKind, readonly [en: string, ar: string]> = {
+  investigation: [
     "A security alert or a suspicious file landed on my desk. The job: work out whether it was a real attack, how far it got, and what has to be fixed.",
-  project:
+    "وصلني تنبيه أمني أو ملف مشبوه. المطلوب: هل هو هجوم حقيقي؟ وإلى أين وصل؟ وما الذي يجب إصلاحه؟",
+  ],
+  project: [
     "Something had to be built, not only studied — a working setup, a set of alarms or a plan that a security team could put to use the next day.",
-  lab:
+    "المطلوب هنا بناء شيء فعلي لا دراسته فقط: بيئة تعمل، أو مجموعة إنذارات، أو خطة يستطيع فريق الأمن استخدامها في اليوم التالي.",
+  ],
+  lab: [
     "A hands-on practice exercise on a training platform: a realistic scenario — attacking a practice system, or defending one as a security analyst — to learn exactly how real attacks are spotted and stopped.",
-  note:
+    "تمرين عملي على منصة تدريب بسيناريو واقعي: مهاجمة نظام مخصص للتدريب أو الدفاع عنه كمحلل أمن، لفهم كيف تُكتشف الهجمات الحقيقية وكيف تُوقف.",
+  ],
+  note: [
     "Study notes from a guided course — the ideas a security analyst needs to understand before handling a real incident.",
+    "ملاحظات دراسة من دورة موجّهة: الأفكار التي يحتاج محلل الأمن إلى فهمها قبل التعامل مع حادثة حقيقية.",
+  ],
 };
 
 function BlockTitle({
@@ -162,6 +169,7 @@ function Shot({
   title: string;
   onOpen: (i: number) => void;
 }) {
+  const { tr } = useLang();
   const [thumbFailed, setThumbFailed] = useState(false);
   return (
     <button
@@ -169,12 +177,12 @@ function Shot({
       onClick={() => onOpen(index)}
       /* Starts with the visible caption ("Evidence 03") so voice control
          ("click evidence 03") and the name agree */
-      aria-label={`Evidence ${String(index + 1).padStart(2, "0")} — open screenshot ${index + 1} of ${total}`}
+      aria-label={tr(`Evidence ${String(index + 1).padStart(2, "0")} — open screenshot ${index + 1} of ${total}`, `دليل ${String(index + 1).padStart(2, "0")}: افتح الصورة ${index + 1} من ${total}`)}
       className="spotlight group relative aspect-[16/10] overflow-hidden bg-surface border border-foreground/5 hover:border-primary/40 transition duration-300"
     >
       <Image
         src={normalizePublicHref(thumbFailed ? shot : getThumbnail(shot))}
-        alt={`${title} — screenshot ${index + 1}`}
+        alt={tr(`${title} — screenshot ${index + 1}`, `${title} — صورة ${index + 1}`)}
         fill
         sizes="(max-width: 768px) 50vw, 25vw"
         loading="lazy"
@@ -185,7 +193,7 @@ function Shot({
       />
       <div className="hover-reveal absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-3 z-10">
         <span className="font-mono text-[0.5625rem] font-bold tracking-[0.3em] uppercase text-white">
-          Evidence {String(index + 1).padStart(2, "0")}
+          {tr("Evidence", "دليل")} {String(index + 1).padStart(2, "0")}
         </span>
         <Maximize2 size={12} className="text-white/70" />
       </div>
@@ -195,6 +203,7 @@ function Shot({
 
 export default function CaseArticle({
   item,
+  summary,
   screenshots,
   previous,
   next,
@@ -208,6 +217,8 @@ export default function CaseArticle({
   collection,
 }: {
   item: CaseItem;
+  /** The description, parsed on the server (lib/case-summary.ts) */
+  summary: Summary;
   screenshots: string[];
   previous: Sibling;
   next: Sibling;
@@ -222,6 +233,9 @@ export default function CaseArticle({
   kind?: CaseKind;
   collection?: Collection;
 }) {
+  const { tr, lang, en } = useLang();
+  /* The case text has no Arabic yet (data/ar/cases.json): the page says so */
+  const englishText = en(summary.objective).lang === "en";
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
   /* The viewer's code is downloaded on the first open only */
   const openGallery = useCallback((i: number) => void Lightbox.preload().then(() => setGalleryIndex(i)), []);
@@ -237,13 +251,10 @@ export default function CaseArticle({
       screenshots.map((shot, i) => ({
         src: normalizePublicHref(shot),
         title: item.title,
-        description: `Evidence ${i + 1} of ${screenshots.length}`,
+        description: tr(`Evidence ${i + 1} of ${screenshots.length}`, `دليل ${i + 1} من ${screenshots.length}`),
       })),
-    [screenshots, item.title],
+    [screenshots, item.title, tr],
   );
-
-  /* The description is parsed once and shared by the three places that draw it */
-  const summary = useMemo(() => parseCaseSummary(item.description), [item.description]);
 
   /* A long title: the name as the heading, the bracketed detail under it */
   const titleParts = splitTitle(item.title);
@@ -263,10 +274,9 @@ export default function CaseArticle({
         {/* Breadcrumb */}
         <nav
           className="mb-10 flex flex-wrap items-center gap-3 font-mono text-[0.625rem] uppercase tracking-[0.3em]"
-          aria-label="Breadcrumb"
+          aria-label={tr("Breadcrumb", "مسار الصفحة")}
         >
           <Link
-            prefetch={false}
             href="/blog#cases"
             className="group flex items-center gap-2 text-primary-ink hover:text-foreground transition-colors"
           >
@@ -274,7 +284,7 @@ export default function CaseArticle({
               size={12}
               className="transition-transform duration-300 group-hover:-translate-x-[3.4px]"
             />{" "}
-            All cases
+            {tr("All cases", "كل القضايا")}
           </Link>
           <span className="text-foreground/20" aria-hidden="true">
             /
@@ -286,7 +296,6 @@ export default function CaseArticle({
                 /
               </span>
               <Link
-                prefetch={false}
                 href={collection.href}
                 className="text-tertiary hover:text-foreground transition-colors"
               >
@@ -330,7 +339,7 @@ export default function CaseArticle({
           </div>
           <p className="mt-5 font-mono text-xs uppercase tracking-[0.25em] text-tertiary">
             {collection ? (
-              <Link prefetch={false} href={collection.href} className="hover:text-foreground transition-colors duration-300">
+              <Link href={collection.href} className="hover:text-foreground transition-colors duration-300">
                 {item.platform}
               </Link>
             ) : (
@@ -345,12 +354,12 @@ export default function CaseArticle({
             <span className="flex items-center gap-2 font-mono text-xs">
               <Clock size={14} className="text-accent" />{" "}
               {detail?.pages
-                ? `${detail.pages}-page report · ~${item.readTime} min`
-                : `${item.readTime} min read`}
+                ? tr(`${detail.pages}-page report · ~${item.readTime} min`, `تقرير من ${detail.pages} صفحة · حوالي ${item.readTime} دقيقة`)
+                : tr(`${item.readTime} min read`, `قراءة ${item.readTime} دقيقة`)}
             </span>
             <span className="flex items-center gap-2 font-mono text-xs">
               <Calendar size={14} className="text-on-surface-variant/60" />{" "}
-              {formatDate(item.date)}
+              {formatDate(item.date, lang)}
             </span>
           </div>
         </FadeIn>
@@ -367,15 +376,14 @@ export default function CaseArticle({
 
         {/* ── The goal ── */}
         <section className="mb-16 md:mb-20" aria-labelledby="case-goal-title">
-          <Chapter n={chapter()} title="The goal" id="case-goal-title">
-            Why this work was done, in one sentence — no technical background
-            needed.
+          <Chapter n={chapter()} title={tr("The goal", "الهدف")} id="case-goal-title">
+            {tr("Why this work was done, in one sentence — no technical background needed.", "لماذا أُنجز هذا العمل، في جملة واحدة ودون حاجة إلى خلفية تقنية.")}
           </Chapter>
           {/* No tilt: on a panel this tall the 3D lean read as the page wobbling */}
           <div className="spotlight relative bg-surface/60 border border-foreground/5 hover:border-primary/20 transition duration-300 overflow-hidden">
-            <div className="absolute top-0 left-0 w-[3px] h-full bg-primary" />
+            <div className="absolute top-0 start-0 w-[3px] h-full bg-primary" />
             <div
-              className="absolute top-6 right-6 font-mono text-7xl md:text-8xl font-black text-foreground/[0.04] leading-none select-none"
+              className="absolute top-6 end-6 font-mono text-7xl md:text-8xl font-black text-foreground/[0.04] leading-none select-none"
               aria-hidden="true"
               data-deco={
                 screenshots.length
@@ -387,9 +395,9 @@ export default function CaseArticle({
               <div className="flex items-center gap-3">
                 <div className="w-2 h-2 bg-accent" />
                 <span className="font-mono text-[0.5625rem] font-normal text-foreground/60 tracking-[0.3em] uppercase">
-                  Case summary
+                  {tr("Case summary", "ملخص القضية")}
                 </span>
-                <span className="hidden sm:inline font-mono text-[0.5625rem] text-foreground/65 tracking-wider">
+                <span dir="ltr" className="hidden sm:inline font-mono text-[0.5625rem] text-foreground/65 tracking-wider">
                   ~/cases/{item.id}/brief.md
                 </span>
               </div>
@@ -401,17 +409,22 @@ export default function CaseArticle({
               {kind && (
                 <div>
                   <p className="mb-2 font-mono text-[0.5625rem] font-bold uppercase tracking-[0.3em] text-accent">
-                    In plain words
+                    {tr("In plain words", "بكلمات بسيطة")}
                   </p>
                   <p className="text-base md:text-lg text-foreground/80 leading-relaxed font-light">
-                    {PLAIN_GOAL[kind]}
+                    {tr(...PLAIN_GOAL[kind])}
                   </p>
                 </div>
               )}
               <div>
                 <p className="mb-3 font-mono text-[0.5625rem] font-bold uppercase tracking-[0.3em] text-foreground/60">
-                  The task itself
+                  {tr("The task itself", "المهمة نفسها")}
                 </p>
+                {englishText && (
+                  <p className="mb-4 text-sm text-foreground/65 leading-relaxed">
+                    تفاصيل هذا العمل مكتوبة بالإنجليزية كما سُجّلت وقت تنفيذه، وباقي الصفحة بالعربية.
+                  </p>
+                )}
                 <CaseSummary summary={summary} part="goal" />
               </div>
             </div>
@@ -424,14 +437,14 @@ export default function CaseArticle({
                     rel="noopener noreferrer"
                     className={ctaPrimary}
                   >
-                    <ExternalLink size={16} /> View technical PDF
+                    <ExternalLink size={16} /> {tr("View technical PDF", "افتح التقرير التقني PDF")}
                   </a>
                   <a
                     href={normalizePublicHref(item.href)}
                     download
                     className={ctaSecondary}
                   >
-                    <Download size={14} className="text-primary-ink" /> Download PDF
+                    <Download size={14} className="text-primary-ink" /> {tr("Download PDF", "حمّل PDF")}
                   </a>
                 </>
               )}
@@ -441,7 +454,7 @@ export default function CaseArticle({
                   onClick={() => openGallery(0)}
                   className={ctaSecondary}
                 >
-                  <Images size={14} className="text-primary-ink" /> See the screenshots
+                  <Images size={14} className="text-primary-ink" /> {tr("See the screenshots", "شاهد الصور")}
                   <span className="font-mono text-[0.625rem] text-foreground/60 tabular-nums">
                     {screenshots.length}
                   </span>
@@ -459,10 +472,10 @@ export default function CaseArticle({
                 )}
                 <span aria-live="polite">
                   {copyState === "done"
-                    ? "Copied"
+                    ? tr("Copied", "تم النسخ")
                     : copyState === "error"
-                      ? "Copy failed"
-                      : "Copy link"}
+                      ? tr("Copy failed", "تعذّر النسخ")
+                      : tr("Copy link", "انسخ الرابط")}
                 </span>
               </button>
             </div>
@@ -476,12 +489,12 @@ export default function CaseArticle({
                 about how the attack works rather than an incident */}
             <Chapter
               n={chapter()}
-              title={kind === "lab" || kind === "note" ? "How the attack works" : "What happened?"}
+              title={kind === "lab" || kind === "note" ? tr("How the attack works", "كيف يعمل الهجوم") : tr("What happened?", "ماذا حدث؟")}
               id="case-happened-title"
             >
               {kind === "lab" || kind === "note"
-                ? "The weakness in the system, and the steps that take advantage of it."
-                : "The incident itself: who was involved, what the attacker did and in what order."}
+                ? tr("The weakness in the system, and the steps that take advantage of it.", "نقطة الضعف في النظام، والخطوات التي تستغلها.")
+                : tr("The incident itself: who was involved, what the attacker did and in what order.", "الحادثة نفسها: من شارك فيها، وماذا فعل المهاجم وبأي ترتيب.")}
             </Chapter>
             <CaseFile detail={detail} title={item.title} part="happened" />
           </section>
@@ -489,23 +502,22 @@ export default function CaseArticle({
 
         {/* ── What I did ── */}
         <section className="mb-16 md:mb-20" aria-labelledby="case-did-title">
-          <Chapter n={chapter()} title="What I did" id="case-did-title">
-            My own work on this case, step by step, and the tools I used for
-            it.
+          <Chapter n={chapter()} title={tr("What I did", "ماذا فعلت")} id="case-did-title">
+            {tr("My own work on this case, step by step, and the tools I used for it.", "عملي في هذه القضية خطوة بخطوة، والأدوات التي استخدمتها.")}
           </Chapter>
           <div className="space-y-12">
             <CaseSummary summary={summary} part="work" />
             {detail?.answers?.length ? (
               <div>
-                <BlockTitle hint="Every question the room asks, in order, with the answer I found. Click an answer to copy it.">
-                  The room&apos;s questions — answered ({detail.answers.length})
+                <BlockTitle hint={tr("Every question the room asks, in order, with the answer I found. Click an answer to copy it.", "كل أسئلة الغرفة بالترتيب مع الإجابة التي وجدتها. اضغط على أي إجابة لنسخها.")}>
+                  {tr("The room's questions — answered", "أسئلة الغرفة وإجاباتها")} ({detail.answers.length})
                 </BlockTitle>
                 <Answers answers={detail.answers} />
               </div>
             ) : null}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
               <div>
-                <BlockTitle hint="The software used in this case.">Tools I used</BlockTitle>
+                <BlockTitle hint={tr("The software used in this case.", "البرامج المستخدمة في هذه القضية.")}>{tr("Tools I used", "الأدوات التي استخدمتها")}</BlockTitle>
                 <div className="flex flex-wrap gap-2">
                   {item.tools.map((tool) => (
                     <span key={tool} className={chipTertiary}>
@@ -515,7 +527,7 @@ export default function CaseArticle({
                 </div>
               </div>
               <div>
-                <BlockTitle hint="What this work shows I can do.">Skills it shows</BlockTitle>
+                <BlockTitle hint={tr("What this work shows I can do.", "ما يثبته هذا العمل من قدرات.")}>{tr("Skills it shows", "المهارات التي يُظهرها")}</BlockTitle>
                 <div className="flex flex-wrap gap-2">
                   {item.skillsGained.map((skill) => (
                     <span key={skill} className={chipAccent}>
@@ -531,9 +543,8 @@ export default function CaseArticle({
         {/* ── How to stop it happening again ── */}
         {has.prevent && (
           <section className="mb-16 md:mb-20" aria-labelledby="case-prevent-title">
-            <Chapter n={chapter()} title="How to stop it happening again" id="case-prevent-title">
-              The fixes, and the alarms that would catch the same attack next
-              time.
+            <Chapter n={chapter()} title={tr("How to stop it happening again", "كيف نمنع تكراره")} id="case-prevent-title">
+              {tr("The fixes, and the alarms that would catch the same attack next time.", "الإصلاحات، والإنذارات التي تكشف الهجوم نفسه في المرة القادمة.")}
             </Chapter>
             <CaseFile detail={detail} title={item.title} part="prevent" />
           </section>
@@ -541,15 +552,14 @@ export default function CaseArticle({
 
         {/* ── Evidence & supporting files ── */}
         <section className="mb-16 md:mb-20" aria-labelledby="case-evidence-title">
-          <Chapter n={chapter()} title="Evidence & supporting files" id="case-evidence-title">
-            The proof behind everything above: screenshots, technical
-            identifiers and the full report.
+          <Chapter n={chapter()} title={tr("Evidence & supporting files", "الأدلة والملفات الداعمة")} id="case-evidence-title">
+            {tr("The proof behind everything above: screenshots, technical identifiers and the full report.", "إثبات كل ما سبق: الصور والمعرّفات التقنية والتقرير الكامل.")}
           </Chapter>
           <div className="space-y-14">
             {screenshots.length > 0 && (
               <div>
-                <BlockTitle hint="Taken while doing the work. Click one to enlarge it.">
-                  Screenshots — {screenshots.length}
+                <BlockTitle hint={tr("Taken while doing the work. Click one to enlarge it.", "التُقطت أثناء العمل. اضغط على أي صورة لتكبيرها.")}>
+                  {tr("Screenshots", "الصور")} — {screenshots.length}
                 </BlockTitle>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                   {screenshots.map((shot, i) => (
@@ -575,16 +585,15 @@ export default function CaseArticle({
             {techniques.length > 0 && (
               <div>
                 <BlockTitle
-                  hint="MITRE ATT&CK is the public catalogue security teams use to name attacker techniques. These are the ones seen in this case — click one to see every other case that shows it."
+                  hint={tr("MITRE ATT&CK is the public catalogue security teams use to name attacker techniques. These are the ones seen in this case — click one to see every other case that shows it.", "MITRE ATT&CK هو الدليل العام الذي تستخدمه فرق الأمن لتسمية أساليب المهاجمين. هذه الأساليب التي ظهرت في القضية، اضغط على أي منها لترى كل القضايا الأخرى التي ظهر فيها.")}
                 >
-                  Attack techniques (MITRE ATT&amp;CK) — {techniques.length}
+                  {tr("Attack techniques (MITRE ATT&CK)", "أساليب الهجوم (MITRE ATT&CK)")} — {techniques.length}
                 </BlockTitle>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {techniques.map((t) => (
                     <li key={t.id}>
                       {/* The technique's own page: every other case that shows it */}
                       <Link
-                        prefetch={false}
                         href={`/attack/${t.id.split(".")[0]}`}
                         className="group spotlight relative flex h-full items-baseline gap-4 bg-surface/60 border border-foreground/5 px-5 py-4 hover:border-primary/40 transition-colors duration-300"
                       >
@@ -595,7 +604,7 @@ export default function CaseArticle({
                           {t.name}
                         </span>
                         <span className="hidden sm:block font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-foreground/60 shrink-0">
-                          {t.tactic.replace(/-/g, " ")}
+                          {t.tactic}
                         </span>
                       </Link>
                     </li>
@@ -605,13 +614,13 @@ export default function CaseArticle({
             )}
 
             <div>
-              <BlockTitle hint="Click a topic to see every other case about it.">Topics</BlockTitle>
+              <BlockTitle hint={tr("Click a topic to see every other case about it.", "اضغط على أي موضوع لترى كل القضايا عنه.")}>{tr("Topics", "الموضوعات")}</BlockTitle>
               <div className="flex flex-wrap gap-2">
                 {item.tags.map((tag) => (
                   <Link
-                    prefetch={false}
                     key={tag}
                     href={`/blog?q=${encodeURIComponent(tag)}#cases`}
+                    dir="ltr"
                     className="px-2.5 py-1 font-mono text-[0.5625rem] uppercase tracking-[0.15em] text-foreground/60 bg-foreground/[0.04] border border-foreground/10 hover:border-primary hover:text-primary-ink transition-colors"
                   >
                     #{tag}
@@ -625,12 +634,11 @@ export default function CaseArticle({
         {relatedVideos.length > 0 && (
           <section className="mb-16" aria-labelledby="case-videos-title">
             <BlockTitle id="case-videos-title" as="h2">
-              Watch it explained
+              {tr("Watch it explained", "شاهد الشرح")}
             </BlockTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {relatedVideos.map((video) => (
                 <Link
-                  prefetch={false}
                   key={video.videoId}
                   href={video.pagePath}
                   className="group spotlight flex gap-4 bg-surface/60 border border-foreground/5 p-5 hover:border-primary/40 transition-colors"
@@ -650,7 +658,7 @@ export default function CaseArticle({
                       </span>
                     )}
                     <span className="mt-3 block font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-tertiary">
-                      Watch the video
+                      {tr("Watch the video", "شاهد الفيديو")}
                     </span>
                   </span>
                 </Link>
@@ -662,13 +670,12 @@ export default function CaseArticle({
         {related.length > 0 && (
           <section className="mb-16" aria-labelledby="case-related-title">
             <BlockTitle id="case-related-title" as="h2">
-              Similar cases
+              {tr("Similar cases", "قضايا مشابهة")}
             </BlockTitle>
             <ul className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {related.map((entry) => (
                 <li key={entry.id}>
                   <Link
-                    prefetch={false}
                     href={`/blog/${entry.id}`}
                     className="group spotlight spotlight-blue relative flex h-full flex-col bg-surface/60 border border-foreground/5 p-6 hover:border-tertiary/50 transition-colors duration-300"
                   >
@@ -676,9 +683,9 @@ export default function CaseArticle({
                       {entry.title}
                     </span>
                     <span className="mt-auto font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-foreground/60">
-                      {entry.category} • {entry.readTime} min
+                      {entry.category} • {entry.readTime} {tr("min", "دقيقة")}
                       {entry.sharedTechniques > 0 &&
-                        ` • ${entry.sharedTechniques} shared technique(s)`}
+                        tr(` • ${entry.sharedTechniques} shared technique(s)`, ` • أساليب مشتركة: ${entry.sharedTechniques}`)}
                     </span>
                   </Link>
                 </li>
@@ -690,11 +697,10 @@ export default function CaseArticle({
         {/* Previous / next */}
         <nav
           className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-10 border-t border-foreground/10"
-          aria-label="Other cases"
+          aria-label={tr("Other cases", "قضايا أخرى")}
         >
           {previous ? (
             <Link
-              prefetch={false}
               href={`/blog/${previous.id}`}
               className="group spotlight relative flex flex-col gap-3 bg-surface/60 border border-foreground/5 p-6 hover:border-primary/40 transition-colors duration-300"
             >
@@ -703,7 +709,7 @@ export default function CaseArticle({
                   size={12}
                   className="transition-transform duration-300 group-hover:-translate-x-[3.4px]"
                 />{" "}
-                Previous
+                {tr("Previous", "السابقة")}
               </span>
               <span className="font-display text-base font-black uppercase tracking-tight text-foreground/80 group-hover:text-foreground">
                 {previous.title}
@@ -714,12 +720,11 @@ export default function CaseArticle({
           )}
           {next && (
             <Link
-              prefetch={false}
               href={`/blog/${next.id}`}
-              className="group spotlight relative flex flex-col items-end gap-3 text-right bg-surface/60 border border-foreground/5 p-6 hover:border-primary/40 transition-colors duration-300"
+              className="group spotlight relative flex flex-col items-end gap-3 text-end bg-surface/60 border border-foreground/5 p-6 hover:border-primary/40 transition-colors duration-300"
             >
               <span className="flex items-center gap-2 font-mono text-[0.625rem] uppercase tracking-[0.3em] text-primary-ink">
-                Next{" "}
+                {tr("Next", "التالية")}{" "}
                 <ArrowRight
                   size={12}
                   className="transition-transform duration-300 group-hover:translate-x-[3.4px]"
@@ -733,8 +738,8 @@ export default function CaseArticle({
         </nav>
 
         <div className="mt-10 flex justify-center">
-          <Link prefetch={false} href="/blog#cases" className={btnOutline}>
-            <ArrowLeft size={13} /> Back to the library
+          <Link href="/blog#cases" className={btnOutline}>
+            <ArrowLeft size={13} /> {tr("Back to the library", "العودة إلى المكتبة")}
           </Link>
         </div>
       </div>

@@ -10,20 +10,20 @@
  * The words: data/certificates-copy.ts (CERTS_AR).
  */
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import PageShell from "@/components/layout/PageShell";
 import PageEffects from "@/lib/perf/PageEffects";
 import { CertificateList } from "@/components/certificates/dynamic";
 import { CERTIFICATES, certificateGroupCount } from "@/data/certificates";
 import { CERTS_AR } from "@/data/certificates-copy";
 import { absoluteUrl } from "@/lib/site";
-import { pageShareImage } from "@/lib/og";
+import { arabicShareImage } from "@/lib/og";
 import { pageMetadata } from "@/lib/page-meta";
 import { KEYWORDS, PERSON_REF, WEBSITE_ID, breadcrumbs, jsonLd, pageKeywords, withAudience } from "@/lib/seo";
 import { AUDIENCE_LINE_AR } from "@/lib/shared";
-import { CERTIFICATES_AR_URL, CERTIFICATES_ID, CERTIFICATES_LANGUAGES } from "@/lib/page-ids";
-import { CERTIFICATE_SIZES, certificatePageUrl } from "@/lib/certificates-ld";
-import { arabicFont } from "@/app/ar/fonts";
+import { CERTIFICATES_AR_URL, CERTIFICATES_ID } from "@/lib/page-ids";
+import { CERTIFICATE_SIZES, certificateItems, certificatePageUrl } from "@/lib/certificates-ld";
+import ArabicFrame from "@/components/layout/ArabicFrame";
 
 const TITLE = "شهادات أحمد عماد نصر — أمن سيبراني وأمن معلومات";
 const DESCRIPTION = withAudience(
@@ -32,19 +32,13 @@ const DESCRIPTION = withAudience(
   AUDIENCE_LINE_AR,
 );
 
-const base = pageMetadata({
+export const metadata = pageMetadata({
   title: TITLE,
   description: DESCRIPTION,
   path: "/ar/certificates",
   keywords: pageKeywords(KEYWORDS.certificatesAr, KEYWORDS.certificates),
-  share: pageShareImage("certificates", "أحمد عماد نصر — الشهادات"),
+  share: arabicShareImage("certificates", "أحمد عماد نصر — الشهادات"),
 });
-
-export const metadata = {
-  ...base,
-  alternates: { canonical: "/ar/certificates", languages: CERTIFICATES_LANGUAGES },
-  openGraph: { ...base.openGraph, locale: "ar_EG", alternateLocale: ["en_US"] },
-};
 
 const STRUCTURED_DATA = jsonLd({
   "@context": "https://schema.org",
@@ -72,7 +66,7 @@ const STRUCTURED_DATA = jsonLd({
       },
     },
     breadcrumbs([
-      ["أحمد عماد نصر", absoluteUrl("/")],
+      ["أحمد عماد نصر", absoluteUrl("/ar")],
       ["الشهادات", CERTIFICATES_AR_URL],
     ]),
   ],
@@ -80,34 +74,25 @@ const STRUCTURED_DATA = jsonLd({
 
 export default function ArabicCertificatesPage() {
   return (
-    <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
-      <PageEffects />
-      {/* lang + dir: Arabic, right to left; the Cairo font (app/ar/fonts.ts) and .lang-ar in globals.css */}
-      <div lang="ar" dir="rtl" className={`lang-ar ${arabicFont.variable} pt-28 md:pt-32`}>
-        <p className="relative z-10 px-6 md:px-20 -mb-2">
-          <span className="flex max-w-7xl mx-auto flex-wrap gap-x-6 gap-y-2">
-            <Link
-              href="/certificates"
-              prefetch={false}
-              hrefLang="en"
-              lang="en"
-              dir="ltr"
-              className="inline-flex min-h-6 items-center gap-2 text-sm text-foreground/70 hover:text-primary-ink transition-colors"
-            >
-              Read this page in English <span aria-hidden="true">→</span>
-            </Link>
-            <span className="inline-flex min-h-6 items-center gap-1.5 text-sm text-foreground/60">
-              {CERTS_AR.galleryLink}{" "}
-              <Link prefetch={false} href="/ar/gallery" className="text-primary-ink hover:text-foreground underline underline-offset-4">
-                {CERTS_AR.galleryLinkText}
-              </Link>
-              .
+    <ArabicFrame>
+      <PageShell>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
+        <PageEffects />
+        <div className="pt-28 md:pt-32">
+          <p className="relative z-10 px-6 md:px-20 -mb-2">
+            <span className="flex max-w-7xl mx-auto flex-wrap gap-x-6 gap-y-2">
+              <span className="inline-flex min-h-6 items-center gap-1.5 text-sm text-foreground/60">
+                {CERTS_AR.galleryLink}{" "}
+                <Link href="/ar/gallery" className="text-primary-ink hover:text-foreground underline underline-offset-4">
+                  {CERTS_AR.galleryLinkText}
+                </Link>
+                .
+              </span>
             </span>
-          </span>
-        </p>
-        <CertificateList copy={CERTS_AR} sizes={CERTIFICATE_SIZES} />
-      </div>
-    </PageShell>
+          </p>
+          <CertificateList items={certificateItems("ar")} copy={CERTS_AR} sizes={CERTIFICATE_SIZES} />
+        </div>
+      </PageShell>
+    </ArabicFrame>
   );
 }

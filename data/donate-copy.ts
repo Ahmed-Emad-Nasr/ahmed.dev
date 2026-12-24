@@ -16,7 +16,6 @@ export const DONATE_AR = {
   titleB: "قهوة",
   intro: "الحالات والمعامل والمحتوى التعليمي في الموقع ده مجانية للقراءة. لو استفدت منها وحابب تدعم الشغل، تقدر من تحت. الموضوع اختياري تمامًا.",
   freeHeading: "مش حابب تتبرع؟ دي كمان بتفرق",
-  readEnglish: "Read this page in English",
   copyLink: { copy: "انسخ لينك الصفحة", done: "تم النسخ", failed: "تعذّر النسخ" },
   ways: {
     star: { title: "حط نجمة على المشاريع", text: "نجمة على GitHub بتساعد غيرك يلاقي الشغل.", cta: "افتح GitHub ↗" },

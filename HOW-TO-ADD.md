@@ -117,12 +117,24 @@ add it where it already lived — a step in `PATH` or a sport in `ATHLETICS` (`d
 
 ---
 
-## 5) Everything else
+## 5) The Arabic of what you added
+
+Every page also exists in Arabic (`/ar/…`). What you add appears there **at once, in English** — nothing breaks. To show it in Arabic:
+
+1. `npm run ar:missing` — prints every sentence that has no Arabic yet, like `"The sentence.": "",`
+2. Paste those lines into a file of `data/ar/` (`cases.json` for a case's title and summary, `case-files.json` for its case file, `home.json` for the rest) and write the Arabic between the last quotes.
+3. Leave `{0}`, `{1}` (the code chips) and `#` (a number) as they are. A name or a tool that stays in English goes in `data/ar/same.json`.
+
+Change an English sentence later and its Arabic disappears until you translate it again — so an old translation is never shown by mistake. The full guide: `data/ar/README.md`.
+
+---
+
+## 6) Everything else
 
 | To add | File |
 |---|---|
 | A project | `data/portfolio-data.ts` → `work` |
-| The note that explains each page (bottom corner, once per page) | `data/page-guides.ts` — change its `id` to show an edited note again |
+| The note that explains each page (bottom corner, once per page) | `data/page-guides.ts` (English and Arabic together) — change its `id` to show an edited note again |
 | Sports ("Off the Clock." on the home page) | `data/about.ts` → `ATHLETICS` |
 | The loader's timing (full on the first page, short after) | `DURATION` / `QUICK` / `READY_WAIT` in `components/layout/AppLoader.tsx` |
 | A role card ("What I Do." on the home page) | `components/home/ServicesSection.tsx` → `ROLES` (its `service:` picks the e-mail subject) |
@@ -134,7 +146,7 @@ add it where it already lived — a step in `PATH` or a sport in `ATHLETICS` (`d
 | LinkedIn followers | `linkedinFollowers` in `AUDIENCE`, `lib/shared.ts` — the only number written by hand (LinkedIn has no public way to read it). The stats, the CV line, the footer chips, every page's description and the JSON-LD (Google) update from it |
 | A new GitHub repository | **nothing** — every public repo shows under "More on GitHub" (below the projects) the morning after you make it. To make it a full project card: add it to `work` in `data/portfolio-data.ts`. To keep one off the site: its name in `HIDDEN_REPOS` (same file). Forks, archived repos, the profile README and the github.io site are never listed |
 | A new profile (like Wuzzuf or LinkedIn) | its link in `data/profile.ts` → `contact`, then the icon lists in `components/layout/ContactFooter.tsx` and `components/home/HeroSection.tsx`, and `SAME_AS` in `lib/seo.ts` (tells Google it is the same person) |
-| The CV | **only** replace `public/Assets/cv/AhmedEmadNasr_CV.pdf` (same name) and push — the site follows it by itself (see *What updates by itself*) |
+| The CV | **only** replace `public/Assets/cv/AhmedEmadNasr_CV.pdf` (same name) and push — the site follows it by itself (see *What updates by itself*). Lines that are new in the PDF show in English on `/ar/cv` until you translate them (step 5) |
 | A tool page (`/projects/<id>`) — what it does, how to run it, screenshots | `data/tools.ts` (the `id` must match the project in `data/portfolio-data.ts`); screenshots go in `public/Assets/projects/<id>/` as `.webp` — its share card: add a `tool-<id>` entry to `PAGES` in `scripts/og/generate-case-og.mjs`, then `npm run og:cases` |
 | A platform write-ups page (`/writeups/<platform>`) | `lib/collections.ts` → `PLATFORM_PAGES` (`platform` = the exact text the cases use) |
 | The training pages (`/training` and `/ar/training`) | the words of both in `data/training.ts` (English and Arabic — change both); the diploma comes from `data/teaching.ts` / `data/teaching-ar.ts` |

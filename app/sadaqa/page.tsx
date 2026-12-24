@@ -17,7 +17,7 @@
  */
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import PageShell from "@/components/layout/PageShell";
 import PageEffects from "@/lib/perf/PageEffects";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -121,7 +121,7 @@ export default function SadaqaPage() {
             {SADAQA_SECTIONS.map((s) => (
               <a key={s.id} href={`#adhkar-${s.id}`} data-tab={s.id} className={TAB_CLASS}>
                 {s.title}
-                <span data-progress={s.id} className="font-mono text-[0.625rem] tabular-nums text-foreground/45" />
+                <span data-progress={s.id} className="font-mono text-[0.625rem] tabular-nums text-foreground/65" />
               </a>
             ))}
             <a href="#adhkar-hisn" data-tab="hisn" className={TAB_CLASS}>
@@ -180,7 +180,7 @@ export default function SadaqaPage() {
                   <details key={ci} data-chapter={c.title} className="group border border-foreground/10 bg-surface/20">
                     <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-5 py-3 text-foreground">
                       <span className="font-display font-bold">{c.title}</span>
-                      <span className="font-mono text-[0.625rem] text-foreground/45">{c.items.length}</span>
+                      <span className="font-mono text-[0.625rem] text-foreground/65">{c.items.length}</span>
                     </summary>
                     {/* Filled the first time it is opened (SadaqaControls.tsx ← /sadaqa-hisn.json) */}
                     <div data-chapter-body={ci} className="grid gap-3 px-3 pb-3 md:px-4 md:pb-4">
@@ -191,11 +191,11 @@ export default function SadaqaPage() {
               </div>
             </section>
 
-            <footer className="mt-16 border-t border-foreground/10 pt-6 text-xs leading-relaxed text-foreground/55">
+            <footer className="mt-16 border-t border-foreground/10 pt-6 text-xs leading-relaxed text-foreground/65">
               <p>
                 النصوص من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله، والآيات بالرسم الإملائي، وأرقام الآيات مأخوذة من المصحف.
                 إن وجدت خطأً في أي نص فأرسل لي من{" "}
-                <Link prefetch={false} href="/#contact" className="underline hover:text-primary-ink">
+                <Link href="/#contact" className="underline hover:text-primary-ink">
                   صفحة التواصل
                 </Link>
                 ، جزاك الله خيرًا.

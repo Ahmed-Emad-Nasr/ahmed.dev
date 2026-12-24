@@ -25,7 +25,6 @@ export type TrainingCopy = {
   lead: string;
   back: { href: string; label: string; current: string };
   /** The link to the same page in the other language */
-  switchLang: { href: string; label: string; hrefLang: "en" | "ar" };
   stats: { value: string; label: string }[];
   audiencesTitle: string;
   /** In the order of the icons in TrainingContent: company, university, centre, career changer */
@@ -51,7 +50,6 @@ export const TRAINING_EN: TrainingCopy = {
   titleB: "Team.",
   lead: `The SOC & Cybersecurity Diploma I wrote and teach at AMIT Learning and NTI — ${DIPLOMA.hours} hours, a hands-on lab after every session — for your company, university or training centre. The whole diploma or one module, in English or Arabic, on site in Cairo or Benha, or online.`,
   back: { href: "/teaching", label: "Teaching", current: "Training for teams" },
-  switchLang: { href: "/ar/training", label: "اقرأ هذه الصفحة بالعربية", hrefLang: "ar" },
   stats: [
     { value: TEACHING_STATS[0].value, label: "Students taught" },
     { value: TEACHING_STATS[1].value, label: "Written testimonials" },
@@ -91,7 +89,6 @@ export const TRAINING_AR: TrainingCopy = {
   titleB: "فريقك.",
   lead: `دبلومة SOC والأمن السيبراني التي كتبتها وأدرّسها في AMIT والمعهد القومي للاتصالات — ${DIPLOMA.hours} ساعة، ولاب عملي بعد كل محاضرة — لشركتك أو جامعتك أو مركز التدريب. الدبلومة كاملة أو وحدة واحدة، بالعربية أو الإنجليزية، حضوريًا في القاهرة أو بنها، أو أونلاين.`,
   back: { href: "/ar/teaching", label: "التدريس", current: "تدريب الفرق" },
-  switchLang: { href: "/training", label: "Read this page in English", hrefLang: "en" },
   stats: [
     { value: TEACHING_STATS[0].value, label: "متدرب" },
     { value: TEACHING_STATS[1].value, label: "رأي مكتوب" },

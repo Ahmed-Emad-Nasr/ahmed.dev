@@ -8,24 +8,17 @@
  * detail) and the issuer's verification link where one exists. Filter
  * buttons by type; "View scan" opens the full image in the lightbox.
  *
- * Data: data/certificates.ts. Words: data/certificates-copy.ts (EN/AR).
+ * Data: data/certificates.ts, passed in by the page as `items` (only what a card
+ * shows, in the page's language). Words: data/certificates-copy.ts (EN/AR).
  * Pictures: Assets/certificates/<slug>-thumb.webp (npm run thumbs).
  */
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { Suspense, useMemo, useState } from "react";
 import { ArrowRight, ExternalLink, Maximize2, ShieldCheck } from "lucide-react";
-import {
-  CERTIFICATES,
-  certificateAlt,
-  certificateGroupCount,
-  certificateImagePath,
-  certificatePagePath,
-  certificateThumbPath,
-  certificateWhen,
-  type CertificateGroup,
-} from "@/data/certificates";
+import type { CertificateGroup } from "@/data/certificates";
+import { certificatePagePath } from "@/data/certificate-paths";
 import { CERTS_EN, type CertificatesCopy } from "@/data/certificates-copy";
 import { markLoaded, normalizePublicHref, sizeFor } from "@/lib/shared";
 import { preloadable } from "@/lib/perf/lazy";
@@ -41,40 +34,62 @@ const Lightbox = preloadable(() => import("@/components/ui/Lightbox"));
 /* The filter buttons, in order (labels: data/certificates-copy.ts) */
 const FILTERS: (CertificateGroup | "all")[] = ["all", "certifications", "education", "courses", "exams", "badges"];
 
-const VERIFIABLE = CERTIFICATES.filter((c) => c.verifyUrl).length;
-
-const fill = (text: string) =>
-  text
-    .replace("{all}", String(CERTIFICATES.length))
-    .replace("{professional}", String(certificateGroupCount("certifications")))
-    .replace("{verifiable}", String(VERIFIABLE));
-
-/* The lightbox holds every scan, in list order */
-const SLIDES = CERTIFICATES.map((c) => ({
-  src: normalizePublicHref(certificateImagePath(c.slug)),
-  title: `${c.title} — ${c.issuer}`,
-  description: [certificateWhen(c), c.hours, c.score, c.credentialId && `ID ${c.credentialId}`].filter(Boolean).join(" · ") + `\n${c.summary}`,
-}));
+/** One certificate as the page passes it (lib/certificates-ld.ts → certificateItems) */
+export type CertificateItem = {
+  slug: string;
+  group: CertificateGroup;
+  title: string;
+  kind: string;
+  issuer: string;
+  /** The issuer's name in English, for its logo */
+  logo: string;
+  when?: string;
+  hours?: string;
+  score?: string;
+  credentialId?: string;
+  summary: string;
+  verifyUrl?: string;
+  alt: string;
+  image: string;
+  thumb: string;
+};
 
 type Props = {
+  /** Every certificate, its words in the page's language */
+  items: readonly CertificateItem[];
   copy?: CertificatesCopy;
   /** Thumbnail sizes by slug (read from the files by the page): a portrait
       scan is shown from its top, a landscape one from its centre */
   sizes?: Readonly<Record<string, { width: number; height: number }>>;
 };
 
-export default function CertificateList({ copy = CERTS_EN, sizes = {} }: Props) {
+export default function CertificateList({ items, copy = CERTS_EN, sizes = {} }: Props) {
   const [filter, setFilter] = useState<CertificateGroup | "all">("all");
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
 
-  const shown = useMemo(
-    () => (filter === "all" ? CERTIFICATES : CERTIFICATES.filter((c) => c.group === filter)),
-    [filter],
+  const shown = useMemo(() => (filter === "all" ? items : items.filter((c) => c.group === filter)), [items, filter]);
+  const inGroup = (id: CertificateGroup) => items.filter((c) => c.group === id).length;
+  const verifiable = items.filter((c) => c.verifyUrl).length;
+  const fill = (text: string) =>
+    text
+      .replace("{all}", String(items.length))
+      .replace("{professional}", String(inGroup("certifications")))
+      .replace("{verifiable}", String(verifiable));
+
+  /* The lightbox holds every scan, in list order */
+  const slides = useMemo(
+    () =>
+      items.map((c) => ({
+        src: normalizePublicHref(c.image),
+        title: `${c.title} — ${c.issuer}`,
+        description: [c.when, c.hours, c.score, c.credentialId && `ID ${c.credentialId}`].filter(Boolean).join(" · ") + `\n${c.summary}`,
+      })),
+    [items],
   );
 
   const openScan = (slug: string) => {
-    setIndex(Math.max(0, CERTIFICATES.findIndex((c) => c.slug === slug)));
+    setIndex(Math.max(0, items.findIndex((c) => c.slug === slug)));
     void Lightbox.preload().then(() => setOpen(true));
   };
 
@@ -98,9 +113,9 @@ export default function CertificateList({ copy = CERTS_EN, sizes = {} }: Props) 
             <CounterChip
               tone="accent"
               stats={[
-                { value: String(CERTIFICATES.length).padStart(2, "0"), label: copy.statAll },
-                { value: String(certificateGroupCount("certifications")).padStart(2, "0"), label: copy.statProfessional },
-                { value: String(VERIFIABLE).padStart(2, "0"), label: copy.statVerifiable },
+                { value: String(items.length).padStart(2, "0"), label: copy.statAll },
+                { value: String(inGroup("certifications")).padStart(2, "0"), label: copy.statProfessional },
+                { value: String(verifiable).padStart(2, "0"), label: copy.statVerifiable },
               ]}
             />
           }
@@ -119,7 +134,7 @@ export default function CertificateList({ copy = CERTS_EN, sizes = {} }: Props) 
             >
               {copy.filters[id]}{" "}
               <span className="ms-1.5 font-mono text-[0.625rem] tabular-nums">
-                ({id === "all" ? CERTIFICATES.length : certificateGroupCount(id)})
+                ({id === "all" ? items.length : inGroup(id)})
               </span>
             </button>
           ))}
@@ -132,7 +147,7 @@ export default function CertificateList({ copy = CERTS_EN, sizes = {} }: Props) 
             after another (FadeIn) instead of jumping into their new places */}
         <ol key={filter} id="certificate-grid" className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {shown.map((c, idx) => {
-            const when = certificateWhen(c);
+            const when = c.when;
             const facts = [c.hours, c.score].filter(Boolean) as string[];
             return (
               <FadeIn as="li" y={20} duration={0.5} delay={(idx % 6) * 0.05} key={c.slug} id={c.slug} className="scroll-mt-28">
@@ -146,8 +161,8 @@ export default function CertificateList({ copy = CERTS_EN, sizes = {} }: Props) 
                     aria-label={`${copy.viewScan}: ${c.title}`}
                   >
                     <Image
-                      src={normalizePublicHref(certificateThumbPath(c.slug))}
-                      alt={certificateAlt(c)}
+                      src={normalizePublicHref(c.thumb)}
+                      alt={c.alt}
                       fill
                       unoptimized
                       sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
@@ -164,7 +179,7 @@ export default function CertificateList({ copy = CERTS_EN, sizes = {} }: Props) 
 
                   <div className="relative z-20 flex flex-1 flex-col p-6 md:p-7">
                     <div className="flex items-center gap-3 font-mono text-[0.625rem] text-primary-ink tracking-[0.2em] uppercase mb-3">
-                      <OrgLogo name={c.issuer} size="sm" />
+                      <OrgLogo name={c.logo} size="sm" />
                       <span className="min-w-0">
                         <bdi>{c.issuer}</bdi>
                       </span>
@@ -172,7 +187,7 @@ export default function CertificateList({ copy = CERTS_EN, sizes = {} }: Props) 
                     <h3
                       className={`font-display ${sizeFor(c.title, "text-lg md:text-xl", "text-base md:text-lg")} font-black uppercase text-foreground leading-tight mb-2`}
                     >
-                      <Link prefetch={false} href={certificatePagePath(c.slug)} className="hover:text-primary-ink transition-colors">
+                      <Link href={certificatePagePath(c.slug)} className="hover:text-primary-ink transition-colors">
                         <bdi>{c.title}</bdi>
                       </Link>
                     </h3>
@@ -205,7 +220,6 @@ export default function CertificateList({ copy = CERTS_EN, sizes = {} }: Props) 
                           </a>
                         )}
                         <Link
-                          prefetch={false}
                           href={certificatePagePath(c.slug)}
                           className="inline-flex min-h-6 items-center gap-1.5 font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-primary-ink hover:text-foreground transition-colors"
                         >
@@ -225,7 +239,7 @@ export default function CertificateList({ copy = CERTS_EN, sizes = {} }: Props) 
 
       {open && (
         <Suspense fallback={null}>
-          <Lightbox close={() => setOpen(false)} index={index} slides={SLIDES} />
+          <Lightbox close={() => setOpen(false)} index={index} slides={slides} />
         </Suspense>
       )}
     </section>

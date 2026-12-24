@@ -19,6 +19,7 @@
  */
 
 import type { Metadata } from "next";
+import { languagesOf } from "@/lib/i18n";
 import PageShell from "@/components/layout/PageShell";
 import PageEffects from "@/lib/perf/PageEffects";
 import {
@@ -39,6 +40,7 @@ import { absoluteUrl } from "@/lib/site";
 import { BLOG_ID, BLOG_URL } from "@/lib/page-ids";
 import { SITE_VIDEOS, videoUrl } from "@/lib/videos";
 import { X_HANDLE } from "@/lib/shared";
+import { getLang, getT, localized } from "@/lib/lang-server";
 
 /* The intro text under "The Blog." */
 const BLOG_DESCRIPTION =
@@ -61,6 +63,7 @@ export const metadata: Metadata = {
   keywords: pageKeywords(KEYWORDS.blog, KEYWORDS.response, KEYWORDS.operations),
   alternates: {
     canonical: "/blog",
+    languages: languagesOf("/blog"),
     types: { "application/rss+xml": [{ url: "/blog/feed.xml", title: "Ahmed Emad Nasr — Case Library" }] },
   },
   openGraph: {
@@ -133,9 +136,10 @@ function structuredData() {
 }
 
 export default function BlogPage() {
+  const tr = getT();
   return (
     <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
+      {getLang() === "en" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />}
       {/* No UI: #anchor jumps and filtered library links (lib/perf/PageEffects.tsx) */}
       <PageEffects />
 
@@ -144,18 +148,18 @@ export default function BlogPage() {
         <AreaIntro
           id="blog"
           as="h1"
-          eyebrow="Ahmed Emad Nasr // Blog"
+          eyebrow={tr("Ahmed Emad Nasr // Blog", "أحمد عماد نصر // المدونة")}
           japanese="記録"
-          titleA="The"
-          titleB="Blog."
-          description={BLOG_DESCRIPTION}
+          titleA={tr("The", "المدونة")}
+          titleB={tr("Blog.", "والقضايا.")}
+          description={localized(BLOG_DESCRIPTION)}
           /* The pill links under the title: href = a section id below, n = count badge */
           links={[
-            { href: "#cases", label: "Case library", n: libraryCounts.total },
-            { href: "#videos", label: "Videos", n: SITE_VIDEOS.length },
-            { href: "#attack", label: "Attack techniques covered", n: attackCoverage.techniqueCount },
-            { href: "#detections", label: "My alarm rules" },
-            { href: "#triage", label: "Try a real alert" },
+            { href: "#cases", label: tr("Case library", "مكتبة القضايا"), n: libraryCounts.total },
+            { href: "#videos", label: tr("Videos", "الفيديوهات"), n: SITE_VIDEOS.length },
+            { href: "#attack", label: tr("Attack techniques covered", "أساليب هجوم مغطاة"), n: attackCoverage.techniqueCount },
+            { href: "#detections", label: tr("My alarm rules", "قواعد الإنذار") },
+            { href: "#triage", label: tr("Try a real alert", "جرّب تنبيهًا حقيقيًا") },
           ]}
         />
       </div>
@@ -167,7 +171,7 @@ export default function BlogPage() {
 
       {/* ATT&CK and the alert stay red on purpose: there the red means
           heat and severity. */}
-      <AttackCoverage coverage={attackCoverage} />
+      <AttackCoverage coverage={localized(attackCoverage)} />
       <div className="tone-blue">
         <DetectionLibrary />
       </div>

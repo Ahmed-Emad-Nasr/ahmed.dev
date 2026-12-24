@@ -62,7 +62,7 @@ export function serveOut(root = join(process.cwd(), "out")) {
 export function samplePages(root = join(process.cwd(), "out")) {
   const pages = ["/", "/this-page-does-not-exist"];
   /* The pages of their own (lib/routes.ts) */
-  for (const page of ["blog", "teaching", "gallery", "ar/teaching", "cv", "videos", "training", "ar/training", "ar/gallery", "attack", "journey"]) if (existsSync(join(root, `${page}.html`))) pages.push(`/${page}`);
+  for (const page of ["blog", "teaching", "gallery", "ar/teaching", "cv", "videos", "training", "ar/training", "ar/gallery", "attack", "journey", "ar", "ar/blog", "ar/cv", "ar/journey", "ar/labs", "ar/videos", "ar/certificates", "ar/attack", "ar/donate", "ar/blog/soc336-report", "ar/blog/owasp-juice-shop", "ar/attack/T1059", "ar/journey/tryhackme", "ar/projects/webp-converter", "ar/writeups/tryhackme"]) if (existsSync(join(root, `${page}.html`))) pages.push(`/${page}`);
   const blogDir = join(root, "blog");
   const html = (name) => existsSync(join(blogDir, `${name}.html`));
   /* A case with a full case file and ones without */

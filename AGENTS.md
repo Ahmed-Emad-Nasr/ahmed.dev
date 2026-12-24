@@ -20,6 +20,9 @@ follow it. Where each thing goes and the full rules are in `AI-PROMPT.md`
 
 - Use only facts the owner gives or that are in the attached files — never
   invent numbers, dates, links, verification URLs or ATT&CK techniques; ask.
+- Every page also exists in Arabic at `/ar/…` with the same components: put
+  the Arabic of new sentences in `data/ar/*.json` (`data/ar/README.md`), and
+  write words inside a component as `tr("English", "العربية")`.
 - Testimonials are quoted exactly. A teaching change goes in both
   `data/teaching.ts` and `data/teaching-ar.ts`.
 - Keep CRLF line endings and the existing style; no new dependencies; don't
