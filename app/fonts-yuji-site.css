@@ -7,24 +7,14 @@
  * through to the visitor's own Japanese font (globals.css stacks).
  */
 
-/* core: けずなのはら中事人修出動場士情戦技整明武為画研練芸術証調起道錬鍛陣 */
+/* core: けずなのはらりアィエキスセタテデドナハマメュリル・ー一中事人仕会修出力動務器報場士対庫役応情戦技整明期武治為画監研統継続練芸術視証認調識起道錬鍛鑑陣 */
 @font-face {
   font-family: 'Yuji Syuku Site';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
   src: url(fonts/yuji-site-core.woff2) format('woff2');
-  unicode-range: U+0020, U+3051, U+305A, U+306A, U+306E-306F, U+3089, U+4E2D, U+4E8B, U+4EBA, U+4FEE, U+51FA, U+52D5, U+5834, U+58EB, U+60C5, U+6226, U+6280, U+6574, U+660E, U+6B66, U+70BA, U+753B, U+7814, U+7DF4, U+82B8, U+8853, U+8A3C, U+8ABF, U+8D77, U+9053, U+932C, U+935B, U+9663;
-}
-
-/* home: りアィエキスセタテデドナハマメュリル・ー一仕会力務器報対庫役応期治監統継続視認識鑑 */
-@font-face {
-  font-family: 'Yuji Syuku Site';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(fonts/yuji-site-home.woff2) format('woff2');
-  unicode-range: U+308A, U+30A2-30A3, U+30A8, U+30AD, U+30B9, U+30BB, U+30BF, U+30C6-30C7, U+30C9-30CA, U+30CF, U+30DE, U+30E1, U+30E5, U+30EA-30EB, U+30FB-30FC, U+4E00, U+4ED5, U+4F1A, U+529B, U+52D9, U+5668, U+5831, U+5BFE, U+5EAB, U+5F79, U+5FDC, U+671F, U+6CBB, U+76E3, U+7D71, U+7D99-7D9A, U+8996, U+8A8D, U+8B58, U+9451;
+  unicode-range: U+0020, U+3051, U+305A, U+306A, U+306E-306F, U+3089-308A, U+30A2-30A3, U+30A8, U+30AD, U+30B9, U+30BB, U+30BF, U+30C6-30C7, U+30C9-30CA, U+30CF, U+30DE, U+30E1, U+30E5, U+30EA-30EB, U+30FB-30FC, U+4E00, U+4E2D, U+4E8B, U+4EBA, U+4ED5, U+4F1A, U+4FEE, U+51FA, U+529B, U+52D5, U+52D9, U+5668, U+5831, U+5834, U+58EB, U+5BFE, U+5EAB, U+5F79, U+5FDC, U+60C5, U+6226, U+6280, U+6574, U+660E, U+671F, U+6B66, U+6CBB, U+70BA, U+753B, U+76E3, U+7814, U+7D71, U+7D99-7D9A, U+7DF4, U+82B8, U+8853, U+8996, U+8A3C, U+8A8D, U+8ABF, U+8B58, U+8D77, U+9053, U+932C, U+935B, U+9451, U+9663;
 }
 
 /* blog: 件当検番知簿網羅記録 */
