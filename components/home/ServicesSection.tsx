@@ -64,9 +64,8 @@ const malware = caseEvidenceLibrary.filter(
 ).length;
 
 /* "Ask about it": the visitor's mail app, with a subject and a short form */
-const BODY = "Hi Ahmed,\n\nOrganisation:\nWhat we need:\nTimeline:\n";
-const mailto = (subject: string) =>
-  `mailto:${PROFILE.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(BODY)}`;
+const mailto = (subject: string, body: string) =>
+  `mailto:${PROFILE.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 const SERVICE = new Map(SERVICES.map((s) => [s.id, s]));
 
 /* The shape of one card — every entry in ROLES must have these fields */
@@ -358,7 +357,10 @@ export function ServicesSection() {
                   </span>
                   <div className="mt-4 flex items-center justify-between gap-3">
                     <a
-                      href={mailto(getLang() === "ar" ? r.title : service?.subject ?? r.title)}
+                      href={mailto(
+                        getLang() === "ar" ? r.title : service?.subject ?? r.title,
+                        tr("Hi Ahmed,\n\nOrganisation:\nWhat we need:\nTimeline:\n", "أهلًا أحمد،\n\nالجهة:\nالمطلوب:\nالموعد المناسب:\n"),
+                      )}
                       className="inline-flex items-center gap-1.5 font-mono text-[0.625rem] uppercase tracking-[0.2em] text-foreground/60 hover:text-tertiary transition-colors duration-300"
                     >
                       <Mail size={12} aria-hidden="true" /> {tr("Ask about it", "استفسر عنها")}

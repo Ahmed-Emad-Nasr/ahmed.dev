@@ -13,8 +13,9 @@ import OrgLogo from "@/components/ui/OrgLogo";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ExperienceReveal from "@/components/home/ExperienceReveal";
 import ShowMore from "@/components/ui/ShowMore";
-import { sizeFor } from "@/lib/shared";
-import { getT, localized } from "@/lib/lang-server";
+import { normalizePublicHref, sizeFor } from "@/lib/shared";
+import { getLang, getT, localized } from "@/lib/lang-server";
+import { localPath } from "@/lib/i18n";
 
 /*
  * ═══ components/home/ExperienceTimeline.tsx — the EXPERIENCE section (#experience) ═══
@@ -175,7 +176,7 @@ export default function ExperienceTimeline() {
                   <div className="relative z-10 px-6 md:px-12 pb-6 flex flex-wrap gap-3">
                     {item.proof && (
                       <a
-                        href={item.proof.href}
+                        href={normalizePublicHref(localPath(getLang(), item.proof.href))}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="group/proof inline-flex items-center gap-2 px-3 py-2 border border-accent/30 bg-accent/5 font-mono text-[0.5625rem] font-bold uppercase tracking-[0.2em] text-accent hover:bg-accent hover:text-background transition-colors duration-300"

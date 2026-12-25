@@ -31,7 +31,7 @@ import type { Experience, PortfolioData, WorkItem } from "@/data/types";
 import { knowledgeEducationItems } from "@/data/experience";
 import { CONTRIBUTIONS, SPOKEN_LANGUAGES } from "@/data/contributions";
 import { certificatePagePath } from "@/data/certificate-paths";
-import { GITHUB_USERNAME, normalizePublicHref } from "@/lib/shared";
+import { GITHUB_USERNAME } from "@/lib/shared";
 import { PROFILE } from "@/data/profile";
 
 /* "2026-02-01" → "Feb 2026" */
@@ -45,7 +45,7 @@ const monthYear = (iso: string) => {
 
 /* Proof per role: the certificate's own page (/certificates/<slug>,
    data/certificates.ts), and the case-library view of the work done there */
-const cert = (slug: string) => normalizePublicHref(certificatePagePath(slug));
+const cert = certificatePagePath;
 const ROLE_PROOF: Record<string, Pick<Experience, "proof" | "cases">> = {
   "AMIT Learning": { proof: { label: "CCEP educator certificate", href: cert("ccep-certified-cybersecurity-educator-professional") } },
   "Banque Misr": { proof: { label: "Internship certificate", href: cert("banque-misr-rowad-information-security-summer-training") } },
