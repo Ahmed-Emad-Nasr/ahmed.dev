@@ -36,10 +36,10 @@ export interface LiveStats {
 }
 
 export const LIVE_STATS: LiveStats = {
-  "checked": "2026-12-24",
+  "checked": "2026-12-25",
   "youtube": {
     "subscribers": 656,
-    "views": 45535,
+    "views": 45642,
     "videos": 107
   },
   "playlists": [
