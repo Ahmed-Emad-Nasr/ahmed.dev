@@ -158,6 +158,24 @@ Change an English sentence later and its Arabic disappears until you translate i
 
 ---
 
+## What happens after a push
+
+`.github/workflows/nextjs.yml` runs these one after the other. The Actions tab shows them as a picture:
+
+1. **Checks before the deploy.** Lint, types, data and assets, every internal link, every page in both languages, nothing private in the site, and then a visit in a real browser on a computer and a phone (`npm run check:visit`). If a main page does not work, nothing is published and visitors keep the version they have.
+2. **Deploy.** If GitHub Pages does not answer, it is tried a second time.
+3. **The same visit on the live site.** If the new version is broken for visitors, the last good version goes back by itself, and the run is marked as failed so you get an e-mail.
+
+By hand, in the **Actions** tab:
+
+| Workflow | Use it when |
+|---|---|
+| *Live site health* → Run workflow | you want to know now whether the site is fine |
+| *Restore an earlier version* → Run workflow → `previous` | you published something you don't like. It goes back up to two weeks. Undo the change in the code too: the daily deploy publishes the code again every morning |
+| *Deploy to Pages* → Run workflow → "Publish even if a check fails" | you are sure and in a hurry |
+
+---
+
 ## What updates by itself
 
 Every morning (05:17 Cairo) GitHub Actions (`.github/workflows/nextjs.yml`) refreshes these, commits the data back and deploys — nothing to do:
@@ -178,7 +196,7 @@ Every morning (05:17 Cairo) GitHub Actions (`.github/workflows/nextjs.yml`) refr
 | The national-service note (contact section + footer), on only between its dates | `data/status.ts` — change the dates there | — |
 | Years at Al Ahly, the © year | counted at every build (`AHLY_SINCE` in `data/about.ts`) | — |
 | security.txt "Expires" date | every build | — |
-| Package updates | Dependabot every Monday; minor/patch updates that pass the checks merge and deploy by themselves (`.github/workflows/dependabot-auto-merge.yml`); major versions wait for you | — |
+| Package updates | Dependabot every Monday; minor/patch updates that pass the checks merge and deploy by themselves (`.github/workflows/dependabot-auto-merge.yml`); major versions wait for you, and so does an update that fails a check (a comment on the pull request says so) | — |
 
 **Official YouTube numbers (optional, recommended):** create a free *YouTube Data API v3* key (Google Cloud Console → APIs & Services → enable "YouTube Data API v3" → Credentials → Create API key), then in GitHub: **Settings → Secrets and variables → Actions → New repository secret**, name `YOUTUBE_API_KEY`. Without it the numbers are read from the channel's public pages, which works but can break if YouTube changes its page — then the last numbers simply stay.
 
@@ -188,24 +206,24 @@ After each deploy the changed pages are sent to Bing & co. through **IndexNow** 
 
 Every week a dated copy of the main pages and the CV PDF is saved on the **Wayback Machine** (`scripts/archive.mjs`) — at `https://web.archive.org/web/*/ahmed-emad-nasr.github.io/ahmed.dev*`, readable even if GitHub Pages is ever down.
 
-**The schedules never fall asleep:** GitHub stops the scheduled runs of a repo with no activity for 60 days. The `keepalive` job (in `nextjs.yml` daily and `site-health.yml` weekly) re-enables every scheduled workflow through GitHub's API, which resets that count — no dummy commits.
+**The schedules never fall asleep:** GitHub stops the scheduled runs of a repo with no activity for 60 days. The `keepalive` job (in `nextjs.yml` and `site-health.yml`, both daily) re-enables every scheduled workflow through GitHub's API, which resets that count — no dummy commits.
 
 **The contact form** sends straight to your inbox through Web3Forms (free: 250 messages a month) — the key is in `data/contact-form.ts` (make a new one at web3forms.com to change the inbox). If a send ever fails, the form opens the visitor's mail app instead, so no message is lost. While the national-service dates apply, the visitor reads "Sent — … my reply may take a while".
 
 **Search keywords:** every "name + role" pair ("ahmed emad soc", "ahmed grc", "ahmed emad nasr info sec", the Arabic ones …) is built in `lib/seo.ts` — add a name to `NAME_ROLE_NAMES` or a role to `NAME_ROLE_TERMS` and every pair appears on the home page by itself. Google Search Console is verified with the meta tags in `app/layout.tsx` (`verification`); keep them.
 
-**Accessibility:** every pull request (Dependabot's too) runs `npm run check:a11y` (axe-core, WCAG 2.2 AA, phone + desktop, dark + light) — an update that breaks accessibility is not merged by itself.
+**Accessibility:** every pull request (Dependabot's too) runs `npm run check:a11y` (axe-core, WCAG 2.2 AA, phone + desktop, dark + light) — an update that breaks accessibility is not merged by itself. The same audit runs every Monday on the code itself, because a problem there holds up every update.
 
-**When something breaks you get an e-mail** (a GitHub issue; one at a time, and it closes by itself once things work again). This needs **Issues turned on**: repository **Settings → General → Features → Issues** ✓. With Issues off nothing breaks: a failed deploy still sends GitHub's own "Run failed" e-mail, and the weekly checks (live site, links) fail their run on purpose so that e-mail reaches you, with the report in the run's summary — only the CV note stays a warning in the deploy log.
+**When something breaks you get an e-mail** (a GitHub issue; one at a time, and it closes by itself once things work again). This needs **Issues turned on**: repository **Settings → General → Features → Issues** ✓. With Issues off nothing breaks: a failed deploy still sends GitHub's own "Run failed" e-mail, and the checks of the live site and the links fail their run on purpose so that e-mail reaches you, with the report in the run's summary — only the CV note stays a warning in the deploy log.
 
 | Issue | Opened by | When |
 |---|---|---|
-| "The daily deploy failed" | `nextjs.yml` (the `alert` job) | a check, the build or the deploy failed — the live site keeps its last good version |
+| "The deploy needs a look" | `nextjs.yml` (the `report` job) | a check, the build or the deploy failed, or the visit found something — the issue says whether the new version is live |
 | "CV sync needs a look" | `nextjs.yml` | the new CV PDF could not be read with confidence |
-| "The live site needs a look" | `.github/workflows/site-health.yml`, every Monday | a page or image on the LIVE site does not open, the CV PDF is missing, the last deploy is over 3 days old, YouTube / TryHackMe numbers have not been read for a week (an expired `YOUTUBE_API_KEY`, for example), or a Lighthouse score fell under its floor (`scripts/check-speed.mjs` — the issue names what costs the points) |
-| "Broken external links" | `links.yml`, every Monday | a link to another site is dead |
+| "The live site needs a look" | `.github/workflows/site-health.yml`, every morning | a page or image on the LIVE site does not open, a step of the visit fails (search, theme, Arabic, a case, the contact form, no internet), the CV PDF is missing, the last deploy is over 3 days old, YouTube / TryHackMe numbers have not been read for a week (an expired `YOUTUBE_API_KEY`, for example), or on Mondays a Lighthouse score fell under its floor (`scripts/check-speed.mjs` — the issue names what costs the points) or the accessibility audit found something. When the site is broken for visitors, it is also deployed again right away |
+| "Broken external links" | `links.yml`, every Monday | a link to another site is dead for sure (404, 410, the site is gone). Sites that refuse programs or answer too slowly are only listed in the run's summary |
 
-Run any of it by hand: `npm run videos:sync`, `npm run stats:sync`, `npm run cv:sync` (`-- --force` to read the same CV again), `npm run credly:sync`, `npm run fonts:kanji` (after a build), `npm run health:live`, `npm run health:speed`, `npm run archive`, `npm run check:a11y` (after a build).
+Run any of it by hand: `npm run videos:sync`, `npm run stats:sync`, `npm run cv:sync` (`-- --force` to read the same CV again), `npm run credly:sync`, `npm run fonts:kanji` (after a build), `npm run health:live`, `npm run health:speed`, `npm run archive`, and after a build `npm run check:build`, `npm run check:visit`, `npm run check:a11y`.
 
 ## If something fails
 

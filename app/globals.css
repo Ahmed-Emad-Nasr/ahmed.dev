@@ -124,6 +124,10 @@
        wants 4.5:1). Text gets a lighter cut of the same red: 5:1 on the
        background, 4.6:1 on cards. Buttons and borders keep --primary. */
     --primary-ink: #f0304f;
+    /* The red words in the big titles. Their glow (text-shadow, further down)
+       lights the black behind them a little, and #bc002d fell to 2.9:1 there:
+       just under the 3:1 that WCAG wants for big text. One shade up: 3.1:1. */
+    --primary-display: #c4002f;
     --accent: #ffd700;
     --tertiary: #00d2ef;
 
@@ -151,6 +155,7 @@
   }
   .dark .tone-blue {
     --primary-hover: #5fe6fb;
+    --primary-display: var(--tertiary);
   }
 
   /*
@@ -1843,6 +1848,11 @@ a:is(:hover, :focus-visible) :is(.lucide-arrow-up-right, .lucide-external-link) 
 .dark :is(h1, h2, .neon-title, .font-display),
 .dark :is(h1, h2, .neon-title, .font-display) span {
   text-shadow: 0 0 18px color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.dark :is(h1, h2, .neon-title, .font-display) .text-primary,
+.dark :is(h1, h2, .neon-title, .font-display).text-primary {
+  color: var(--primary-display);
 }
 
 .dark :is(h3, .eyebrow, .eyebrow-sm),

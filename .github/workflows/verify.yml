@@ -9,10 +9,23 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      # true: only lint, types, data and assets — the deploy builds and checks
+      # the build itself (nextjs.yml)
+      quick:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
   verify:
+    # Dependabot's pull requests are checked by "Dependabot auto-merge", which
+    # calls this same file: without this line they ran twice
+    if: github.workflow != 'Verify' || github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -36,25 +49,32 @@ jobs:
         run: npm run check:assets
       - id: build
         name: Build
-        if: always() && steps.install.outcome == 'success'
+        if: always() && steps.install.outcome == 'success' && inputs.quick != true
         run: npm run build
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Internal links
         if: always() && steps.build.outcome == 'success'
         run: npm run check:links
+      - name: The build (pages, both languages, private files, size)
+        if: always() && steps.build.outcome == 'success'
+        run: npm run check:build
       # Accessibility in a real browser (scripts/a11y-audit.mjs: axe-core,
       # WCAG 2.2 AA, phone + desktop, dark + light). Pull requests only —
       # Dependabot's included, so an update that breaks accessibility is not
       # merged by itself. It takes a few minutes, so the daily deploy skips it
-      # (the weekly Lighthouse check in site-health.yml watches the live site).
+      # (site-health.yml runs it every Monday).
       - if: always() && steps.build.outcome == 'success' && github.event_name == 'pull_request'
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
-      - name: Accessibility (axe)
+      - name: Visit the build in a real browser
+        id: visit
         if: always() && steps.build.outcome == 'success' && github.event_name == 'pull_request'
         run: |
           npx playwright install --with-deps chromium
-          npm run check:a11y
+          npm run check:visit
+      - name: Accessibility (axe)
+        if: always() && steps.visit.outcome != 'skipped' && steps.build.outcome == 'success' && github.event_name == 'pull_request'
+        run: npm run check:a11y

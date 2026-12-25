@@ -1,81 +1,113 @@
-# Is the LIVE site healthy? Once a week, and by hand from the Actions tab.
+# Is the LIVE site healthy? Every morning, and by hand from the Actions tab.
 #
-# scripts/check-live.mjs opens the site people actually see: the main pages,
-# a different sample of the sitemap's pages and images each week, the CV PDF,
-# how long ago the last deploy was, and whether the daily YouTube / TryHackMe
-# sync is still reading numbers; then Lighthouse (scripts/check-speed.mjs)
-# scores a few pages for speed, accessibility, best practices and SEO on a
-# simulated phone. A problem → one GitHub issue (GitHub e-mails it to
-# Ahmed); a later clean check closes it. Read-only: changes nothing.
+# Every day    scripts/check-live.mjs opens the site people actually see: the
+#              main pages, another part of the sitemap's pages and images each
+#              day, the CV PDF, the 404 page, how long ago the last deploy was,
+#              and whether the daily YouTube / TryHackMe sync still reads
+#              numbers. Then scripts/check-visit.mjs visits it in a real browser
+#              on a computer and a phone: search, theme, Arabic, a case, the
+#              contact form (nothing is sent), and the site without internet.
+# On Mondays   also Lighthouse (scripts/check-speed.mjs: speed, accessibility,
+#              best practices and SEO on a simulated phone), the accessibility
+#              audit of the code (a11y-audit.mjs — a problem there also stops
+#              Dependabot's updates, so it must not wait unseen), and a dated
+#              copy on the Wayback Machine (scripts/archive.mjs).
 #
-# Also weekly: a dated copy of the site on the Wayback Machine
-# (scripts/archive.mjs), and the keepalive job that stops GitHub from
-# pausing the scheduled workflows.
+# A problem → one GitHub issue (GitHub e-mails it to Ahmed); a later clean check
+# closes it. With Issues turned off the run fails instead, and GitHub's own
+# "Run failed" e-mail is the message. Really broken for visitors → the site is
+# also deployed again right away.
 name: Live site health
 
 on:
   schedule:
-    # Mondays 09:43 Cairo
-    - cron: "43 6 * * 1"
+    # Every day, 09:43 Cairo (10:43 in summer)
+    - cron: "43 7 * * *"
   workflow_dispatch:
+    inputs:
+      full:
+        description: Run the Monday checks too
+        type: boolean
+        default: true
 
 permissions:
   contents: read
-  issues: write
-  # configure-pages reads the live address (if it can't, the default is used)
-  pages: read
+
+concurrency:
+  group: site-health
+  cancel-in-progress: false
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      issues: write
+      # starts the deploy when the site is broken
+      actions: write
+      # configure-pages reads the live address (if it can't, the default is used)
+      pages: read
+    env:
+      FULL: ${{ inputs.full == true }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
+          cache: npm
       # The live address: the same one the deploy builds for
       - id: pages
         uses: actions/configure-pages@v6
         continue-on-error: true
-      - run: npm run health:live
+      - name: Address, and is it Monday?
         env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          echo "SITE_URL=$URL" >> "$GITHUB_ENV"
+          if [ "$FULL" = "true" ] || [ "$(date -u +%u)" = "1" ]; then echo "MONDAY=yes" >> "$GITHUB_ENV"; fi
+      - name: Pages, images, CV and the daily sync
+        id: files
+        run: npm run health:live
+      - run: npm ci
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+      - name: Visit the site in a real browser
+        id: visit
+        run: |
+          npx playwright install --with-deps chromium
+          npm run check:visit -- --live
       # Lighthouse with the runner's Chrome; adds its findings to the same report
-      - name: Speed & accessibility (Lighthouse)
+      - name: Speed & accessibility (Lighthouse, Mondays)
+        if: env.MONDAY == 'yes'
         continue-on-error: true
         run: npm run health:speed
+      - name: Accessibility of the code (axe, Mondays)
+        if: env.MONDAY == 'yes'
+        continue-on-error: true
+        run: npm run build && npm run check:a11y -- --report
         env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Open, update or close the issue
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/report
+        with:
+          title: The live site needs a look
+          intro: The check of the live site found something. This issue closes by itself after a clean check (Actions → Live site health → Run workflow to check again now).
+          fixed: Today's check found nothing wrong.
+      - name: Broken for visitors, so deploy it again
+        if: ${{ !cancelled() && (steps.files.outputs.broken == 'true' || steps.visit.outputs.broken == 'true') }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          # Issues turned off: a problem fails this run instead, and GitHub's
-          # own "Run failed" e-mail carries it (the report is in the summary)
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_issues)" != "true" ]; then
-            if [ -f .live-report.md ]; then
-              cat .live-report.md >> "$GITHUB_STEP_SUMMARY"
-              echo "::error::The live site needs a look — the report is in this run's summary. (Issues are turned off for this repository (Settings → General → Features → Issues), so no issue was opened.)"
-              exit 1
-            fi
-            exit 0
-          fi
-          title="The live site needs a look"
-          open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
-          if [ -f .live-report.md ]; then
-            if [ -z "$open" ]; then gh issue create --title "$title" --body-file .live-report.md
-            else gh issue comment "$open" --body-file .live-report.md; fi
-          elif [ -n "$open" ]; then
-            gh issue close "$open" --comment "This week's check found nothing wrong."
-          fi
+        run: gh workflow run nextjs.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
       # A dated public copy on the Wayback Machine. Last, and never fails.
-      - name: Save the site on the Wayback Machine
+      - name: Save the site on the Wayback Machine (Mondays)
+        if: ${{ !cancelled() && env.MONDAY == 'yes' }}
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 20
         run: npm run archive
-        env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
 
   # GitHub stops the scheduled runs of a repository with no activity for 60
   # days. Re-enabling each scheduled workflow through the API (even one that

@@ -183,6 +183,8 @@ npm run check:assets  # every image / PDF the data points at exists
 npm run check:images  # warns about any image over 300 KB (never fails)
 npm run build         # static export to out/
 npm run check:links   # every internal link in out/ resolves
+npm run check:build   # every page in both languages, CSP, nothing private, size
+npm run check:visit   # a visit in a real browser, computer + phone (needs Playwright)
 npm run check:a11y    # axe-core, WCAG 2.2 AA (needs Playwright)
 npm run check:layout  # nothing cut off, 280 px to 5K, both languages (needs Playwright)
 npm run ar:missing    # which sentences have no Arabic yet
@@ -193,6 +195,12 @@ Or all of them at once: `npm run verify`.
 Every Monday, `.github/workflows/links.yml` also builds the site and checks
 every **outside** link (repos, videos, certificate pages, platforms); dead ones
 are listed in one GitHub issue, *Broken external links*.
+
+Every deploy is checked before it is published and again on the live site; a
+version that is broken for visitors is replaced by the last good one by itself.
+The live site is also visited every morning (`site-health.yml`), and
+`restore.yml` puts an earlier version back by hand. The whole story:
+[`HOW-TO-ADD.md`](HOW-TO-ADD.md#what-happens-after-a-push).
 
 ---
 

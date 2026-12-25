@@ -1,0 +1,92 @@
+# Puts an earlier version of the site back, without touching the code.
+#
+# By hand: Actions → Restore an earlier version → Run workflow.
+#   previous    the version before the one that is live now
+#   last good   the last deploy that went through without a problem
+#   or write a run: open Actions → Deploy to Pages → the run you want, and copy
+#   the number from its address (…/actions/runs/51744832740)
+# By itself: nextjs.yml calls it when a new version is broken for visitors.
+#
+# Every deploy keeps its files for two weeks, so that is how far back it goes.
+# The daily deploy publishes the code again every morning: undo the change in
+# the code too (or fix it), or it comes back the next day.
+name: Restore an earlier version
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Which version?
+        type: choice
+        options: [previous, last good]
+        default: previous
+      run:
+        description: Or the number of a run of "Deploy to Pages" (leave empty for the choice above)
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: last good
+      run:
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - name: Find the version
+        id: find
+        run: node scripts/find-version.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          RUN: ${{ inputs.run }}
+      - name: Download its files
+        uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          run-id: ${{ steps.find.outputs.run }}
+          github-token: ${{ github.token }}
+          path: earlier
+      - name: Is it a whole site?
+        run: |
+          tar -tf earlier/artifact.tar > files.txt
+          for page in index.html ar.html cv.html blog.html 404.html; do
+            grep -qxF "./$page" files.txt || { echo "::error::$page is missing in that version"; exit 1; }
+          done
+          echo "$(wc -l < files.txt) files"
+      - name: Hand it to GitHub Pages
+        uses: actions/upload-artifact@v7
+        with:
+          name: github-pages-restored
+          path: earlier/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: fetch
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-restored

@@ -1,4 +1,16 @@
-# Build the static export and deploy it to GitHub Pages
+# Build the static export, check it, deploy it to GitHub Pages, and check what
+# visitors get.
+#
+#   verify ─► build ─► deploy ─► live ─► indexnow
+#                                  └───► restore   only when the live site is
+#                                                  broken: the last good version goes back
+#   report   one GitHub issue (an e-mail) when something needs a look; with
+#            Issues turned off, GitHub's own "Run failed" e-mail is the message
+#
+# What stops a deploy: lint, types, data and assets (verify.yml), a broken link,
+# a missing page or Arabic version, a private file, or a main page that does not
+# work in a real browser. Visitors then keep the version they have.
+# In a hurry? Actions → Deploy to Pages → Run workflow → "Publish even if a check fails".
 name: Deploy to Pages
 
 on:
@@ -16,13 +28,18 @@ on:
   #   · the "Expires" date of /.well-known/security.txt, the © year, the
   #     footer's "Updated" date and the national-service note (data/status.ts)
   #   · the kanji font, re-cut when a new kanji appears (scripts/kanji-font.mjs)
-  # Anything that fails → a GitHub issue (e-mails Ahmed): the "alert" job
-  # below; the live site itself is checked weekly (site-health.yml).
+  # Anything that fails → a GitHub issue (e-mails Ahmed): the "report" job
+  # below; the live site itself is checked every morning (site-health.yml).
   # GitHub pauses scheduled runs after 60 days with no activity — the
   # "keepalive" job below (and the same job in site-health.yml) prevents it.
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: Publish even if a check fails
+        type: boolean
+        default: false
 
 permissions:
   # write: the daily sync commits the synced data back (below)
@@ -38,13 +55,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Lint, type check, data/asset audits, build and link check
-  # (.github/workflows/verify.yml). Nothing is deployed unless it passes.
+  # Lint, type check, data and asset audits (.github/workflows/verify.yml).
+  # Nothing is deployed unless it passes. The build and its links are checked in
+  # the next job, on the very files that are published.
   verify:
     uses: ./.github/workflows/verify.yml
+    with:
+      quick: true
 
   build:
     needs: verify
+    if: ${{ !cancelled() && (needs.verify.result == 'success' || inputs.force == true) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -186,9 +207,37 @@ jobs:
             git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning::could not push the kanji font — the next run will"
       # IndexNow's key file (it proves the site is ours — scripts/indexnow.mjs)
       - run: node scripts/indexnow.mjs --key-file
+      # The finished build, exactly as it will be published
+      - name: Check the links of the build
+        continue-on-error: ${{ inputs.force == true }}
+        run: npm run check:links
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - name: Check the build (pages, both languages, private files, size)
+        continue-on-error: ${{ inputs.force == true }}
+        run: npm run check:build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - name: Visit the build in a real browser
+        continue-on-error: ${{ inputs.force == true }}
+        run: |
+          npx playwright install --with-deps chromium
+          npm run check:visit
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - name: Keep the findings for the report
+        if: ${{ !cancelled() && hashFiles('.live-report.md') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: findings-build
+          path: .live-report.md
+          include-hidden-files: true
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ./out
+          # Kept two weeks: "Restore an earlier version" (restore.yml) publishes one of these
+          retention-days: 14
           # Since v4 dot-folders are left out by default — that would drop
           # /.well-known/security.txt from the site. Keep them.
           include-hidden-files: true
@@ -196,14 +245,84 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.second.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     steps:
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      # A GitHub hiccup: wait a minute and try once more before calling it a failure
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: second
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
     outputs:
-      page_url: ${{ steps.deployment.outputs.page_url }}
+      page_url: ${{ steps.deployment.outputs.page_url || steps.second.outputs.page_url }}
+
+  # What visitors get now: the same visit, on the live site
+  live:
+    needs: deploy
+    if: ${{ !cancelled() && needs.deploy.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      broken: ${{ steps.pages.outputs.broken == 'true' || steps.visit.outputs.broken == 'true' }}
+    env:
+      SITE_URL: ${{ needs.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Wait for the new version and check its pages
+        id: pages
+        run: npm run health:live -- --wait --sample=60
+      - run: npm ci
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+      - name: Visit the live site in a real browser
+        id: visit
+        run: |
+          npx playwright install --with-deps chromium
+          npm run check:visit -- --live
+      - name: Keep the findings for the report
+        if: ${{ !cancelled() && hashFiles('.live-report.md') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: findings-live
+          path: .live-report.md
+          include-hidden-files: true
+          retention-days: 7
+
+  # Broken for visitors → this run fails, so it is never taken as "the last good
+  # version" (restore.yml), and GitHub's e-mail says so
+  broken:
+    needs: live
+    if: ${{ !cancelled() && needs.live.outputs.broken == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::The new version is broken for visitors. The last good version is being put back."
+          exit 1
+
+  # Put the last good version back
+  restore:
+    needs: live
+    if: ${{ !cancelled() && needs.live.outputs.broken == 'true' }}
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/restore.yml
+    with:
+      version: last good
 
   # GitHub stops the scheduled runs of a repository with no activity for 60
   # days. Re-enabling each scheduled workflow through the API (even one that
@@ -230,7 +349,8 @@ jobs:
   # Tell Bing & co. which pages changed (IndexNow, scripts/indexnow.mjs): a new
   # video, case or badge is found in hours. Never blocks anything.
   indexnow:
-    needs: deploy
+    needs: [deploy, live]
+    if: ${{ !cancelled() && needs.live.result == 'success' && needs.live.outputs.broken != 'true' }}
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
@@ -242,47 +362,28 @@ jobs:
         env:
           SITE_URL: ${{ needs.deploy.outputs.page_url }}
 
-  # Something above failed (a check, the build or the deploy): open one GitHub
-  # issue — GitHub e-mails it to Ahmed — with the link to the failed run. The
-  # live site keeps its last good version meanwhile. One open issue at a time;
-  # the next successful run closes it (the "close" step below).
-  alert:
-    needs: [verify, build, deploy]
-    if: failure()
+  # Something above failed or was found: one GitHub issue — GitHub e-mails it to
+  # Ahmed — with the list and the link to the run. The next clean run closes it.
+  report:
+    needs: [verify, build, deploy, live, broken, restore]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
+      contents: read
+      actions: read
       issues: write
     steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          # With Issues turned off, GitHub's own "Run failed" e-mail is the alert
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_issues)" != "true" ]; then
-            echo "::warning::Issues are turned off for this repository (Settings → General → Features → Issues) — GitHub's \"Run failed\" e-mail is the alert."
-            exit 0
-          fi
-          title="The daily deploy failed"
-          run="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
-          if [ -z "$open" ]; then
-            gh issue create --title "$title" --body "The run $run failed, so today's version was not published. The live site keeps serving the last good one. Open the run to see which step failed (a check, the build or the deploy). This issue closes by itself after the next successful deploy."
-          else
-            gh issue comment "$open" --body "Failed again: $run"
-          fi
-
-  # A successful deploy closes the "deploy failed" issue, if one is open
-  close-alert:
-    needs: deploy
-    runs-on: ubuntu-latest
-    permissions:
-      issues: write
-    steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          # Issues turned off: there is no issue to close
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_issues)" != "true" ]; then exit 0; fi
-          open=$(gh issue list --state open --search "in:title \"The daily deploy failed\"" --json number --jq '.[0].number')
-          if [ -n "$open" ]; then gh issue close "$open" --comment "Fixed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} deployed fine."; fi
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          pattern: findings-*
+          path: findings
+      - name: One report from all jobs
+        run: node scripts/publish-report.mjs
+        env:
+          JOBS: ${{ toJSON(needs) }}
+      - uses: ./.github/actions/report
+        with:
+          title: The deploy needs a look
+          fixed: "Fixed: this deploy went through without a problem."

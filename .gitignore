@@ -8,3 +8,8 @@ __pycache__
 
 # Written by npm run cv:sync when the CV needs a look (the deploy opens an issue from it)
 .cv-sync-report.md
+
+# Written by the health checks inside a workflow
+.live-report.md
+.live-issue.md
+findings

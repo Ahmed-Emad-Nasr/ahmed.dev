@@ -1,7 +1,8 @@
 # Dependabot on autopilot: its safe updates merge and deploy by themselves.
 #
 # For every Dependabot pull request this runs the site's full checks
-# (.github/workflows/verify.yml: lint, type check, data audits, build, links).
+# (.github/workflows/verify.yml: lint, type check, data audits, build, links,
+# a visit in a real browser, accessibility).
 # When they pass and the update is a minor or patch version (or any update
 # of a GitHub Action), the pull request is merged and the site is deployed.
 # Major versions (possible breaking changes) stay open for you to review;
@@ -63,3 +64,17 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
           gh pr comment "$PR_URL" --body "Checks passed, but this is a **major** version (${{ steps.meta.outputs.dependency-names }}): it may change how things work, so it is left for you to review and merge." || true
+
+  # A failed check: say so on the pull request (GitHub mails it), once. Without
+  # this an update could wait for weeks without anyone knowing.
+  blocked:
+    needs: verify
+    if: failure() && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh pr comment "$PR_URL" --edit-last --create-if-none --body "A check failed, so this update waits: [open the run]($RUN_URL) to see which one. The live site is not touched. Updates that come later wait too until this is fixed."
