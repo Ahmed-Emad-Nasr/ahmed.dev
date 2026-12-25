@@ -39,8 +39,8 @@ export const LIVE_STATS: LiveStats = {
   "checked": "2026-12-24",
   "youtube": {
     "subscribers": 656,
-    "views": 45484,
-    "videos": 106
+    "views": 45535,
+    "videos": 107
   },
   "playlists": [
     {
