@@ -33,8 +33,8 @@ export interface CvFromPdf {
 }
 
 export const CV_FROM_PDF: CvFromPdf | null = {
-  "hash": "832fc73982ec2629ca1262e6e8e6847c6c401d3aa2841eaa5bb69736c4e40222",
-  "read": "2026-12-17",
+  "hash": "ac32aae267a062ba036fbfef35bd115e6695331149da3947734906a6b8d9d29a",
+  "read": "2026-12-27",
   "titleFirst": true,
   "sections": {
     "contact": {
@@ -168,26 +168,6 @@ export const CV_FROM_PDF: CvFromPdf | null = {
           "Architected an AI-powered GRC platform to automate evidence validation and regulatory control mapping",
           "Engineered risk scoring & automated gap analysis generating remediation plans, cutting manual assessment effort by **30%**",
           "Accelerated assessments by **15%** via automated control mapping across **150+** frameworks"
-        ]
-      },
-      {
-        "title": "Vulnerability Assessment & Threat Simulation",
-        "stack": "",
-        "github": "https://github.com/Ahmed-Emad-Nasr/SOC-Environment",
-        "demo": "https://youtube.com/playlist?list=PLcw8B9lEwARs&si=1cd-nghabAvbH8Hn",
-        "points": [
-          "Conducted Nessus VA and validated vulnerabilities via Kali Linux Pentest POCs on Metasploitable and DVWA",
-          "Simulated **15+** attacks mapped to Cyber Kill Chain & MITRE ATT&CK to assess impact and recommend fixes"
-        ]
-      },
-      {
-        "title": "Cybersecurity Portfolio & Technical Blog",
-        "stack": "",
-        "github": "https://github.com/Ahmed-Emad-Nasr/ahmed.dev",
-        "demo": "https://ahmed-emad-nasr.github.io/ahmed.dev/",
-        "points": [
-          "Developed & deployed a technical portfolio & blog, attracting **1,200+** organic visitors",
-          "Published **80+** security cases, CTFs, & complex lab solutions, earning **22+** GitHub stars from the security community"
         ]
       }
     ],
