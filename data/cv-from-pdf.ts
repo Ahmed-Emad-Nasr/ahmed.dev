@@ -33,7 +33,7 @@ export interface CvFromPdf {
 }
 
 export const CV_FROM_PDF: CvFromPdf | null = {
-  "hash": "2ed835a3d893df4184d6aad9d9b5dfddfc95820f5efa8da4073dd8a919206186",
+  "hash": "1166a4a6e7bbdfb5fe88d9f34b14d65c1068c38a068561b25c01035968c8e2ea",
   "read": "2026-12-28",
   "titleFirst": true,
   "sections": {
