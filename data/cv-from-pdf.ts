@@ -33,8 +33,8 @@ export interface CvFromPdf {
 }
 
 export const CV_FROM_PDF: CvFromPdf | null = {
-  "hash": "ac32aae267a062ba036fbfef35bd115e6695331149da3947734906a6b8d9d29a",
-  "read": "2026-12-27",
+  "hash": "2ed835a3d893df4184d6aad9d9b5dfddfc95820f5efa8da4073dd8a919206186",
+  "read": "2026-12-28",
   "titleFirst": true,
   "sections": {
     "contact": {
@@ -58,7 +58,7 @@ export const CV_FROM_PDF: CvFromPdf | null = {
         "place": "Cairo, Egypt (Hybrid)",
         "dates": "Nov 2026 – Present",
         "points": [
-          "Lead the SOC instructor team: interview and select instructors, assign them to student groups, and organise the team",
+          "Lead the SOC instructor team: interview and select instructors, assign them to student groups, and organize the team",
           "Define the SOC course content each group covers, keeping delivery consistent across all instructors",
           "Teach SOC Internship groups of **50+** students each with hands-on alert triage and investigation"
         ]
@@ -69,8 +69,8 @@ export const CV_FROM_PDF: CvFromPdf | null = {
         "place": "Cairo, Egypt",
         "dates": "Feb 2026 – Present",
         "points": [
-          "Authored curriculum and instructed **300+** students in Networking, Linux, **Security+**, and SANS SEC**450** / SEC**504**",
-          "Delivered hands-on **SOC**, Pentest, **IAM**, and **GRC** labs, achieving a **10/10** average student feedback score",
+          "Authored curriculum and instructed **300+** students in Networking, Linux, Security+, and SANS SEC450 / SEC504",
+          "Delivered hands-on SOC, Pentest, IAM, and GRC labs, achieving a **10/10** average student feedback score",
           "Delivered Red Hat System Administration I & II courses in collaboration with NTI, achieving a **100%** student pass rate"
         ]
       },
@@ -80,9 +80,9 @@ export const CV_FROM_PDF: CvFromPdf | null = {
         "place": "Cairo, Egypt",
         "dates": "Jul 2026 – Sep 2026",
         "points": [
-          "Assessed GRC gaps across **3** units via ISO **27001**, **PCI DSS**, COBIT & SWIFT KPIs; delivered **6+** remediation actions",
-          "Audited enterprise architectures across **IAM**, **PAM**, & DevSecOps, surfacing **5+** control gaps with remediation plans",
-          "Audited **SIEM**/DFIR/VAPT workflows, identifying **9** gaps; dark-web intel recommendation adopted for brand protection"
+          "Assessed GRC gaps across **3** units via ISO 27001, PCI DSS, COBIT & SWIFT KPIs; delivered **6+** remediation actions",
+          "Audited enterprise architectures across IAM, PAM, & DevSecOps, surfacing **5+** control gaps with remediation plans",
+          "Audited SIEM/DFIR/VAPT workflows, identifying **9** gaps; dark-web intel recommendation adopted for brand protection"
         ]
       },
       {
@@ -91,8 +91,8 @@ export const CV_FROM_PDF: CvFromPdf | null = {
         "place": "Cairo, Egypt",
         "dates": "Jun 2025 – Jun 2026",
         "points": [
-          "Triaged **30+** SOC alerts via NIST **800-61** on THM, LetsDefend & CyberDefenders; maintained **95%+** accuracy rate",
-          "Completed all INE **eCIR** labs (threat hunting, SIEM, DFIR) and selected **eCDFP** labs (disk, memory & network forensics)"
+          "Triaged **30+** SOC alerts via NIST 800-61 on THM, LetsDefend & CyberDefenders; maintained **95%+** accuracy rate",
+          "Completed all INE eCIR labs (threat hunting, SIEM, DFIR) and selected eCDFP labs (disk, memory & network forensics)"
         ]
       },
       {
@@ -109,11 +109,11 @@ export const CV_FROM_PDF: CvFromPdf | null = {
     "volunteering": [
       {
         "title": "Cybersecurity Instructor (Volunteer)",
-        "org": "Google Developer Groups (GDG)",
+        "org": "Google Developer Groups (GDG) on Campus",
         "place": "Benha, Egypt",
         "dates": "Oct 2024 – Oct 2025",
         "points": [
-          "Delivered **35+** sessions to **120+** learners, ranked **1st** among **250** instructors, & co-designed **10+** CTF challenges"
+          "Delivered **35+** cybersecurity training sessions, educating **120+** learners, and collaborated to design **10+** CTF challenges"
         ]
       },
       {
@@ -155,7 +155,7 @@ export const CV_FROM_PDF: CvFromPdf | null = {
         "demo": "https://youtube.com/playlist?list=PLO1VSSKnwZUgGaiDZXU-mKuh8CUZx-gAd&si=SskesPUi-rii_nDH",
         "points": [
           "Deployed isolated lab; analyzed **20+** malware samples via DIE & CFF Explorer to extract actionable IOCs",
-          "Conducted dynamic analysis using Wireshark & FakeNet-NG to uncover Command and Control (C**2**) traffic behaviors",
+          "Conducted dynamic analysis using Wireshark & FakeNet-NG to uncover Command and Control (C2) traffic behaviors",
           "Engineered a parsing utility and leveraged FIM to detect & extract embedded malicious payloads (**18+** downloads)"
         ]
       },
@@ -235,36 +235,17 @@ export const CV_FROM_PDF: CvFromPdf | null = {
         "2026"
       ],
       [
-        "HCIA-Datacom V1.0 & HCCDA-Tech Essentials",
-        "Huawei",
-        "2025"
-      ],
-      [
-        "SOC Level 1 & SOC Level 2 Learning Paths",
-        "TryHackMe",
-        "2025"
-      ],
-      [
-        "Malware Analysis Fundamentals",
-        "Mahara-Tech (ITI)",
-        "2025"
-      ],
-      [
-        "Cyber Threat Intelligence 101",
-        "arcX",
-        "2025"
-      ],
-      [
         "Cisco Certified Network Associate (CCNA 200-301)",
         "Cisco Systems",
         "2024"
       ]
     ],
     "awards": [
-      "Ranked in the Top **1%** of users globally on the TryHackMe platform",
-      "Scaled a cybersecurity YouTube channel to **600+** subscribers & **60,000+** views, featuring practical tutorials",
-      "Ranked **44th** out of **450** in the ITI & CyberTalents CTF Competition",
-      "Officially recognized as a Top Achiever in the Digital Egypt Pioneers Initiative (DEPI) – Round **4**"
+      "Awarded **Best Technical Instructor** among **250** technical instructors at GDG on Campus",
+      "Achieved a Top **1%** global ranking on TryHackMe, a hands-on cybersecurity training platform",
+      "Grew a cybersecurity YouTube channel to **600+** subscribers & **60,000+** views through practical tutorials",
+      "Placed **44th** of **450** (Top **10%**) in the ITI & CyberTalents Capture The Flag (CTF) Competition",
+      "Recognized as a Top Achiever in Round 4 of the Digital Egypt Pioneers Initiative (DEPI)"
     ],
     "languages": [
       [
