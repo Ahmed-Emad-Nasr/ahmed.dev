@@ -36,10 +36,10 @@ export interface LiveStats {
 }
 
 export const LIVE_STATS: LiveStats = {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "youtube": {
     "subscribers": 659,
-    "views": 46093,
+    "views": 46202,
     "videos": 108
   },
   "playlists": [
@@ -47,7 +47,7 @@ export const LIVE_STATS: LiveStats = {
       "id": "PLM1uEosPIAIo",
       "title": "TryHackMe | Hands-On Room Walkthroughs",
       "description": "A collection of hands-on TryHackMe room walkthroughs, solving practical cybersecurity challenges across different domains.\n\nFrom Linux and Networking to Web Security, Pentesting, SOC, and Digital Forensics — learn by doing, understand the concepts, and improve your cybersecurity skills through practical labs.\n\n🇪🇬 سلسلة عملية لحل وشرح رومات TryHackMe في مخت",
-      "count": 3
+      "count": 4
     },
     {
       "id": "PLBT8sXRDpYCM",
