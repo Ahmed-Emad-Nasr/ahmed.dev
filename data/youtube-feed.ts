@@ -8,6 +8,21 @@ import type { BlogYoutubeVideo } from "@/lib/shared";
 
 export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
   {
+    "videoId": "XSaN4utWdxI",
+    "title": "SOC L1 Alert Reporting Explained & Solved | TryHackMe Walkthrough",
+    "description": "In this video, I solve the **SOC L1 Alert Reporting** room on TryHackMe, with a practical step-by-step walkthrough focused on security alert documentation and incident reporting. Learn how SOC Level 1 Analysts document security events, organize investigation findings, and communicate incidents through structured security reports. 🎯 **What You'll Learn:**…",
+    "publishedAt": "2026-12-30",
+    "tags": [
+      "TryHackMe",
+      "SOCAnalyst",
+      "CyberSecurity",
+      "BlueTeam",
+      "SOC",
+      "IncidentResponse"
+    ],
+    "auto": true
+  },
+  {
     "videoId": "OGexxHBODm8",
     "title": "Solving SOC Level 1: Alert Triage | TryHackMe Room Walkthrough",
     "description": "In this video, we're solving the **SOC Level 1 – Alert Triage** room on TryHackMe. We'll walk through the room step by step, investigate security alerts, analyze suspicious activity, and understand how SOC Analysts approach alert triage during real-world security operations. 🎯 **What you'll learn:** - Understanding the Alert Triage process. - Investigating…",
@@ -374,7 +389,7 @@ export const YOUTUBE_FEED: BlogYoutubeVideo[] = [
 /* Counter of the channel's uploads: +1 for every upload the feed shows that
    is not in YOUTUBE_COUNTED_IDS yet. scripts/sync-stats.mjs uses it only when
    it can't read YouTube's own number (data/live-stats.ts). */
-export const YOUTUBE_CHANNEL_VIDEOS = 108;
+export const YOUTUBE_CHANNEL_VIDEOS = 109;
 
 /* The uploads already counted in YOUTUBE_CHANNEL_VIDEOS */
 export const YOUTUBE_COUNTED_IDS: string[] = [
@@ -414,6 +429,7 @@ export const YOUTUBE_COUNTED_IDS: string[] = [
   "UVSbxBPrBHk",
   "Vj8lynVzv2k",
   "XJ9KbMSEqGY",
+  "XSaN4utWdxI",
   "Z0Yxk6wqCqM",
   "ZoRWT-OJvxY",
   "Zp1brJ1dQ_A",
